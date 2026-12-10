@@ -1,0 +1,95 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "q"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "Plain "
+|       <q>
+|         "q text"
+|       " plain."
+|     "
+"
+|     <p>
+|       <q>
+|         "The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a wide sentence keeps going so that it wraps at narrow widths."
+|     "
+"
+|     <p>
+|       "Nested "
+|       <q>
+|         "outer "
+|         <q>
+|           "inner"
+|         " outer"
+|       " end."
+|     "
+"
+|     <p>
+|       "Empty "
+|       <q>
+|       " element."
+|     "
+"
+|     <p>
+|       <b>
+|         "Bold "
+|         <q>
+|           "q"
+|       " "
+|       <i>
+|         "italic "
+|         <q>
+|           "q"
+|       " "
+|       <small>
+|         <q>
+|           "small q"
+|     "
+"
+|     <h2>
+|       "Heading with "
+|       <q>
+|         "q"
+|     "
+"
+|     <p>
+|       <q>
+|         "q with "
+|     <div>
+|       "a block inside"
+|     " continues"
+|     <p>
+|     "
+"
+|     <p>
+|       <q>
+|         "Level 1 "
+|         <q>
+|           "level 2 "
+|           <q>
+|             "level 3"
+|     "
+"
+|     <p>
+|       lang="fr"
+|       <q>
+|         "French quotes"
+|     "
+
+
+"

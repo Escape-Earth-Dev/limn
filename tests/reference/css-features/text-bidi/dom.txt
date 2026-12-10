@@ -1,0 +1,118 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-feature-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "text-bidi"
+|     "
+"
+|     <style>
+|       "
+
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.b { width: 240px; font: 16px Arial; } .r { direction: rtl; }
+"
+|     "
+
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "rtl paragraph with Latin text and punctuation"
+|       "
+"
+|       <p>
+|         class="t b r"
+|         "The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "Hebrew in an ltr paragraph"
+|       "
+"
+|       <p>
+|         class="t b"
+|         "Hello שלום עולם world."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "Hebrew paragraph (rtl)"
+|       "
+"
+|       <p>
+|         class="t b r"
+|         "שלום עולם, זה טקסט בעברית."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "numbers in rtl"
+|       "
+"
+|       <p>
+|         class="t b r"
+|         "מחיר 123 שקלים"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "rtl with an atomic inline"
+|       "
+"
+|       <p>
+|         class="t b r"
+|         "abc "
+|         <img>
+|           height="16"
+|           src="../pages/assets/ghost.png"
+|           width="16"
+|         " def!"
+|       "
+"
+|     "
+
+
+"

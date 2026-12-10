@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>at-scope</title>
+<style>
+
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+@scope (.card) { :scope { border: 2px solid #36c; } p { background: #9d9; } }
+@scope (.card) to (.content) { span { color: #c00; } }
+@scope (.a) { .x { background: #fc9; } }
+@scope (.b) { .x { background: #9cf; } }
+@scope (.r) { .r { color: #c00; } .o .y { background: #f99; } :scope > .y { border-color: #c0c; } & .z { background: #9d9; } }
+@scope (.r) to (.l) { .l { background: #f99; } :scope { outline: 2px solid #36c; } }
+#sp { background: #ddf; } @scope (.r) { :scope #sp, :scope .w { background: #f99; } }
+@scope (.r) { color: #036; }
+.card { margin: 4px 0; padding: 4px; }
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">@scope (.card)</div>
+<div class="card"><p>scoped p</p></div><p>outside p</p>
+</div>
+<div class="case"><div class="label">@scope with lower bound</div>
+<div class="card"><span>in scope</span><div class="content"><span>below the bound</span></div></div>
+</div>
+<div class="case"><div class="label">scoping proximity</div>
+<div class="a"><div class="b"><div class="x t">nearest scope wins</div></div></div>
+</div>
+<div class="case"><div class="label">the root only matches :scope / &amp;</div>
+<div class="o"><div class="r t">root<div class="y t">.o .y (ancestor outside the scope)</div><div><div class="y t">:scope > .y (grandchild)</div></div><div class="z t">& .z</div></div></div>
+</div>
+<div class="case"><div class="label">the limit element is out of scope</div>
+<div class="r l t">root that matches the limit<div class="l t">limit</div></div>
+</div>
+<div class="case"><div class="label">specificity before proximity</div>
+<div class="r"><div class="t w" id="sp">#sp vs :scope #sp</div></div>
+</div>
+</body>
+</html>

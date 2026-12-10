@@ -1,0 +1,53 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "wbr"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "Supercalifragilistic"
+|       <wbr>
+|       "expialidocious"
+|       <wbr>
+|       "wordthatisverylongandkeepsgoing"
+|       <wbr>
+|       "withopportunitiestobreakinsideit"
+|       <wbr>
+|       "atwordbreaks"
+|     "
+"
+|     <p>
+|       "no"
+|       <wbr>
+|       "wbr"
+|       <wbr>
+|       "needed here"
+|     "
+"
+|     <p>
+|       <wbr>
+|       "leading and trailing"
+|       <wbr>
+|     "
+"
+|     <pre>
+|       "pre with"
+|       <wbr>
+|       "wbr"
+|     "
+
+
+"

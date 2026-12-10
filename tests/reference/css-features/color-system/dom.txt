@@ -1,0 +1,365 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-feature-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "color-system"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.sw { display: inline-block; width: 60px; height: 24px; margin: 2px; border: 1px solid #000; vertical-align: top; }
+"
+|     "
+
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "Canvas"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: Canvas"
+|       <span>
+|         class="sw"
+|         style="color: Canvas; border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "CanvasText"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: CanvasText"
+|       <span>
+|         class="sw"
+|         style="color: CanvasText; border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "LinkText"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: LinkText"
+|       <span>
+|         class="sw"
+|         style="color: LinkText; border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "VisitedText"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: VisitedText"
+|       <span>
+|         class="sw"
+|         style="color: VisitedText; border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "ActiveText"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: ActiveText"
+|       <span>
+|         class="sw"
+|         style="color: ActiveText; border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "ButtonFace"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: ButtonFace"
+|       <span>
+|         class="sw"
+|         style="color: ButtonFace; border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "ButtonText"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: ButtonText"
+|       <span>
+|         class="sw"
+|         style="color: ButtonText; border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "ButtonBorder"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: ButtonBorder"
+|       <span>
+|         class="sw"
+|         style="color: ButtonBorder; border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "Field"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: Field"
+|       <span>
+|         class="sw"
+|         style="color: Field; border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "FieldText"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: FieldText"
+|       <span>
+|         class="sw"
+|         style="color: FieldText; border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "Highlight"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: Highlight"
+|       <span>
+|         class="sw"
+|         style="color: Highlight; border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "HighlightText"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: HighlightText"
+|       <span>
+|         class="sw"
+|         style="color: HighlightText; border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "SelectedItem"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: SelectedItem"
+|       <span>
+|         class="sw"
+|         style="color: SelectedItem; border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "SelectedItemText"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: SelectedItemText"
+|       <span>
+|         class="sw"
+|         style="color: SelectedItemText; border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "GrayText"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: GrayText"
+|       <span>
+|         class="sw"
+|         style="color: GrayText; border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "Mark"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: Mark"
+|       <span>
+|         class="sw"
+|         style="color: Mark; border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "MarkText"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: MarkText"
+|       <span>
+|         class="sw"
+|         style="color: MarkText; border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "AccentColor"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: AccentColor"
+|       <span>
+|         class="sw"
+|         style="color: AccentColor; border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "AccentColorText"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: AccentColorText"
+|       <span>
+|         class="sw"
+|         style="color: AccentColorText; border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+
+
+"

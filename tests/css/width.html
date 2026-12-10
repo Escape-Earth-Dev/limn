@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>width and height</title>
+<style>
+body { font: 14px/1.2 Arial, sans-serif; }
+.c { border: 1px solid #888; margin: 4px 0; }
+.b { background: #cde; border: 2px solid #357; }
+.px { width: 150px; height: 30px; }
+.pct { width: 50%; height: 20px; }
+.em { width: 10em; height: 2em; }
+.vw { width: 20vw; height: 5vh; }
+.calc { width: calc(100% - 40px); height: calc(10px + 1em); }
+.min { width: min-content; }
+.max { width: max-content; }
+.fit { width: fit-content; }
+.auto { width: auto; }
+.inl { width: 100px; height: 100px; }
+.pct-h { height: 50%; }
+.fixed-parent { height: 100px; }
+.abs-parent { position: relative; height: 80px; }
+.abs { position: absolute; width: 25%; height: 50%; left: 0; top: 0; }
+</style>
+</head>
+<body>
+<div class="c"><div class="b px">150px</div></div>
+<div class="c"><div class="b pct">50%</div></div>
+<div class="c"><div class="b em">10em</div></div>
+<div class="c"><div class="b vw">20vw</div></div>
+<div class="c"><div class="b calc">calc(100% - 40px)</div></div>
+<div class="c"><div class="b min">min-content sizes to the longest word</div></div>
+<div class="c"><div class="b max">max-content keeps this on one line</div></div>
+<div class="c"><div class="b fit">fit-content short</div></div>
+<div class="c"><div class="b fit">fit-content with a lot more text that has to wrap at narrow viewport widths because it is long</div></div>
+<div class="c"><div class="b auto">auto</div></div>
+<div class="c">inline <span class="b inl">width on inline is ignored</span> text</div>
+<div class="c fixed-parent"><div class="b pct-h">height 50% of a 100px parent</div></div>
+<div class="c"><div class="b pct-h">height 50% of an auto parent is auto</div></div>
+<div class="c abs-parent"><div class="b abs">abs 25% x 50%</div></div>
+</body>
+</html>

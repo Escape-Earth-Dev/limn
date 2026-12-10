@@ -1,0 +1,37 @@
+<!doctype html>
+<html><head><title>Touch</title><style>
+body { margin: 0; font: 16px Arial, sans-serif }
+#btn { position: absolute; left: 10px; top: 10px; width: 120px; height: 40px }
+#cb { position: absolute; left: 10px; top: 70px; width: 20px; height: 20px; margin: 0 }
+#box { position: absolute; left: 200px; top: 10px; width: 300px; height: 200px; overflow: auto; border: 1px solid #888 }
+#inner { height: 1000px; background: linear-gradient(#fff, #ccf) }
+#tall { position: absolute; left: 0; top: 0; width: 10px; height: 3000px }
+#field { position: absolute; left: 10px; top: 300px; width: 200px; height: 24px; font: 16px Arial }
+</style></head><body>
+<div id="tall"></div>
+<button id="btn">Button</button>
+<input type="checkbox" id="cb">
+<div id="box"><div id="inner">Pan me</div></div>
+<input id="field" value="text">
+<script type="application/json" id="limn-input">[
+ {"tap": [60, 30]},
+ {"wait": 400},
+ {"tap": [20, 80]},
+ {"wait": 400},
+ {"tap": [100, 312]},
+ {"wait": 400},
+ {"touchdown": [350, 150]},
+ {"touchmove": [350, 140]},
+ {"touchmove": [350, 110]},
+ {"touchmove": [350, 80]},
+ {"touchup": [350, 80]},
+ {"wait": 1500},
+ {"touchdown": [700, 400]},
+ {"touchmove": [700, 380]},
+ {"touchmove": [700, 300]},
+ {"touchmove": [700, 250]},
+ {"wait": 300},
+ {"touchup": [700, 250]},
+ {"wait": 600}
+]</script>
+</body></html>

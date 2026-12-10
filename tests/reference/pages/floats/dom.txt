@@ -1,0 +1,288 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "Floats (legacy align attributes)"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <h2>
+|       "Left float with wrapping text"
+|     "
+"
+|     <p>
+|       <img>
+|         align="left"
+|         alt=""
+|         height="64"
+|         src="assets/ghost.png"
+|         width="64"
+|       "The ghost floats to the left and this paragraph flows around it. The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly. Once the text passes the bottom of the image the lines use the full width again, which is easy to see at narrow widths."
+|     "
+
+"
+|     <h2>
+|       "Right float"
+|     "
+"
+|     <p>
+|       <img>
+|         align="right"
+|         alt=""
+|         height="48"
+|         src="assets/ship.png"
+|         width="80"
+|       "A ship on the right. Lines are shortened on the right side while the float is beside them. Sphinx of black quartz, judge my vow; pack my box with five dozen liquor jugs."
+|     "
+
+"
+|     <h2>
+|       "Two floats side by side"
+|     "
+"
+|     <p>
+|       <img>
+|         align="left"
+|         alt=""
+|         height="40"
+|         src="assets/helmet.png"
+|         width="40"
+|       <img>
+|         align="left"
+|         alt=""
+|         height="40"
+|         src="assets/gauntlets.png"
+|         width="40"
+|       <img>
+|         align="right"
+|         alt=""
+|         height="40"
+|         src="assets/legs.png"
+|         width="40"
+|       "Three floats: two on the left stacked side by side, one on the right. Text fills the remaining space between them and continues below."
+|     "
+
+"
+|     <h2>
+|       "Clearing"
+|     "
+"
+|     <p>
+|       <img>
+|         align="left"
+|         alt=""
+|         height="72"
+|         src="assets/chest.png"
+|         width="48"
+|       "Short text."
+|       <br>
+|         clear="all"
+|       "This line starts below the float because of br clear=all."
+|     "
+"
+|     <p>
+|       <img>
+|         align="right"
+|         alt=""
+|         height="48"
+|         src="assets/cloak.png"
+|         width="48"
+|       "Right float."
+|       <br>
+|         clear="left"
+|       "clear=left does not move below a right float."
+|       <br>
+|         clear="right"
+|       "clear=right does."
+|     "
+
+"
+|     <h2>
+|       "Float followed by blocks"
+|     "
+"
+|     <img>
+|       align="left"
+|       alt=""
+|       height="90"
+|       src="assets/sparrow.png"
+|       width="72"
+|     "
+"
+|     <p>
+|       "A paragraph after a float that was a sibling of the paragraphs. Its lines are shortened."
+|     "
+"
+|     <p>
+|       "A second paragraph, still beside the float for a while."
+|     "
+"
+|     <ul>
+|       <li>
+|         "List item beside a float"
+|       <li>
+|         "Another item"
+|     "
+"
+|     <p>
+|       "Paragraph that may extend past the float at wide widths and wraps at narrow widths so we can check the transition below the float bottom."
+|     "
+
+"
+|     <h2>
+|       "Float in a list item"
+|     "
+"
+|     <ul>
+|       "
+  "
+|       <li>
+|         <img>
+|           align="left"
+|           alt=""
+|           height="32"
+|           src="assets/emblem.png"
+|           width="32"
+|         "Item with a floated emblem and some text that wraps beside it at narrow widths."
+|       "
+  "
+|       <li>
+|         "Next item"
+|       "
+"
+|     "
+
+"
+|     <h2>
+|       "Floated tables"
+|     "
+"
+|     <table>
+|       align="left"
+|       border="1"
+|       <tbody>
+|         <tr>
+|           <td>
+|             "Left table"
+|         <tr>
+|           <td>
+|             "row 2"
+|     "
+"
+|     <p>
+|       "Text beside a left-floated table. The table has two rows so it is taller than one line of text."
+|     "
+"
+|     <table>
+|       align="right"
+|       border="1"
+|       width="120"
+|       <tbody>
+|         <tr>
+|           <td>
+|             "Right table 120"
+|     "
+"
+|     <table>
+|       border="1"
+|       <tbody>
+|         <tr>
+|           <td>
+|             "Normal table beside the right float"
+|     "
+"
+|     <p>
+|       "After the tables."
+|     "
+
+"
+|     <h2>
+|       "Float inside a table cell"
+|     "
+"
+|     <table>
+|       border="1"
+|       width="100%"
+|       <tbody>
+|         <tr>
+|           <td>
+|             <img>
+|               align="right"
+|               alt=""
+|               height="50"
+|               src="assets/ghost.png"
+|               width="30"
+|             "Cell text next to a float; the cell grows to contain the float."
+|           <td>
+|             "Other cell"
+|     "
+
+"
+|     <h2>
+|       "Mid-line float"
+|     "
+"
+|     <p>
+|       "Text before "
+|       <img>
+|         align="left"
+|         alt=""
+|         height="40"
+|         src="assets/ship.png"
+|         width="40"
+|       " the float and text after it continuing for a while so that it wraps."
+|     "
+
+"
+|     <h2>
+|       "Wide float moves down"
+|     "
+"
+|     <p>
+|       <img>
+|         align="left"
+|         alt=""
+|         height="30"
+|         src="assets/helmet.png"
+|         width="200"
+|       <img>
+|         align="left"
+|         alt=""
+|         height="30"
+|         src="assets/legs.png"
+|         width="200"
+|       "Two wide floats: at narrow widths the second one moves below the first."
+|     "
+
+"
+|     <div>
+|       align="center"
+|       <img>
+|         align="right"
+|         alt=""
+|         height="40"
+|         src="assets/ghost.png"
+|         width="40"
+|       "Centered text with a right float."
+|     "
+"
+|     <hr>
+|     "
+"
+|     <p>
+|       "The end."
+|     "
+
+
+"

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-tests.mjs">
+<title>vertical-align</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+
+</style>
+</head>
+<body>
+<div class="case"><div class="label">vertical-align: baseline</div>
+<div class="c" style="line-height: 40px">Text <div class="box" style="display: inline-block; vertical-align: baseline"></div> <span style="font-size: 24px">Big</span></div>
+</div>
+<div class="case"><div class="label">vertical-align: sub</div>
+<div class="c" style="line-height: 40px">Text <div class="box" style="display: inline-block; vertical-align: sub"></div> <span style="font-size: 24px">Big</span></div>
+</div>
+<div class="case"><div class="label">vertical-align: super</div>
+<div class="c" style="line-height: 40px">Text <div class="box" style="display: inline-block; vertical-align: super"></div> <span style="font-size: 24px">Big</span></div>
+</div>
+<div class="case"><div class="label">vertical-align: text-top</div>
+<div class="c" style="line-height: 40px">Text <div class="box" style="display: inline-block; vertical-align: text-top"></div> <span style="font-size: 24px">Big</span></div>
+</div>
+<div class="case"><div class="label">vertical-align: text-bottom</div>
+<div class="c" style="line-height: 40px">Text <div class="box" style="display: inline-block; vertical-align: text-bottom"></div> <span style="font-size: 24px">Big</span></div>
+</div>
+<div class="case"><div class="label">vertical-align: middle</div>
+<div class="c" style="line-height: 40px">Text <div class="box" style="display: inline-block; vertical-align: middle"></div> <span style="font-size: 24px">Big</span></div>
+</div>
+<div class="case"><div class="label">vertical-align: top</div>
+<div class="c" style="line-height: 40px">Text <div class="box" style="display: inline-block; vertical-align: top"></div> <span style="font-size: 24px">Big</span></div>
+</div>
+<div class="case"><div class="label">vertical-align: bottom</div>
+<div class="c" style="line-height: 40px">Text <div class="box" style="display: inline-block; vertical-align: bottom"></div> <span style="font-size: 24px">Big</span></div>
+</div>
+<div class="case"><div class="label">vertical-align: 5px</div>
+<div class="c" style="line-height: 40px">Text <div class="box" style="display: inline-block; vertical-align: 5px"></div> <span style="font-size: 24px">Big</span></div>
+</div>
+<div class="case"><div class="label">vertical-align: -30%</div>
+<div class="c" style="line-height: 40px">Text <div class="box" style="display: inline-block; vertical-align: -30%"></div> <span style="font-size: 24px">Big</span></div>
+</div>
+<div class="case"><div class="label">vertical-align: 1em</div>
+<div class="c" style="line-height: 40px">Text <div class="box" style="display: inline-block; vertical-align: 1em"></div> <span style="font-size: 24px">Big</span></div>
+</div>
+</body>
+</html>

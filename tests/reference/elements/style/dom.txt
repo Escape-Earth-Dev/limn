@@ -1,0 +1,40 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "style"
+|     <style>
+|       ".never-matches { background: red; font-size: 40px }"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "Style contents are raw text, never rendered (CSS is not applied yet)."
+|     "
+"
+|     <div>
+|       <style>
+|         ".nope { color: red }"
+|       "Style element inside a div is hidden."
+|     "
+"
+|     <p>
+|       "Raw text: "
+|       <style>
+|         "</p><b>not markup</b>"
+|       " after."
+|     "
+
+
+"

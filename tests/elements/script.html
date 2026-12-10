@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>script</title>
+</head>
+<body>
+<p>Before script.</p>
+<script>document.write("<p>never</p>");</script>
+<p>Inline <script>var x = "</p>";</script>script inside text.</p>
+<script type="module">import x from "y";</script>
+<p>After scripts.</p>
+</body>
+</html>

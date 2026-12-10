@@ -1,0 +1,40 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "figcaption"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <figure>
+|       <figcaption>
+|         "Only a caption"
+|     "
+"
+|     <figure>
+|       <img>
+|         alt=""
+|         height="48"
+|         src="../pages/assets/ship.png"
+|         width="48"
+|       <figcaption>
+|         "The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a wide sentence keeps going so that it wraps at narrow widths."
+|     "
+"
+|     <figcaption>
+|       "Orphan figcaption"
+|     "
+
+
+"

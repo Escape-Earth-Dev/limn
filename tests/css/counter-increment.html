@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-tests.mjs">
+<title>counter-increment</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+.cs::before { content: counter(item) " "; }
+</style>
+</head>
+<body>
+<div class="case"><div class="label">counter-increment: none</div>
+<div class="t" style="counter-reset: item"><span style="counter-increment: none" class="cs">x</span><span style="counter-increment: none" class="cs">y</span></div>
+</div>
+<div class="case"><div class="label">counter-increment: item</div>
+<div class="t" style="counter-reset: item"><span style="counter-increment: item" class="cs">x</span><span style="counter-increment: item" class="cs">y</span></div>
+</div>
+<div class="case"><div class="label">counter-increment: item 2</div>
+<div class="t" style="counter-reset: item"><span style="counter-increment: item 2" class="cs">x</span><span style="counter-increment: item 2" class="cs">y</span></div>
+</div>
+<div class="case"><div class="label">counter-increment: item -1</div>
+<div class="t" style="counter-reset: item"><span style="counter-increment: item -1" class="cs">x</span><span style="counter-increment: item -1" class="cs">y</span></div>
+</div>
+<div class="case"><div class="label">counter-increment: item 0</div>
+<div class="t" style="counter-reset: item"><span style="counter-increment: item 0" class="cs">x</span><span style="counter-increment: item 0" class="cs">y</span></div>
+</div>
+<div class="case"><div class="label">list-item ol</div>
+<ol><li>a</li><li style="counter-increment: list-item 5">b</li><li>c</li></ol>
+</div>
+</body>
+</html>

@@ -1,0 +1,80 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "var"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "Plain "
+|       <var>
+|         "var text"
+|       " plain."
+|     "
+"
+|     <p>
+|       <var>
+|         "The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a wide sentence keeps going so that it wraps at narrow widths."
+|     "
+"
+|     <p>
+|       "Nested "
+|       <var>
+|         "outer "
+|         <var>
+|           "inner"
+|         " outer"
+|       " end."
+|     "
+"
+|     <p>
+|       "Empty "
+|       <var>
+|       " element."
+|     "
+"
+|     <p>
+|       <b>
+|         "Bold "
+|         <var>
+|           "var"
+|       " "
+|       <i>
+|         "italic "
+|         <var>
+|           "var"
+|       " "
+|       <small>
+|         <var>
+|           "small var"
+|     "
+"
+|     <h2>
+|       "Heading with "
+|       <var>
+|         "var"
+|     "
+"
+|     <p>
+|       <var>
+|         "var with "
+|     <div>
+|       "a block inside"
+|     " continues"
+|     <p>
+|     "
+
+
+"

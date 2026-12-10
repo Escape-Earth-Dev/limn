@@ -1,0 +1,44 @@
+<!doctype html>
+<html><head><title>Hover and click</title><style>
+body { margin: 0; font: 16px Arial, sans-serif }
+#a { position: absolute; left: 10px; top: 10px; width: 200px; height: 100px; background: #ddd }
+#b { position: absolute; left: 10px; top: 10px; width: 80px; height: 40px; background: #aaa }
+#c { position: absolute; left: 300px; top: 10px; width: 150px; height: 60px; background: #cfc }
+#btn { position: absolute; left: 10px; top: 150px; width: 120px; height: 30px }
+#txt { position: absolute; left: 300px; top: 150px; margin: 0; line-height: 20px }
+#over { position: absolute; left: 300px; top: 250px; width: 100px; height: 100px; background: #fcc }
+#none { position: absolute; left: 330px; top: 280px; width: 100px; height: 100px; background: rgba(0,0,255,.3); pointer-events: none }
+#rot { position: absolute; left: 500px; top: 250px; width: 100px; height: 100px; background: #ccf; transform: rotate(45deg) }
+#round { position: absolute; left: 10px; top: 250px; width: 100px; height: 100px; background: #ffc; border-radius: 50px }
+</style></head><body>
+<div id="a"><div id="b"></div></div>
+<div id="c">C</div>
+<button id="btn">Button</button>
+<p id="txt">Some <span id="sp">span text</span> here</p>
+<div id="over"></div><div id="none"></div>
+<div id="rot"></div>
+<div id="round"></div>
+<script type="application/json" id="limn-input">[
+ {"move": [50, 80]},
+ {"move": [40, 30]},
+ {"move": [350, 40]},
+ {"move": [60, 165]},
+ {"click": [60, 165]},
+ {"move": [5, 205]},
+ {"down": [40, 30]},
+ {"move": [200, 40]},
+ {"up": [350, 40]},
+ {"click": [360, 160]},
+ {"move": [350, 300]},
+ {"move": [420, 370]},
+ {"move": [550, 300]},
+ {"move": [503, 253]},
+ {"move": [60, 300]},
+ {"move": [15, 255]},
+ {"click": [350, 40], "button": "right"},
+ {"click": [350, 40], "button": "middle"},
+ {"click": [350, 40]},
+ {"click": [350, 40], "count": 2},
+ {"move": [790, 590]}
+]</script>
+</body></html>

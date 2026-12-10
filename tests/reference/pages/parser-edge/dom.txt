@@ -1,0 +1,213 @@
+| <html>
+|   <head>
+|     <title>
+|       "Parser edge cases (no doctype: quirks mode)"
+|     "
+"
+|   <body>
+|     <p>
+|       "Misnested "
+|       <b>
+|         "bold "
+|         <i>
+|           "both"
+|       <i>
+|         " italic"
+|       " text.
+"
+|     <p>
+|       "Unclosed "
+|       <b>
+|         "bold continues
+"
+|     <p>
+|       <b>
+|         "into the next paragraph"
+|       " until closed.
+Stray text in tablemore stray"
+|       <b>
+|         "bold stray"
+|       <table>
+|         <tbody>
+|           <tr>
+|             <td>
+|               "cell"
+|       "
+"
+|       <table>
+|         <tbody>
+|           <tr>
+|             <td>
+|               "Unclosed cell"
+|             <td>
+|               "second"
+|           <tr>
+|             <td>
+|               "next row"
+|       "
+"
+|       <a>
+|         href="#"
+|         "link "
+|       <a>
+|         href="#"
+|         "nested link"
+|       " after
+"
+|     <p>
+|       "Paragraph"
+|     <div>
+|       "div closes paragraph"
+|     "text after"
+|     <p>
+|     "
+"
+|     <ul>
+|       <li>
+|         "One"
+|       <li>
+|         "Two"
+|         <ul>
+|           <li>
+|             "Nested"
+|       <li>
+|         "Three"
+|     "
+"
+|     <dl>
+|       <dt>
+|         "T"
+|       <dd>
+|         "D"
+|       <dt>
+|         "T2"
+|     "
+"
+|     <p>
+|       "Button "
+|       <button>
+|         "one "
+|       <button>
+|         "two"
+|       " end"
+|     "
+"
+|     <select>
+|       <option>
+|         "Opt"
+|       <b>
+|         "junk"
+|       <div>
+|         "div in select"
+|     "
+"
+|     <p>
+|       "Select with text: "
+|       <select>
+|         "text "
+|         <option>
+|           "A"
+|     "
+"
+|     <p>
+|       "Entities: & < > " © ¬it; ∉ AB � � &bogus; &"
+|     "
+"
+|     <p>
+|       "Attributes: "
+|       <span>
+|         class="single"
+|         data-x="double"
+|         disabled=""
+|         empty=""
+|         title="unquoted"
+|         "attrs"
+|     "
+"
+|     <p>
+|       "UPPERCASE "
+|       <b>
+|         "TAGS"
+|       " "
+|       <br>
+|       " work"
+|     "
+"
+|     <p>
+|       "Comments "
+|       <!--  normal  -->
+|       " "
+|       <!--  -->
+|       " "
+|       <!--  with -- dashes  -->
+|       " "
+|       <!--  -->
+|       " "
+|       <!-- -x -->
+|       " inline."
+|     "
+"
+|     <p>
+|       "Self-closing "
+|       <br>
+|       " "
+|       <span>
+|         " span text continues "
+|     "
+"
+|     <p>
+|       "Stray end tags "
+|     " remain."
+|     <p>
+|     "
+"
+|     <img>
+|       height="24"
+|       src="assets/ghost.png"
+|       width="24"
+|     " image tag becomes img.
+"
+|     <isindex>
+|       "
+"
+|       <h1>
+|         "Heading "
+|       <h2>
+|         "closes heading"
+|       "
+"
+|       <pre>
+|         "first newline is dropped"
+|       "
+"
+|       <textarea>
+|         "first newline dropped"
+|       "
+"
+|       <p>
+|         "Formatting "
+|         <em>
+|           <strong>
+|             "reopens"
+|       <p>
+|         <em>
+|           <strong>
+|             "across"
+|           " paragraphs"
+|         " end."
+|       "
+"
+|       <table>
+|         <caption>
+|           "Caption"
+|         <tbody>
+|           <tr>
+|             <td>
+|               "implied"
+|       "
+"
+|       <p>
+|         "Last "
+|         <?php echo "pi"; >
+|         " line.
+"

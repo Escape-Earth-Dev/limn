@@ -1,0 +1,43 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "link"
+|     <link>
+|       href="does-not-exist.css"
+|       rel="stylesheet"
+|     <link>
+|       href="../pages/assets/ghost.png"
+|       rel="icon"
+|     <link>
+|       as="font"
+|       href="x.woff2"
+|       rel="preload"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "Link elements in head and body are not rendered."
+|     "
+"
+|     <p>
+|       "Before "
+|       <link>
+|         href="other.css"
+|         rel="stylesheet"
+|       " after (link in body)."
+|     "
+
+
+"

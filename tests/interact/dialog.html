@@ -1,0 +1,44 @@
+<!doctype html>
+<html><head><title>Dialog</title><style>
+body { margin: 0; font: 16px Arial, sans-serif }
+button { position: absolute; width: 120px; height: 30px; font: 14px Arial }
+dialog { width: 300px; height: 200px; padding: 0; border: 2px solid #333 }
+dialog button { position: absolute }
+</style></head><body>
+<button id="open" type="button" commandfor="dlg" command="show-modal" style="left: 10px; top: 10px">Open</button>
+<button id="other" type="button" style="left: 10px; top: 60px">Other</button>
+<button id="custom" type="button" commandfor="dlg" command="--refresh" style="left: 200px; top: 10px">Custom</button>
+<dialog id="dlg">
+  <button id="first" type="button" style="left: 10px; top: 10px">First</button>
+  <input id="name" style="position: absolute; left: 10px; top: 60px; width: 150px">
+  <button id="close" type="button" commandfor="dlg" command="close" value="done" style="left: 10px; top: 150px">Close</button>
+  <form method="dialog" style="position: absolute; left: 160px; top: 150px"><button id="ok" value="ok" style="position: static">OK</button></form>
+</dialog>
+<script type="application/json" id="limn-input">[
+ {"click": [60, 25]},
+ {"key": "Tab"},
+ {"key": "Tab"},
+ {"key": "Tab"},
+ {"key": "Escape"},
+ {"click": [60, 25]},
+ {"click": [20, 580]},
+ {"click": [60, 25]},
+ {"type": "hi"},
+ {"key": "Escape"},
+ {"click": [60, 25]},
+ {"click": [325, 165]},
+ {"click": [260, 25]},
+ {"click": [60, 25]},
+ {"key": "Tab"},
+ {"key": "Tab"},
+ {"key": "Tab"},
+ {"key": "Tab"},
+ {"key": "Enter"},
+ {"click": [60, 75]},
+ {"key": "Tab", "shift": true},
+ {"key": "Enter"},
+ {"key": "Tab"},
+ {"key": "Tab"},
+ {"key": " "}
+]</script>
+</body></html>

@@ -1,0 +1,40 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "audio"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "Audio without controls is hidden: "
+|       <audio>
+|         src="a.mp3"
+|       " after."
+|     "
+"
+|     <audio>
+|       controls=""
+|       src="a.mp3"
+|     "
+"
+|     <p>
+|       "Inline "
+|       <audio>
+|         controls=""
+|       " audio."
+|     "
+
+
+"

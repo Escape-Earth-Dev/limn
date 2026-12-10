@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>pseudo-class-not</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.a .row > :not(span) { background: #9d9; } .b .row > :not(.x, em) { background: #9cf; } .c .row > :not(:first-child):not(:last-child) { outline: 2px solid #c00; } .d .row > span:not(.row .x) { background: #fc9; }
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">:not(span)</div>
+<div class="a"><div class="row"><span>a</span><span class="x">b</span><em>c</em><span id="d">d</span><b class="x y">e</b><span>f</span></div></div>
+</div>
+<div class="case"><div class="label">:not(.x, em)</div>
+<div class="b"><div class="row"><span>a</span><span class="x">b</span><em>c</em><span id="d">d</span><b class="x y">e</b><span>f</span></div></div>
+</div>
+<div class="case"><div class="label">:not():not()</div>
+<div class="c"><div class="row"><span>a</span><span class="x">b</span><em>c</em><span id="d">d</span><b class="x y">e</b><span>f</span></div></div>
+</div>
+<div class="case"><div class="label">:not(complex)</div>
+<div class="d"><div class="row"><span>a</span><span class="x">b</span><em>c</em><span id="d">d</span><b class="x y">e</b><span>f</span></div></div>
+</div>
+</body>
+</html>

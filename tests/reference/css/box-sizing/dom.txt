@@ -1,0 +1,70 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "box-sizing"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.2 Arial, sans-serif; }
+div { width: 200px; height: 50px; padding: 10px 20px; border: 5px solid #357; margin: 6px; background: #cde; }
+.content { box-sizing: content-box; }
+.border { box-sizing: border-box; }
+.pct { box-sizing: border-box; width: 50%; }
+.tiny { box-sizing: border-box; width: 20px; height: 10px; }
+.minmax { box-sizing: border-box; width: auto; min-width: 150px; max-width: 250px; }
+span.ib { display: inline-block; box-sizing: border-box; width: 100px; height: 40px; padding: 5px; border: 3px solid #a60; background: #fd9; }
+"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="content"
+|       "content-box"
+|     "
+"
+|     <div>
+|       class="border"
+|       "border-box"
+|     "
+"
+|     <div>
+|       class="pct"
+|       "border-box 50%"
+|     "
+"
+|     <div>
+|       class="tiny"
+|       "padding larger than size"
+|     "
+"
+|     <div>
+|       class="minmax"
+|       "border-box min/max"
+|     "
+"
+|     <p>
+|       <span>
+|         class="ib"
+|         "inline-block"
+|       " "
+|       <span>
+|         class="ib"
+|         style="box-sizing:content-box"
+|         "content"
+|     "
+
+
+"

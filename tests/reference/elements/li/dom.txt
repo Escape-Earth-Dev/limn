@@ -1,0 +1,72 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "li"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <ul>
+|       <li>
+|         "Item"
+|       <li>
+|         "Implicitly closed"
+|       <li>
+|         "Third"
+|     "
+"
+|     <ol>
+|       <li>
+|         "One"
+|         <p>
+|           "Paragraph in li"
+|       <li>
+|         <p>
+|           "Paragraph first"
+|     "
+"
+|     <li>
+|       "Orphan li outside a list"
+|     "
+"
+|     <ul>
+|       <li>
+|         <div>
+|           "Block first in li"
+|       <li>
+|         <img>
+|           height="24"
+|           src="../pages/assets/ghost.png"
+|           width="24"
+|         " image first"
+|     "
+"
+|     <ol>
+|       <li>
+|         value="-3"
+|         "minus three"
+|       <li>
+|         "next"
+|       <li>
+|         value="0"
+|         "zero"
+|     "
+"
+|     <ul>
+|       <li>
+|         "The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a wide sentence keeps going so that it wraps at narrow widths."
+|     "
+
+
+"

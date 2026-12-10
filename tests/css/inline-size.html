@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-tests.mjs">
+<title>inline-size</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+
+</style>
+</head>
+<body>
+<div class="case"><div class="label">inline-size: auto</div>
+<div class="c"><div class="box" style="inline-size: auto">w</div></div>
+</div>
+<div class="case"><div class="label">inline-size: 120px</div>
+<div class="c"><div class="box" style="inline-size: 120px">w</div></div>
+</div>
+<div class="case"><div class="label">inline-size: 50%</div>
+<div class="c"><div class="box" style="inline-size: 50%">w</div></div>
+</div>
+<div class="case"><div class="label">inline-size: 10em</div>
+<div class="c"><div class="box" style="inline-size: 10em">w</div></div>
+</div>
+<div class="case"><div class="label">inline-size: min-content</div>
+<div class="c"><div class="box" style="inline-size: min-content">w</div></div>
+</div>
+<div class="case"><div class="label">inline-size: max-content</div>
+<div class="c"><div class="box" style="inline-size: max-content">w</div></div>
+</div>
+<div class="case"><div class="label">inline-size: fit-content</div>
+<div class="c"><div class="box" style="inline-size: fit-content">w</div></div>
+</div>
+<div class="case"><div class="label">inline-size: fit-content(80px)</div>
+<div class="c"><div class="box" style="inline-size: fit-content(80px)">w</div></div>
+</div>
+<div class="case"><div class="label">inline-size: calc(50% - 20px)</div>
+<div class="c"><div class="box" style="inline-size: calc(50% - 20px)">w</div></div>
+</div>
+<div class="case"><div class="label">inline-size: max-content</div>
+<div class="c" style="width: 200px"><div class="t" style="inline-size: max-content">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+<div class="case"><div class="label">inline-size: min-content</div>
+<div class="c" style="width: 200px"><div class="t" style="inline-size: min-content">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+<div class="case"><div class="label">inline-size: fit-content</div>
+<div class="c" style="width: 200px"><div class="t" style="inline-size: fit-content">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+</body>
+</html>

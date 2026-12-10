@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>unit-px</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.L { height: 10px; background: #36c; margin: 2px 0; } 
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">width: 0</div>
+<div class="L" style="width: 0"></div>
+</div>
+<div class="case"><div class="label">width: 1px</div>
+<div class="L" style="width: 1px"></div>
+</div>
+<div class="case"><div class="label">width: 10.5px</div>
+<div class="L" style="width: 10.5px"></div>
+</div>
+<div class="case"><div class="label">width: 100px</div>
+<div class="L" style="width: 100px"></div>
+</div>
+<div class="case"><div class="label">width: 250.25px</div>
+<div class="L" style="width: 250.25px"></div>
+</div>
+<div class="case"><div class="label">width: -5px</div>
+<div class="L" style="width: -5px"></div>
+</div>
+</body>
+</html>

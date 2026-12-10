@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-tests.mjs">
+<title>font</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+
+</style>
+</head>
+<body>
+<div class="case"><div class="label">font: 16px Arial</div>
+<div class="t" style="width: 260px; font: 16px Arial">The quick brown fox jumps over the lazy dog.</div>
+</div>
+<div class="case"><div class="label">font: italic bold 12px/30px Georgia, serif</div>
+<div class="t" style="width: 260px; font: italic bold 12px/30px Georgia, serif">The quick brown fox jumps over the lazy dog.</div>
+</div>
+<div class="case"><div class="label">font: small-caps 700 1.2em 'Courier New'</div>
+<div class="t" style="width: 260px; font: small-caps 700 1.2em 'Courier New'">The quick brown fox jumps over the lazy dog.</div>
+</div>
+<div class="case"><div class="label">font: condensed oblique 14px sans-serif</div>
+<div class="t" style="width: 260px; font: condensed oblique 14px sans-serif">The quick brown fox jumps over the lazy dog.</div>
+</div>
+<div class="case"><div class="label">font: caption</div>
+<div class="t" style="width: 260px; font: caption">The quick brown fox jumps over the lazy dog.</div>
+</div>
+<div class="case"><div class="label">font: menu</div>
+<div class="t" style="width: 260px; font: menu">The quick brown fox jumps over the lazy dog.</div>
+</div>
+<div class="case"><div class="label">font: message-box</div>
+<div class="t" style="width: 260px; font: message-box">The quick brown fox jumps over the lazy dog.</div>
+</div>
+<div class="case"><div class="label">font: status-bar</div>
+<div class="t" style="width: 260px; font: status-bar">The quick brown fox jumps over the lazy dog.</div>
+</div>
+<div class="case"><div class="label">font: small-caption</div>
+<div class="t" style="width: 260px; font: small-caption">The quick brown fox jumps over the lazy dog.</div>
+</div>
+<div class="case"><div class="label">font: icon</div>
+<div class="t" style="width: 260px; font: icon">The quick brown fox jumps over the lazy dog.</div>
+</div>
+<div class="case"><div class="label">font: 300 18px/1 Verdana</div>
+<div class="t" style="width: 260px; font: 300 18px/1 Verdana">The quick brown fox jumps over the lazy dog.</div>
+</div>
+</body>
+</html>

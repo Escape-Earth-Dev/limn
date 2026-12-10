@@ -1,0 +1,94 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "visibility"
+|     "
+"
+|     <style>
+|       "
+body { font: 16px/1.25 Arial, sans-serif; }
+.b { background: #cde; border: 2px solid #357; padding: 6px; margin: 6px; }
+.hidden { visibility: hidden; }
+.visible { visibility: visible; }
+.collapse { visibility: collapse; }
+td { border: 1px solid #555; padding: 4px; background: #fee; }
+"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="b"
+|       "visible box"
+|     "
+"
+|     <div>
+|       class="b hidden"
+|       "hidden box (takes space)"
+|     "
+"
+|     <div>
+|       class="b hidden"
+|       "hidden parent "
+|       <span>
+|         class="visible"
+|         style="background:#9c6"
+|         "visible child"
+|     "
+"
+|     <div>
+|       class="b"
+|       "inline "
+|       <span>
+|         class="hidden"
+|         style="background:red"
+|         "hidden span"
+|       " after"
+|     "
+"
+|     <table>
+|       "
+"
+|       <tbody>
+|         <tr>
+|           <td>
+|             "row 1"
+|           <td>
+|             "a"
+|         "
+"
+|         <tr>
+|           class="collapse"
+|           <td>
+|             "collapsed row"
+|           <td>
+|             "b"
+|         "
+"
+|         <tr>
+|           <td>
+|             "row 3"
+|           <td>
+|             "c"
+|         "
+"
+|     "
+"
+|     <div>
+|       class="b collapse"
+|       "collapse on a block acts like hidden"
+|     "
+
+
+"

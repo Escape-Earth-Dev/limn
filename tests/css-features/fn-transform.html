@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>fn-transform</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.x { width: 50px; height: 20px; background: #36c; margin: 18px 30px; display: inline-block; } .w { perspective: 200px; display: inline-block; }
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">translate(10px, 5px)</div>
+<div class="w"><div class="x" style="transform: translate(10px, 5px)"></div></div>
+</div>
+<div class="case"><div class="label">translateX(20%)</div>
+<div class="w"><div class="x" style="transform: translateX(20%)"></div></div>
+</div>
+<div class="case"><div class="label">scale(1.5, 0.5)</div>
+<div class="w"><div class="x" style="transform: scale(1.5, 0.5)"></div></div>
+</div>
+<div class="case"><div class="label">rotate(30deg)</div>
+<div class="w"><div class="x" style="transform: rotate(30deg)"></div></div>
+</div>
+<div class="case"><div class="label">skew(20deg, 5deg)</div>
+<div class="w"><div class="x" style="transform: skew(20deg, 5deg)"></div></div>
+</div>
+<div class="case"><div class="label">matrix(1, 0.2, -0.2, 1, 5, 0)</div>
+<div class="w"><div class="x" style="transform: matrix(1, 0.2, -0.2, 1, 5, 0)"></div></div>
+</div>
+<div class="case"><div class="label">rotateY(45deg)</div>
+<div class="w"><div class="x" style="transform: rotateY(45deg)"></div></div>
+</div>
+<div class="case"><div class="label">translate3d(10px, 0, 20px)</div>
+<div class="w"><div class="x" style="transform: translate3d(10px, 0, 20px)"></div></div>
+</div>
+<div class="case"><div class="label">scale3d(1, 1.2, 1)</div>
+<div class="w"><div class="x" style="transform: scale3d(1, 1.2, 1)"></div></div>
+</div>
+<div class="case"><div class="label">matrix3d(1,0,0,0, 0,1,0,0, 0,0,1,0, 10,5,0,1)</div>
+<div class="w"><div class="x" style="transform: matrix3d(1,0,0,0, 0,1,0,0, 0,0,1,0, 10,5,0,1)"></div></div>
+</div>
+<div class="case"><div class="label">perspective(100px) rotateX(30deg)</div>
+<div class="w"><div class="x" style="transform: perspective(100px) rotateX(30deg)"></div></div>
+</div>
+<div class="case"><div class="label">rotate(10deg) translate(20px) scale(0.8)</div>
+<div class="w"><div class="x" style="transform: rotate(10deg) translate(20px) scale(0.8)"></div></div>
+</div>
+</body>
+</html>

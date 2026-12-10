@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-tests.mjs">
+<title>grid-template-columns</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+
+</style>
+</head>
+<body>
+<div class="case"><div class="label">grid-template-columns: none</div>
+<div class="gr" style="grid-template-columns: none"><div class="gi">1</div><div class="gi">2</div><div class="gi">3</div><div class="gi">4</div><div class="gi">5</div></div>
+</div>
+<div class="case"><div class="label">grid-template-columns: 100px 1fr</div>
+<div class="gr" style="grid-template-columns: 100px 1fr"><div class="gi">1</div><div class="gi">2</div><div class="gi">3</div><div class="gi">4</div><div class="gi">5</div></div>
+</div>
+<div class="case"><div class="label">grid-template-columns: repeat(3, 1fr)</div>
+<div class="gr" style="grid-template-columns: repeat(3, 1fr)"><div class="gi">1</div><div class="gi">2</div><div class="gi">3</div><div class="gi">4</div><div class="gi">5</div></div>
+</div>
+<div class="case"><div class="label">grid-template-columns: 1fr 2fr 1fr</div>
+<div class="gr" style="grid-template-columns: 1fr 2fr 1fr"><div class="gi">1</div><div class="gi">2</div><div class="gi">3</div><div class="gi">4</div><div class="gi">5</div></div>
+</div>
+<div class="case"><div class="label">grid-template-columns: minmax(50px, 1fr) 100px</div>
+<div class="gr" style="grid-template-columns: minmax(50px, 1fr) 100px"><div class="gi">1</div><div class="gi">2</div><div class="gi">3</div><div class="gi">4</div><div class="gi">5</div></div>
+</div>
+<div class="case"><div class="label">grid-template-columns: repeat(auto-fill, minmax(60px, 1fr))</div>
+<div class="gr" style="grid-template-columns: repeat(auto-fill, minmax(60px, 1fr))"><div class="gi">1</div><div class="gi">2</div><div class="gi">3</div><div class="gi">4</div><div class="gi">5</div></div>
+</div>
+<div class="case"><div class="label">grid-template-columns: repeat(auto-fit, 70px)</div>
+<div class="gr" style="grid-template-columns: repeat(auto-fit, 70px)"><div class="gi">1</div><div class="gi">2</div><div class="gi">3</div><div class="gi">4</div><div class="gi">5</div></div>
+</div>
+<div class="case"><div class="label">grid-template-columns: [a] 50px [b] auto [c]</div>
+<div class="gr" style="grid-template-columns: [a] 50px [b] auto [c]"><div class="gi">1</div><div class="gi">2</div><div class="gi">3</div><div class="gi">4</div><div class="gi">5</div></div>
+</div>
+<div class="case"><div class="label">grid-template-columns: fit-content(80px) 1fr</div>
+<div class="gr" style="grid-template-columns: fit-content(80px) 1fr"><div class="gi">1</div><div class="gi">2</div><div class="gi">3</div><div class="gi">4</div><div class="gi">5</div></div>
+</div>
+<div class="case"><div class="label">grid-template-columns: min-content max-content</div>
+<div class="gr" style="grid-template-columns: min-content max-content"><div class="gi">1</div><div class="gi">2</div><div class="gi">3</div><div class="gi">4</div><div class="gi">5</div></div>
+</div>
+<div class="case"><div class="label">grid-template-columns: subgrid</div>
+<div class="gr" style="grid-template-columns: subgrid"><div class="gi">1</div><div class="gi">2</div><div class="gi">3</div><div class="gi">4</div><div class="gi">5</div></div>
+</div>
+</body>
+</html>

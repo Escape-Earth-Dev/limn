@@ -1,0 +1,63 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "p"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "A simple paragraph."
+|     "
+"
+|     <p>
+|       "The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a wide sentence keeps going so that it wraps at narrow widths."
+|     "
+"
+|     <p>
+|     "
+"
+|     <p>
+|       " "
+|     "
+"
+|     <p>
+|       "Paragraph"
+|     <p>
+|       "implicitly closed by the next one
+"
+|     <p>
+|       align="center"
+|       "Centered paragraph"
+|     "
+"
+|     <p>
+|       align="right"
+|       "Right aligned paragraph"
+|     "
+"
+|     <p>
+|       align="justify"
+|       "The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a wide sentence keeps going so that it wraps at narrow widths. The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a wide sentence keeps going so that it wraps at narrow widths."
+|     "
+"
+|     <div>
+|       <p>
+|         "First"
+|       <p>
+|         "Second, margins collapse"
+|     "
+
+
+"

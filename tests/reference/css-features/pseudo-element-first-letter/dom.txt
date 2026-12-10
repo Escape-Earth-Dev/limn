@@ -1,0 +1,132 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-feature-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "pseudo-element-first-letter"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.l::first-letter { color: #c00; font-size: 2em; font-weight: bold; }
+.d::first-letter { float: left; font-size: 3em; line-height: 1; margin-right: 4px; color: #36c; }
+.p::first-letter { background: #ffd; padding: 0 3px; border: 1px solid #c90; }
+.q::first-letter { color: #c0c; font-size: 1.5em; }
+"
+|     "
+
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "::first-letter"
+|       "
+"
+|       <p>
+|         class="t l"
+|         "Letter styling."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "drop cap (float)"
+|       "
+"
+|       <p>
+|         class="t d"
+|         style="width: 240px"
+|         "Drop caps float at the start of the paragraph and lines wrap around them nicely."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "box properties"
+|       "
+"
+|       <p>
+|         class="t p"
+|         "Padded letter"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "leading punctuation"
+|       "
+"
+|       <p>
+|         class="t q"
+|         ""Quoted" text"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "first child block"
+|       "
+"
+|       <div>
+|         class="t l"
+|         <p>
+|           "Nested"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "after ::before"
+|       "
+"
+|       <p>
+|         class="t l"
+|         style="--x: 1"
+|         "x"
+|       "
+"
+|     "
+
+
+"

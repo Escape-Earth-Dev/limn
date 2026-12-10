@@ -1,0 +1,10 @@
+/* Chromium's quirks.css: applied only to documents in quirks mode. */
+
+img[align="left" i] { margin-right: 3px }
+img[align="right" i] { margin-left: 3px }
+table { white-space: normal; line-height: normal; font-weight: normal; font-size: medium; font-style: normal; color: -internal-quirk-inherit; text-align: start }
+input:not([type=image i]), textarea { box-sizing: border-box }
+form { margin-bottom: 1em }
+li { list-style-position: inside }
+li dir, li menu, li ol, li ul { list-style-position: outside }
+:is(dir, menu, ol, ul) dir, :is(dir, menu, ol, ul) menu, :is(dir, menu, ol, ul) ol, :is(dir, menu, ol, ul) ul, :is(dir, menu, ol, ul) li { list-style-position: unset }

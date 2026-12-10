@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head><title>Forms</title></head>
+<body>
+<form>
+<p>Text: <input> <input type="text" value="value"> <input size="5"> <input size="60"> <input placeholder="Placeholder text"></p>
+<p>Types: <input type="password" value="secret"> <input type="email"> <input type="url"> <input type="tel"> <input type="search"></p>
+<p>Number: <input type="number" value="42"> Date: <input type="date"> Time: <input type="time"></p>
+<p>Range: <input type="range"> Color: <input type="color"> File: <input type="file"></p>
+<p>Checkboxes: <input type="checkbox"> <input type="checkbox" checked> <input type="checkbox" disabled> <input type="checkbox" checked disabled></p>
+<p>Radios: <input type="radio" name="r"> <input type="radio" name="r" checked> <input type="radio" disabled></p>
+<p>Buttons: <input type="submit"> <input type="reset"> <input type="button"> <input type="button" value="Labelled"> <button>Button</button> <button disabled>Disabled</button> <button><b>Bold</b> <i>markup</i></button></p>
+<p>Button with block content: <button><div>Div inside</div><div>two lines</div></button> and <button><img src="assets/ghost.png" alt="" width="24" height="24"></button></p>
+<p>Empty button <button></button> and empty value <input type="button" value=""> end.</p>
+<p>Select: <select><option>Short</option><option>A much longer option label</option></select>
+  <select><option label="Label attr">Text ignored</option></select>
+  <select><optgroup label="Group"><option>In group</option></optgroup><option selected>Selected option</option></select>
+  <select disabled><option>Disabled select</option></select>
+  <select><option>   Spaces   collapse   </option></select>
+  <select></select></p>
+<p>List boxes: <select multiple><option>One<option>Two<option>Three<option>Four<option>Five</select>
+  <select size="3"><option>A<option>B<option>C<option>D</select>
+  <select size="2" multiple><option selected>X<option selected>Y</select></p>
+<p>Textareas: <textarea></textarea> <textarea rows="1" cols="10">One row</textarea> <textarea rows="5" cols="30">Five rows
+second line
+third line</textarea> <textarea disabled>Disabled</textarea></p>
+<p>Meters: <meter value="0.2"></meter> <meter value="0.8"></meter> <meter min="0" max="100" low="30" high="70" optimum="90" value="20"></meter> <meter min="0" max="100" low="30" high="70" optimum="90" value="50"></meter></p>
+<p>Progress: <progress></progress> <progress value="25" max="100"></progress> <progress value="1"></progress></p>
+<p>Output: <output>42</output> and label <label>Labelled <input></label> <label for="x">For</label> <input id="x"></p>
+<fieldset>
+  <legend>Legend</legend>
+  Fieldset content directly in the fieldset.
+  <fieldset><legend>Nested legend with a much longer text than usual so it might wrap</legend>Nested fieldset</fieldset>
+</fieldset>
+<fieldset><p>Fieldset without legend</p></fieldset>
+<fieldset><legend></legend>Empty legend</fieldset>
+<fieldset><legend><b>Bold</b> legend</legend><legend>Second legend is normal content</legend></fieldset>
+<p><input type="image" src="assets/ghost.png" alt="Image input" width="32" height="32"> image input</p>
+<p>Long text input in a narrow viewport: <input size="80"></p>
+</form>
+</body>
+</html>

@@ -1,0 +1,32 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "rp"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       <ruby>
+|         "明日 "
+|         <rp>
+|           "("
+|         <rt>
+|           "Ashita"
+|         <rp>
+|           ")"
+|     "
+
+
+"

@@ -1,0 +1,66 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "hr"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "Before"
+|     "
+"
+|     <hr>
+|     "
+"
+|     <p>
+|       "Between"
+|     "
+"
+|     <hr>
+|       noshade=""
+|     "
+"
+|     <hr>
+|       size="5"
+|     "
+"
+|     <hr>
+|       width="50%"
+|     "
+"
+|     <hr>
+|       align="left"
+|       width="100"
+|     "
+"
+|     <hr>
+|       align="right"
+|       width="100"
+|     "
+"
+|     <hr>
+|       color="red"
+|     "
+"
+|     <div>
+|       <hr>
+|     "
+"
+|     <p>
+|       "After"
+|     "
+
+
+"

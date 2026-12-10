@@ -1,0 +1,172 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-feature-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "cascade-error-recovery"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.e1 { color: #c00; background: #9d9 } .e2 { color: ; background: #9cf; } .e3 { background: #fc9; unknown-prop: 1; width: 100px; }
+.e4 { background: red; } .e4 {{ background: blue; }} .e4b { background: #9d9; }
+.e5 { background: #9d9; background: url(; } .e6 { background: #f99 } } .e7 { background: #9d9; }
+.e8 { background: rgb(1,2); background: #9cf; } .e9 { width: 100 px; width: 120px; }
+.e10 { background: #9d9; ; ; color: #036; }
+"
+|     "
+
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "e1 missing semicolon at end"
+|       "
+"
+|       <div>
+|         class="t e1"
+|         "e1 missing semicolon at end"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "e2 empty value"
+|       "
+"
+|       <div>
+|         class="t e2"
+|         "e2 empty value"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "e3 unknown property"
+|       "
+"
+|       <div>
+|         class="t e3"
+|         "e3 unknown property"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "e4b after bad block"
+|       "
+"
+|       <div>
+|         class="t e4b"
+|         "e4b after bad block"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "e5 bad url"
+|       "
+"
+|       <div>
+|         class="t e5"
+|         "e5 bad url"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "e7 after stray brace"
+|       "
+"
+|       <div>
+|         class="t e7"
+|         "e7 after stray brace"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "e8 bad function"
+|       "
+"
+|       <div>
+|         class="t e8"
+|         "e8 bad function"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "e9 bad dimension"
+|       "
+"
+|       <div>
+|         class="t e9"
+|         "e9 bad dimension"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "e10 empty declarations"
+|       "
+"
+|       <div>
+|         class="t e10"
+|         "e10 empty declarations"
+|       "
+"
+|     "
+
+
+"

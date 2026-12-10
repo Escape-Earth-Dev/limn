@@ -1,0 +1,44 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "math"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "Inline math: "
+|       <math math>
+|         <math mi>
+|           "x"
+|         <math mo>
+|           "="
+|         <math mn>
+|           "2"
+|       " done."
+|     "
+"
+|     <math math>
+|       display="block"
+|       <math mrow>
+|         <math mi>
+|           "a"
+|         <math mo>
+|           "+"
+|         <math mi>
+|           "b"
+|     "
+
+
+"

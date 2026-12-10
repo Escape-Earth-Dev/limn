@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>media-width-height</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+@media (min-width: 320px) { .q0 { background: #9d9; } }
+@media (max-width: 600px) { .q1 { background: #9d9; } }
+@media (width: 800px) { .q2 { background: #9d9; } }
+@media (width >= 640px) { .q3 { background: #9d9; } }
+@media (400px < width < 900px) { .q4 { background: #9d9; } }
+@media (min-height: 100px) { .q5 { background: #9d9; } }
+@media (height <= 900px) { .q6 { background: #9d9; } }
+@media (min-width: 20em) { .q7 { background: #9d9; } }
+@media (max-width: calc(500px + 1px)) { .q8 { background: #9d9; } }
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">(min-width: 320px)</div>
+<div class="t q0">(min-width: 320px)</div>
+</div>
+<div class="case"><div class="label">(max-width: 600px)</div>
+<div class="t q1">(max-width: 600px)</div>
+</div>
+<div class="case"><div class="label">(width: 800px)</div>
+<div class="t q2">(width: 800px)</div>
+</div>
+<div class="case"><div class="label">(width &gt;= 640px)</div>
+<div class="t q3">(width &gt;= 640px)</div>
+</div>
+<div class="case"><div class="label">(400px &lt; width &lt; 900px)</div>
+<div class="t q4">(400px &lt; width &lt; 900px)</div>
+</div>
+<div class="case"><div class="label">(min-height: 100px)</div>
+<div class="t q5">(min-height: 100px)</div>
+</div>
+<div class="case"><div class="label">(height &lt;= 900px)</div>
+<div class="t q6">(height &lt;= 900px)</div>
+</div>
+<div class="case"><div class="label">(min-width: 20em)</div>
+<div class="t q7">(min-width: 20em)</div>
+</div>
+<div class="case"><div class="label">(max-width: calc(500px + 1px))</div>
+<div class="t q8">(max-width: calc(500px + 1px))</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,207 @@
+| <!DOCTYPE html>
+| <html>
+|   <head>
+|     <title>
+|       "Whitespace and line breaking"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "   Leading   and   trailing   spaces   collapse.   "
+|     "
+"
+|     <p>
+|       "Tabs	and
+newlines
+	collapse too."
+|     "
+"
+|     <p>
+|       <span>
+|         "a "
+|       " "
+|       <span>
+|         " b"
+|       "  "
+|       <b>
+|         " c "
+|       <i>
+|         " d"
+|       " e"
+|       <!--  comment  -->
+|       " f"
+|     "
+"
+|     <p>
+|       "No"
+|       <span>
+|       "space"
+|       <b>
+|       "between, "
+|       <em>
+|         "empty"
+|       <span>
+|         " "
+|       "inline"
+|       <span>
+|         "  "
+|       "boxes."
+|     "
+"
+|     <p>
+|       "Non breaking spaces keep words together on one line no matter what the width is."
+|     "
+"
+|     <p>
+|       "Explicit space entities and   mixed     runs."
+|     "
+"
+|     <p>
+|       "Line"
+|       <br>
+|       "breaks"
+|       <br>
+|       <br>
+|       "double"
+|       <br>
+|       " "
+|       <br>
+|       "with space"
+|       <br>
+|       "
+after."
+|     "
+"
+|     <p>
+|       "A verylongwordwithoutanybreakopportunitiesthatwilloverflowanarrowcontainerforsure and then normal words."
+|     "
+"
+|     <p>
+|       "Hyphen-separated-words-break-after-each-hyphen and dash–separated—words too."
+|     "
+"
+|     <p>
+|       "Slashes/don't/break/here but question?marks?do and (parentheses) [brackets] {braces} "
+|       <angles>
+|         "."
+|     "
+"
+|     <p>
+|       "Numbers: 1,234,567.89 and -42 and 3-4 and ABC-123 and 10% and $5.00 and #hash and @at."
+|     "
+"
+|     <p>
+|       "Zero​width​space​allows​breaks​everywhere​in​this​long​run​of​text."
+|     "
+"
+|     <p>
+|       "Word"
+|       <wbr>
+|       "break"
+|       <wbr>
+|       "opportunities"
+|       <wbr>
+|       "inside"
+|       <wbr>
+|       "a"
+|       <wbr>
+|       "very"
+|       <wbr>
+|       "long"
+|       <wbr>
+|       "compound"
+|       <wbr>
+|       "word"
+|       <wbr>
+|       "here."
+|     "
+"
+|     <pre>
+|       "pre keeps    spaces
+	and tabs	(8 columns)
+  and leading spaces
+and a very long line that never wraps even when the viewport is narrow because pre does not wrap at all
+"
+|     "
+"
+|     <pre>
+|       "
+"
+|     "
+"
+|     <pre>
+|       "Text right after the pre start tag"
+|     "
+"
+|     <p>
+|       <nobr>
+|         "nobr keeps this whole phrase on a single line"
+|       " but this text wraps normally around it as needed."
+|     "
+"
+|     <p>
+|       "Smart quotes “double” and ‘single’, ellipsis… and «guillemets» and a·b×c÷d."
+|     "
+"
+|     <p>
+|       "Mixed "
+|       <b>
+|         "bold "
+|         <i>
+|           "bold-italic"
+|       " "
+|       <i>
+|         "italic"
+|       " "
+|       <code>
+|         "code   with   spaces"
+|       " "
+|       <kbd>
+|         "Ctrl"
+|       "+"
+|       <kbd>
+|         "C"
+|       " text."
+|     "
+"
+|     <p>
+|       "
+  Text in a paragraph whose source is indented and spread
+  across several lines, which must collapse into a single run of
+  words that wraps according to the available width only.
+"
+|     "
+"
+|     <div>
+|       "Text directly in a div."
+|       <div>
+|         "Nested div text."
+|       "Trailing text after nested div."
+|     "
+"
+|     <div>
+|       " "
+|       <div>
+|         " "
+|       " "
+|     "
+"
+|     <p>
+|     "
+"
+|     <p>
+|       " "
+|     "
+"
+|     <span>
+|       "Inline at body level"
+|     " followed by text
+"
+|     <p>
+|       "Last paragraph."
+|     "
+
+
+"

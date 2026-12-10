@@ -1,0 +1,56 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "details"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <details>
+|       <summary>
+|         "Closed details"
+|       <p>
+|         "Hidden content"
+|     "
+"
+|     <details>
+|       open=""
+|       <summary>
+|         "Open details"
+|       <p>
+|         "Visible content"
+|     "
+"
+|     <details>
+|       <p>
+|         "No summary (default Details label)"
+|     "
+"
+|     <details>
+|       open=""
+|     "
+"
+|     <details>
+|       open=""
+|       <summary>
+|         "Outer"
+|       <details>
+|         open=""
+|         <summary>
+|           "Inner"
+|         "inner text"
+|     "
+
+
+"

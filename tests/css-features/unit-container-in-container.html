@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>unit-container-in-container</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.C { container-type: size; width: 300px; height: 80px; border: 1px solid #999; } .L { height: 10px; background: #36c; margin: 2px 0; }
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">width: 50cqw</div>
+<div class="C"><div class="L" style="width: 50cqw"></div></div>
+</div>
+<div class="case"><div class="label">width: 50cqh</div>
+<div class="C"><div class="L" style="width: 50cqh"></div></div>
+</div>
+<div class="case"><div class="label">width: 100cqi</div>
+<div class="C"><div class="L" style="width: 100cqi"></div></div>
+</div>
+<div class="case"><div class="label">width: 100cqb</div>
+<div class="C"><div class="L" style="width: 100cqb"></div></div>
+</div>
+<div class="case"><div class="label">width: 50cqmin</div>
+<div class="C"><div class="L" style="width: 50cqmin"></div></div>
+</div>
+<div class="case"><div class="label">width: 50cqmax</div>
+<div class="C"><div class="L" style="width: 50cqmax"></div></div>
+</div>
+</body>
+</html>

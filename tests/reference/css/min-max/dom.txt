@@ -1,0 +1,108 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "min-width, max-width, min-height, max-height"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.2 Arial, sans-serif; }
+.b { background: #cde; border: 2px solid #357; margin: 4px 0; }
+.maxw { max-width: 200px; }
+.minw { width: 50px; min-width: 120px; }
+.both { width: 500px; max-width: 60%; min-width: 220px; }
+.maxh { height: 100px; max-height: 40px; overflow: hidden; }
+.minh { min-height: 60px; }
+.minh-pct-parent { height: 120px; border: 1px dashed #888; }
+.minh-pct { min-height: 50%; }
+.maxw-none { max-width: none; width: 100px; }
+.minw-auto { min-width: auto; width: 80px; }
+.calc { max-width: calc(50% + 20px); }
+.img { width: 300px; max-width: 100%; height: auto; display: block; }
+.minc { min-width: min-content; width: 10px; }
+.maxc { max-width: max-content; }
+"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="b maxw"
+|       "max-width 200px with enough text to wrap onto several lines"
+|     "
+"
+|     <div>
+|       class="b minw"
+|       "min-width wins"
+|     "
+"
+|     <div>
+|       class="b both"
+|       "width 500 clamped by max 60% and min 220"
+|     "
+"
+|     <div>
+|       class="b maxh"
+|       "max-height 40px clips the 100px height (overflow hidden)"
+|       <br>
+|       "second line"
+|       <br>
+|       "third line"
+|     "
+"
+|     <div>
+|       class="b minh"
+|       "min-height 60px"
+|     "
+"
+|     <div>
+|       class="minh-pct-parent"
+|       <div>
+|         class="b minh-pct"
+|         "min-height 50%"
+|     "
+"
+|     <div>
+|       class="b maxw-none"
+|       "max-width none"
+|     "
+"
+|     <div>
+|       class="b minw-auto"
+|       "min-width auto"
+|     "
+"
+|     <div>
+|       class="b calc"
+|       "max-width calc(50% + 20px)"
+|     "
+"
+|     <img>
+|       alt=""
+|       class="img"
+|       src="../pages/assets/emblem.png"
+|     "
+"
+|     <div>
+|       class="b minc"
+|       "min-content minimum"
+|     "
+"
+|     <div>
+|       class="b maxc"
+|       "max-width max-content"
+|     "
+
+
+"

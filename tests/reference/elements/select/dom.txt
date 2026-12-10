@@ -1,0 +1,81 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "select"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       <select>
+|         <option>
+|           "One"
+|         <option>
+|           "Two"
+|     "
+"
+|     <p>
+|       <select>
+|         <option>
+|           "Short"
+|         <option>
+|           selected=""
+|           "Much longer option text"
+|     "
+"
+|     <p>
+|       <select>
+|       " empty"
+|     "
+"
+|     <p>
+|       <select>
+|         size="3"
+|         <option>
+|           "A"
+|         <option>
+|           "B"
+|         <option>
+|           "C"
+|         <option>
+|           "D"
+|     "
+"
+|     <p>
+|       <select>
+|         multiple=""
+|         <option>
+|           "M1"
+|         <option>
+|           "M2"
+|     "
+"
+|     <p>
+|       <select>
+|         <optgroup>
+|           label="Group"
+|           <option>
+|             "Inside"
+|     "
+"
+|     <p>
+|       <select>
+|         disabled=""
+|         <option>
+|           "Disabled"
+|       " text baseline"
+|     "
+
+
+"

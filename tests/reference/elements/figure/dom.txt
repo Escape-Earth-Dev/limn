@@ -1,0 +1,46 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "figure"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <figure>
+|       <img>
+|         alt=""
+|         height="64"
+|         src="../pages/assets/ghost.png"
+|         width="64"
+|       <figcaption>
+|         "Caption below"
+|     "
+"
+|     <figure>
+|       <figcaption>
+|         "Caption above"
+|       <p>
+|         "The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a wide sentence keeps going so that it wraps at narrow widths."
+|     "
+"
+|     <figure>
+|     "
+"
+|     <figure>
+|       <figure>
+|         "Nested figure"
+|     "
+
+
+"

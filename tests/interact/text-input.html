@@ -1,0 +1,50 @@
+<!doctype html>
+<html><head><title>Text input</title><style>
+body { margin: 0; font: 16px Arial, sans-serif }
+input, textarea { position: absolute; left: 10px; font: 16px Arial, sans-serif; padding: 2px; border: 1px solid #888; width: 300px; box-sizing: content-box }
+</style></head><body>
+<input id="t1" value="hello world" style="top: 10px; height: 20px">
+<input id="t2" maxlength="5" style="top: 50px; height: 20px">
+<input id="t3" readonly value="read only" style="top: 90px; height: 20px">
+<textarea id="ta" style="top: 130px; height: 60px"></textarea>
+<input id="t4" placeholder="type here" style="top: 220px; height: 20px">
+<script type="application/json" id="limn-input">[
+ {"click": [40, 22]},
+ {"type": "XY"},
+ {"key": "ArrowLeft"},
+ {"key": "ArrowLeft", "shift": true},
+ {"type": "z"},
+ {"key": "End"},
+ {"key": "Backspace"},
+ {"key": "Home"},
+ {"key": "Delete"},
+ {"key": "ArrowRight", "ctrl": true},
+ {"key": "ArrowLeft", "shift": true, "ctrl": true},
+ {"key": "a", "ctrl": true},
+ {"type": "new"},
+ {"wait": 600},
+ {"click": [25, 22], "count": 1},
+ {"click": [25, 22], "count": 2},
+ {"wait": 600},
+ {"down": [14, 22]},
+ {"move": [60, 22]},
+ {"up": [60, 22]},
+ {"click": [40, 62]},
+ {"type": "abcdefgh"},
+ {"key": "Backspace"},
+ {"click": [40, 102]},
+ {"type": "q"},
+ {"key": "Backspace"},
+ {"key": "ArrowRight"},
+ {"click": [40, 150]},
+ {"type": "line1"},
+ {"key": "Enter"},
+ {"type": "line2"},
+ {"key": "ArrowUp"},
+ {"key": "End"},
+ {"key": "Backspace", "ctrl": true},
+ {"click": [40, 232]},
+ {"type": "p"},
+ {"click": [600, 500]}
+]</script>
+</body></html>

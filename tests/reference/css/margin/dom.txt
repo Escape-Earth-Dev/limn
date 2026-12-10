@@ -1,0 +1,147 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "margin"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.2 Arial, sans-serif; }
+.c { background: #eee; border: 1px solid #888; margin: 0 0 8px; }
+.b { background: #cde; border: 2px solid #357; }
+.m1 { margin: 10px; }
+.m2 { margin: 10px 30px; }
+.m3 { margin: 5px 20% 15px; }
+.m4 { margin: 1px 2px 3px 4px; }
+.auto { width: 120px; margin: 0 auto; }
+.left-auto { width: 120px; margin-left: auto; }
+.neg { margin: -10px 0 0 -5px; }
+.em { margin: 1em 2em; }
+.calc { margin-left: calc(10% + 5px); }
+.longhands { margin-top: 3px; margin-right: 6px; margin-bottom: 9px; margin-left: 12px; }
+.collapse1 { margin: 20px 0; }
+.collapse2 { margin: 30px 0; }
+.inline { margin: 20px 15px; background: #fd9; }
+.logical { margin-block: 6px 12px; margin-inline: 24px 8px; }
+.logical2 { margin-inline-start: 40px; margin-block-end: 2px; }
+"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="c"
+|       <div>
+|         class="b m1"
+|         "margin: 10px"
+|     "
+"
+|     <div>
+|       class="c"
+|       <div>
+|         class="b m2"
+|         "margin: 10px 30px"
+|     "
+"
+|     <div>
+|       class="c"
+|       <div>
+|         class="b m3"
+|         "margin: 5px 20% 15px"
+|     "
+"
+|     <div>
+|       class="c"
+|       <div>
+|         class="b m4"
+|         "four values"
+|     "
+"
+|     <div>
+|       class="c"
+|       <div>
+|         class="b auto"
+|         "auto centered"
+|     "
+"
+|     <div>
+|       class="c"
+|       <div>
+|         class="b left-auto"
+|         "margin-left auto"
+|     "
+"
+|     <div>
+|       class="c"
+|       <div>
+|         class="b neg"
+|         "negative margins"
+|     "
+"
+|     <div>
+|       class="c"
+|       <div>
+|         class="b em"
+|         "em margins"
+|     "
+"
+|     <div>
+|       class="c"
+|       <div>
+|         class="b calc"
+|         "calc(10% + 5px)"
+|     "
+"
+|     <div>
+|       class="c"
+|       <div>
+|         class="b longhands"
+|         "longhands"
+|     "
+"
+|     <div>
+|       class="c"
+|       <div>
+|         class="b collapse1"
+|         "collapsing 20"
+|       <div>
+|         class="b collapse2"
+|         "with 30"
+|     "
+"
+|     <div>
+|       class="c"
+|       "text "
+|       <span>
+|         class="inline"
+|         "inline margins"
+|       " text"
+|     "
+"
+|     <div>
+|       class="c"
+|       <div>
+|         class="b logical"
+|         "margin-block / margin-inline"
+|     "
+"
+|     <div>
+|       class="c"
+|       <div>
+|         class="b logical2"
+|         "inline-start / block-end"
+|     "
+
+
+"

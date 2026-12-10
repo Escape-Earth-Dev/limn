@@ -1,0 +1,193 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "Fallback fonts"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <h1>
+|       "Fallback fonts ★ ∉"
+|     "
+"
+|     <h2>
+|       "Heading two 中文"
+|     "
+"
+|     <h3>
+|       "Heading three ∀x ∈ ℝ"
+|     "
+"
+|     <h4>
+|       "Heading four ✓ done"
+|     "
+"
+|     <h5>
+|       "Heading five �"
+|     "
+"
+|     <h6>
+|       "Heading six → next"
+|     "
+
+"
+|     <p>
+|       "Latin only, no fallback at all."
+|     "
+"
+|     <p>
+|       "Replacement character: a�b �� end."
+|     "
+"
+|     <p>
+|       "Math: ∀∂∃∅∇∈∉∋∏∑−√∞∧∨∩∪∫≈≠≡≤≥⊂⊃⊆⊕⊥⋅ and ⟂ ⨀ ⦿."
+|     "
+"
+|     <p>
+|       "Symbols: ★☆✓✗♠♣♥♦☺☂☘⚛⚠⚡⚙♻"
+|     "
+"
+|     <p>
+|       "Arrows: ← ↑ → ↓ ↔ ⇒ ⇔ ↺ ➤ ⬆"
+|     "
+"
+|     <p>
+|       "Shapes: ■□▲▶▼◀●○◆⬛⭐ boxes ─│┌┐└┘█░▒▓"
+|     "
+"
+|     <p>
+|       "Chinese: 你好，世界。这是一个测试。"
+|     "
+"
+|     <p>
+|       "Japanese: こんにちは、カタカナと漢字。"
+|     "
+"
+|     <p>
+|       "Korean: 한국어 테스트"
+|     "
+"
+|     <p>
+|       "Fullwidth: ＡＢＣ１２３！"
+|     "
+"
+|     <p>
+|       "Emoji: 😀 🎮 🚀 🔥 👍 done."
+|     "
+"
+|     <p>
+|       "Greek αβγδ Cyrillic ЖИВ Latin ext Łőș dashes –— quotes “” euro €"
+|     "
+
+"
+|     <p>
+|       "Mixed "
+|       <b>
+|         "bold ★"
+|       ", "
+|       <i>
+|         "italic ∉"
+|       ", "
+|       <small>
+|         "small 中文"
+|       ", "
+|       <sub>
+|         "sub ✓"
+|       ", "
+|       <sup>
+|         "sup �"
+|       " and "
+|       <code>
+|         "code → ─│ 中"
+|       " text."
+|     "
+"
+|     <p>
+|       <code>
+|         "╔══╗ Consolas has box drawing"
+|       " "
+|       <kbd>
+|         "⌘ ⇧ ⌥"
+|     "
+"
+|     <pre>
+|       "Preformatted ★ ∉
+┌───┐
+│ 中 │
+└───┘
+"
+|     "
+
+"
+|     <p>
+|       "Wrapping CJK: 我们在这里测试汉字的换行规则，中文字符之间可以随意换行，但是标点符号不能出现在行首。这是一个比较长的段落，用来检查多行的布局。"
+|     "
+"
+|     <p>
+|       "Mixed wrap: The word 漢字 appears among English words, then ★★★ stars and ∉ symbols repeat across several lines of text so that wrapping happens at different widths → and the fallback fonts land on different lines."
+|     "
+
+"
+|     <ul>
+|       "
+  "
+|       <li>
+|         "List item ✓"
+|       "
+  "
+|       <li>
+|         "中文 item"
+|       "
+  "
+|       <li>
+|         "�"
+|       "
+"
+|     "
+"
+|     <table>
+|       border="1"
+|       "
+  "
+|       <tbody>
+|         <tr>
+|           <th>
+|             "★ Head"
+|           <th>
+|             "文"
+|         "
+  "
+|         <tr>
+|           <td>
+|             "∉"
+|           <td>
+|             "plain"
+|         "
+"
+|     "
+"
+|     <p>
+|       <button>
+|         "Button ✓"
+|       " "
+|       <button>
+|         "中文"
+|       " "
+|       <select>
+|         <option>
+|           "★ star"
+|     "
+
+
+"

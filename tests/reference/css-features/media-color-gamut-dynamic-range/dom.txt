@@ -1,0 +1,161 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-feature-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "media-color-gamut-dynamic-range"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+@media (color) { .q0 { background: #9d9; } }
+@media (min-color: 8) { .q1 { background: #9d9; } }
+@media (color-index) { .q2 { background: #9d9; } }
+@media (monochrome) { .q3 { background: #9d9; } }
+@media (color-gamut: srgb) { .q4 { background: #9d9; } }
+@media (color-gamut: p3) { .q5 { background: #9d9; } }
+@media (dynamic-range: standard) { .q6 { background: #9d9; } }
+@media (dynamic-range: high) { .q7 { background: #9d9; } }
+"
+|     "
+
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "(color)"
+|       "
+"
+|       <div>
+|         class="t q0"
+|         "(color)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "(min-color: 8)"
+|       "
+"
+|       <div>
+|         class="t q1"
+|         "(min-color: 8)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "(color-index)"
+|       "
+"
+|       <div>
+|         class="t q2"
+|         "(color-index)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "(monochrome)"
+|       "
+"
+|       <div>
+|         class="t q3"
+|         "(monochrome)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "(color-gamut: srgb)"
+|       "
+"
+|       <div>
+|         class="t q4"
+|         "(color-gamut: srgb)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "(color-gamut: p3)"
+|       "
+"
+|       <div>
+|         class="t q5"
+|         "(color-gamut: p3)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "(dynamic-range: standard)"
+|       "
+"
+|       <div>
+|         class="t q6"
+|         "(dynamic-range: standard)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "(dynamic-range: high)"
+|       "
+"
+|       <div>
+|         class="t q7"
+|         "(dynamic-range: high)"
+|       "
+"
+|     "
+
+
+"

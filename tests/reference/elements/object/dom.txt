@@ -1,0 +1,42 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "object"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <object>
+|     "
+"
+|     <p>
+|       "Inline "
+|       <object>
+|         height="50"
+|         width="100"
+|         "fallback text"
+|       " object."
+|     "
+"
+|     <object>
+|       data="missing.bin"
+|       height="60"
+|       type="application/octet-stream"
+|       width="120"
+|       <p>
+|         "Fallback paragraph"
+|     "
+
+
+"

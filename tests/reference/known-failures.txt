@@ -1,0 +1,20 @@
+# Reference test pages that are expected to fail (not implemented yet).
+# The reftest runner reports them as "known failures" without failing the
+# run, and reports XPASS when one starts passing so it can be removed here.
+#
+# <group>/<name>    reason
+
+elements/math    MathML layout is not supported
+elements/svg     SVG layout/geometry is not supported
+elements/ruby    ruby annotation layout is not implemented
+elements/rt      ruby annotation layout is not implemented
+elements/rp      ruby annotation layout is not implemented
+
+# Painting of native form controls and media controls differs (layout and
+# styles are still checked).
+pages/forms pixels
+pages/misc-elements pixels
+pages/inline-formatting pixels
+pages/destiny2-inventory pixels
+pages/destiny2-inventory-unstyled pixels
+css-features/at-font-face    unicode-range (per-character font selection) is not implemented

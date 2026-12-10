@@ -1,0 +1,45 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "picture"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <picture>
+|       <img>
+|         alt=""
+|         height="48"
+|         src="../pages/assets/ghost.png"
+|         width="48"
+|     "
+"
+|     <p>
+|       "Inline "
+|       <picture>
+|         <source>
+|           srcset="../pages/assets/ship.png"
+|         <img>
+|           alt=""
+|           height="24"
+|           src="../pages/assets/ghost.png"
+|           width="24"
+|       " picture."
+|     "
+"
+|     <picture>
+|     "
+
+
+"

@@ -1,0 +1,44 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "iframe"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <iframe>
+|     "
+"
+|     <p>
+|       "Inline "
+|       <iframe>
+|         height="50"
+|         width="100"
+|       " iframe."
+|     "
+"
+|     <iframe>
+|       frameborder="0"
+|       height="100"
+|       width="200"
+|     "
+"
+|     <iframe>
+|       height="60"
+|       srcdoc="<p>hi</p>"
+|       width="120"
+|     "
+
+
+"

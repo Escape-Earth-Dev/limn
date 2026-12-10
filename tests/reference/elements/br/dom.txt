@@ -1,0 +1,77 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "br"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "Line one"
+|       <br>
+|       "Line two"
+|       <br>
+|       "Line three"
+|     "
+"
+|     <p>
+|       <br>
+|       "Leading break"
+|     "
+"
+|     <p>
+|       "Trailing break"
+|       <br>
+|     "
+"
+|     <p>
+|       "Double"
+|       <br>
+|       <br>
+|       "break"
+|     "
+"
+|     <p>
+|       <br>
+|     "
+"
+|     <div>
+|       <br>
+|       <br>
+|     "
+"
+|     <p>
+|       "Break "
+|       <b>
+|         "inside bold"
+|         <br>
+|         "continues"
+|       " after"
+|     "
+"
+|     <p>
+|       "Text"
+|       <br>
+|       "end tag br"
+|     "
+"
+|     <p>
+|       "clear "
+|       <br>
+|         clear="all"
+|       " attribute"
+|     "
+
+
+"

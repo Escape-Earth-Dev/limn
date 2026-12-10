@@ -1,0 +1,40 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "base"
+|     <base>
+|       href="../pages/assets/"
+|       target="_blank"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "Images below use a relative URL resolved against <base href>."
+|     "
+"
+|     <p>
+|       <img>
+|         alt="ghost"
+|         height="32"
+|         src="ghost.png"
+|         width="32"
+|       " "
+|       <a>
+|         href="ship.png"
+|         "link"
+|     "
+
+
+"

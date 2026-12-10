@@ -1,0 +1,175 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "input"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       <input>
+|       " default text"
+|     "
+"
+|     <p>
+|       <input>
+|         size="5"
+|         type="text"
+|       " size 5 "
+|       <input>
+|         size="40"
+|       " size 40"
+|     "
+"
+|     <p>
+|       <input>
+|         value="With a value that is longer than the box"
+|     "
+"
+|     <p>
+|       <input>
+|         placeholder="Placeholder"
+|     "
+"
+|     <p>
+|       <input>
+|         type="password"
+|         value="secret"
+|       " "
+|       <input>
+|         type="email"
+|       " "
+|       <input>
+|         type="url"
+|       " "
+|       <input>
+|         type="tel"
+|       " "
+|       <input>
+|         type="search"
+|     "
+"
+|     <p>
+|       <input>
+|         type="number"
+|       " "
+|       <input>
+|         type="number"
+|         value="42"
+|     "
+"
+|     <p>
+|       <input>
+|         type="checkbox"
+|       " "
+|       <input>
+|         checked=""
+|         type="checkbox"
+|       " "
+|       <input>
+|         type="radio"
+|       " "
+|       <input>
+|         checked=""
+|         type="radio"
+|     "
+"
+|     <p>
+|       <input>
+|         type="range"
+|       " "
+|       <input>
+|         type="color"
+|     "
+"
+|     <p>
+|       <input>
+|         type="date"
+|       " "
+|       <input>
+|         type="time"
+|       " "
+|       <input>
+|         type="datetime-local"
+|     "
+"
+|     <p>
+|       <input>
+|         type="month"
+|       " "
+|       <input>
+|         type="week"
+|     "
+"
+|     <p>
+|       <input>
+|         type="file"
+|     "
+"
+|     <p>
+|       <input>
+|         type="submit"
+|       " "
+|       <input>
+|         type="reset"
+|       " "
+|       <input>
+|         type="button"
+|         value="Button input"
+|       " "
+|       <input>
+|         type="submit"
+|         value=""
+|     "
+"
+|     <p>
+|       <input>
+|         alt="go"
+|         height="24"
+|         src="../pages/assets/ghost.png"
+|         type="image"
+|         width="24"
+|     "
+"
+|     <p>
+|       <input>
+|         type="hidden"
+|         value="x"
+|       "hidden input before this"
+|     "
+"
+|     <p>
+|       <input>
+|         disabled=""
+|         value="disabled"
+|       " "
+|       <input>
+|         readonly=""
+|         value="readonly"
+|     "
+"
+|     <p>
+|       "Baseline "
+|       <input>
+|       " alignment "
+|       <input>
+|         type="checkbox"
+|       " with "
+|       <input>
+|         type="radio"
+|       " text"
+|     "
+
+
+"

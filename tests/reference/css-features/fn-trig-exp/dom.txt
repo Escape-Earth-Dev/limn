@@ -1,0 +1,210 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-feature-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "fn-trig-exp"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.L { height: 10px; background: #36c; margin: 2px 0; } 
+"
+|     "
+
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "width: calc(100px * sin(30deg))"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: calc(100px * sin(30deg))"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "width: calc(100px * cos(60deg))"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: calc(100px * cos(60deg))"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "width: calc(100px * tan(45deg))"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: calc(100px * tan(45deg))"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "width: calc(100px * asin(0.5) / 1rad)"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: calc(100px * asin(0.5) / 1rad)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "width: calc(1px * atan2(1, 1) / 1deg)"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: calc(1px * atan2(1, 1) / 1deg)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "width: calc(10px * pow(2, 3))"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: calc(10px * pow(2, 3))"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "width: calc(10px * sqrt(16))"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: calc(10px * sqrt(16))"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "width: hypot(30px, 40px)"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: hypot(30px, 40px)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "width: calc(10px * log(100, 10))"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: calc(10px * log(100, 10))"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "width: calc(10px * exp(1))"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: calc(10px * exp(1))"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "width: calc(10px * pi)"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: calc(10px * pi)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "width: calc(1px * e * 20)"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: calc(1px * e * 20)"
+|       "
+"
+|     "
+
+
+"

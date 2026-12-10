@@ -1,0 +1,18 @@
+# Zig build output, cache and fetched packages
+.zig-cache/
+zig-out/
+zig-pkg/
+zig-dbg/
+
+# Test and tool output (failure images, gallery)
+tests/out/
+
+# Editors (JetBrains, ZigBrains scan helper, VS Code)
+.idea/
+.zbscanhelper.zig
+.vscode/
+
+# OS files
+Thumbs.db
+desktop.ini
+.DS_Store

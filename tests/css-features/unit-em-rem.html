@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>unit-em-rem</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.L { height: 10px; background: #36c; margin: 2px 0; } html { font-size: 12px; } body { font-size: 16px; }
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">width: 1em</div>
+<div class="L" style="width: 1em"></div>
+</div>
+<div class="case"><div class="label">width: 2.5em</div>
+<div class="L" style="width: 2.5em"></div>
+</div>
+<div class="case"><div class="label">width: 10em</div>
+<div class="L" style="width: 10em"></div>
+</div>
+<div class="case"><div class="label">width: 1rem</div>
+<div class="L" style="width: 1rem"></div>
+</div>
+<div class="case"><div class="label">width: 12.5rem</div>
+<div class="L" style="width: 12.5rem"></div>
+</div>
+<div class="case"><div class="label">width: calc(2em + 1rem)</div>
+<div class="L" style="width: calc(2em + 1rem)"></div>
+</div>
+</body>
+</html>

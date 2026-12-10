@@ -1,0 +1,46 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "source"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "Source elements are hidden:"
+|     "
+"
+|     <video>
+|       height="100"
+|       width="200"
+|       <source>
+|         src="a.mp4"
+|         type="video/mp4"
+|       <source>
+|         src="b.webm"
+|     "
+"
+|     <picture>
+|       <source>
+|         media="(min-width: 2000px)"
+|         srcset="../pages/assets/ship.png"
+|       <img>
+|         alt=""
+|         height="32"
+|         src="../pages/assets/ghost.png"
+|         width="32"
+|     "
+
+
+"

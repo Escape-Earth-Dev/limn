@@ -1,0 +1,144 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-feature-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "color-hex"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.sw { display: inline-block; width: 60px; height: 24px; margin: 2px; border: 1px solid #000; vertical-align: top; }
+"
+|     "
+
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "#f00"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: #f00"
+|       <span>
+|         class="sw"
+|         style="color: #f00; border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "#0f08"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: #0f08"
+|       <span>
+|         class="sw"
+|         style="color: #0f08; border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "#3366cc"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: #3366cc"
+|       <span>
+|         class="sw"
+|         style="color: #3366cc; border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "#3366cc80"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: #3366cc80"
+|       <span>
+|         class="sw"
+|         style="color: #3366cc80; border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "#ABCDEF"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: #ABCDEF"
+|       <span>
+|         class="sw"
+|         style="color: #ABCDEF; border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "#abc"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: #abc"
+|       <span>
+|         class="sw"
+|         style="color: #abc; border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+
+
+"

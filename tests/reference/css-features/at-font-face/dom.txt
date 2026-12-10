@@ -1,0 +1,117 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-feature-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "at-font-face"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+@font-face { font-family: "Local Mono"; src: local("Courier New"); }
+@font-face { font-family: "Local Bold"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 700; }
+@font-face { font-family: "Missing"; src: url(does-not-exist.woff2) format("woff2"); }
+@font-face { font-family: "Ranged"; src: local("Georgia"); unicode-range: U+0041-005A; }
+@font-face { font-family: "Sized"; src: local("Arial"); size-adjust: 150%; }
+.f1 { font-family: "Local Mono", serif; } .f2 { font-family: "Local Bold"; font-weight: 700; } .f3 { font-family: "Missing", monospace; } .f4 { font-family: "Ranged", Arial; } .f5 { font-family: "Sized", Arial; }
+"
+|     "
+
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "local() font"
+|       "
+"
+|       <div>
+|         class="t f1"
+|         "Local Mono text"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "local() with weight"
+|       "
+"
+|       <div>
+|         class="t f2"
+|         "Bold face"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "missing url() falls back"
+|       "
+"
+|       <div>
+|         class="t f3"
+|         "Fallback monospace"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "unicode-range"
+|       "
+"
+|       <div>
+|         class="t f4"
+|         "UPPER lower"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "size-adjust"
+|       "
+"
+|       <div>
+|         class="t f5"
+|         "Size adjusted"
+|       "
+"
+|     "
+
+
+"

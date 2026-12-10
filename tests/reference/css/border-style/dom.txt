@@ -1,0 +1,163 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "border-style"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+
+"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "border-style: solid dashed"
+|       "
+"
+|       <div>
+|         class="c"
+|         <div>
+|           class="t"
+|           style="border-width: 4px; border-color: #357; border-style: solid dashed"
+|           "The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "border-style: dotted solid double groove"
+|       "
+"
+|       <div>
+|         class="c"
+|         <div>
+|           class="t"
+|           style="border-width: 4px; border-color: #357; border-style: dotted solid double groove"
+|           "The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "border-style: inset outset"
+|       "
+"
+|       <div>
+|         class="c"
+|         <div>
+|           class="t"
+|           style="border-width: 4px; border-color: #357; border-style: inset outset"
+|           "The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "border-style: none"
+|       "
+"
+|       <div>
+|         class="c"
+|         <div>
+|           class="t"
+|           style="border-width: 4px; border-color: #357; border-style: none"
+|           "The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "border-style: hidden"
+|       "
+"
+|       <div>
+|         class="c"
+|         <div>
+|           class="t"
+|           style="border-width: 4px; border-color: #357; border-style: hidden"
+|           "The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "border-style: dotted"
+|       "
+"
+|       <div>
+|         class="c"
+|         <div>
+|           class="t"
+|           style="border-width: 4px; border-color: #357; border-style: dotted"
+|           "The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "border-style: dashed"
+|       "
+"
+|       <div>
+|         class="c"
+|         <div>
+|           class="t"
+|           style="border-width: 4px; border-color: #357; border-style: dashed"
+|           "The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+
+
+"

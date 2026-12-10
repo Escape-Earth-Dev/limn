@@ -1,0 +1,49 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "form"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <form>
+|       <p>
+|         "Inside a form "
+|         <input>
+|           type="text"
+|     "
+"
+|     <form>
+|       "Text in form"
+|     "
+"
+|     <form>
+|     "
+"
+|     <p>
+|       "After an empty form."
+|     "
+"
+|     <form>
+|       "nested form ignored"
+|     "
+"
+|     <div>
+|       <form>
+|         "form in div"
+|       "after form in div"
+|     "
+
+
+"

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Destiny 2 &mdash; Character Inventory (unstyled)</title>
+<link rel="icon" href="assets/ghost.png">
+<script>
+  // Never executed: this renderer (and the reference browser run) has no JavaScript.
+  document.title = "scripted";
+</script>
+</head>
+<body>
+
+<header>
+  <nav aria-label="Director">
+    <menu>
+      <li><a href="#character">Character</a>
+      <li><a href="#inventory" aria-current="page">Inventory</a>
+      <li><a href="#quests">Quests</a>
+      <li><a href="#pass">Rewards Pass</a>
+      <li><a href="#clan">Clan</a>
+      <li><a href="#collections">Collections</a>
+      <li><a href="#triumphs">Triumphs</a>
+    </menu>
+  </nav>
+  <hgroup>
+    <h1>Inventory</h1>
+    <p>Episode: Heresy &middot; Week 7 &middot; <time datetime="2026-10-15T17:00Z">Weekly reset in 2d 14h</time></p>
+  </hgroup>
+  <search>
+    <form action="#inventory" role="search">
+      <label for="item-search">Search items</label>
+      <input id="item-search" type="search" name="q" placeholder="is:exotic perk:outlaw" size="30">
+      <select name="sort" aria-label="Sort by">
+        <option>Power
+        <option selected>Rarity
+        <option>Name
+        <option>Element
+      </select>
+      <button type="submit">Filter</button>
+      <input type="hidden" name="membership" value="4611686018467284386">
+    </form>
+  </search>
+</header>
+
+<main>
+  <section id="character">
+    <h2>Guardian</h2>
+    <figure>
+      <img src="assets/emblem.png" alt="Emblem: Shadow of the Shield" width="474" height="96">
+      <figcaption><strong>Shaxx-Fan</strong><small>#1234</small> &mdash; Hunter &middot; Awoken &middot; <b>Power 2010</b><sup>+12</sup></figcaption>
+    </figure>
+
+    <dl>
+      <dt>Glimmer</dt><dd><data value="250000">250,000</data> / 250,000</dd>
+      <dt>Legendary Shards</dt><dd><data value="8420">8,420</data></dd>
+      <dt>Bright Dust</dt><dd><data value="12875">12,875</data></dd>
+      <dt>Enhancement Cores
+      <dd>196
+      <dt>Ascendant Shards
+      <dd>14
+    </dl>
+
+    <p>Season rank <progress max="100" value="64">64%</progress> <b>64</b> / 100 &mdash; <small>next reward: <i>Exotic Engram</i></small></p>
+
+    <table>
+      <caption>Character Stats <small>(Armor 3.0)</small></caption>
+      <colgroup><col><col span="2"><col></colgroup>
+      <thead>
+        <tr><th>Stat<th>Value<th>Tier<th>Effect
+      </thead>
+      <tbody>
+        <tr><th scope="row">Weapons<td>110<td><meter min="0" max="200" low="50" high="150" optimum="200" value="110">110</meter><td>+15% weapon damage
+        <tr><th scope="row">Health<td>70<td><meter min="0" max="200" low="50" high="150" optimum="200" value="70">70</meter><td>Faster shield recharge
+        <tr><th scope="row">Class<td>101<td><meter min="0" max="200" low="50" high="150" optimum="200" value="101">101</meter><td>Dodge cooldown &minus;34%
+        <tr><th scope="row">Grenade<td>45<td><meter min="0" max="200" low="50" high="150" optimum="200" value="45">45</meter><td>Grenade energy regen
+        <tr><th scope="row">Super<td>164<td><meter min="0" max="200" low="50" high="150" optimum="200" value="164">164</meter><td>Super damage bonus
+        <tr><th scope="row">Melee<td>50<td><meter min="0" max="200" low="50" high="150" optimum="200" value="50">50</meter><td>Melee energy regen
+      </tbody>
+      <tfoot>
+        <tr><td colspan="2">Total<td colspan="2"><output>540</output> / 1200
+      </tfoot>
+    </table>
+  </section>
+
+  <section id="inventory">
+    <h2>Weapons</h2>
+
+    <article id="kinetic">
+      <h3>Kinetic</h3>
+      <figure>
+        <img src="assets/ace-of-spades.png" alt="" width="64" height="64">
+        <figcaption><b>Ace of Spades</b><br><small>Exotic Hand Cannon</small> <img src="assets/element-kinetic.png" alt="Kinetic" width="16" height="16"> 2010 <mark>Equipped</mark></figcaption>
+      </figure>
+      <ul>
+        <li><img src="assets/fatebringer.png" alt="" width="48" height="48"> Fatebringer (Timelost) <small>Legendary Hand Cannon &middot; 2008</small>
+        <li><img src="assets/blue-scout.png" alt="" width="48" height="48"> Hung Jury SR4 <small>Legendary Scout Rifle &middot; 2004</small>
+        <li><img src="assets/green-sidearm.png" alt="" width="48" height="48"> Seventh Seraph SI-2 <small>Uncommon Sidearm &middot; 1990</small>
+        <li><img src="assets/mida-multi-tool.png" alt="" width="48" height="48"> MIDA Multi-Tool <small>Exotic Scout Rifle &middot; 2010</small>
+      </ul>
+    </article>
+
+    <article id="energy">
+      <h3>Energy</h3>
+      <figure>
+        <img src="assets/sunshot.png" alt="" width="64" height="64">
+        <figcaption><b>Sunshot</b><br><small>Exotic Hand Cannon</small> <img src="assets/element-solar.png" alt="Solar" width="16" height="16"> 2010</figcaption>
+      </figure>
+      <ol>
+        <li><img src="assets/vigilance-wing.png" alt="" width="48" height="48"> Vigilance Wing <small>Exotic Pulse Rifle</small>
+        <li><img src="assets/the-messenger.png" alt="" width="48" height="48"> The Messenger (Adept) <small>Legendary Pulse Rifle</small>
+        <li value="7"><img src="assets/blue-scout.png" alt="" width="48" height="48"> Trust <small>Legendary Hand Cannon</small>
+      </ol>
+    </article>
+
+    <article id="power">
+      <h3>Power</h3>
+      <p><img src="assets/gjallarhorn.png" alt="Gjallarhorn" width="64" height="64" align="middle"> <b>Gjallarhorn</b> &mdash; Exotic Rocket Launcher, <img src="assets/element-solar.png" alt="" width="16" height="16"> Solar, Power&nbsp;2010.
+        Wolfpack Rounds split into tracking cluster missiles on impact, and nearby allies' rocket launchers gain the perk as well.</p>
+      <p><img src="assets/hothead.png" alt="" width="48" height="48"> Hothead <small>Legendary Rocket Launcher</small><br>
+         <img src="assets/hothead.png" alt="" width="48" height="48"> Hezen Vengeance <small>Legendary Rocket Launcher</small></p>
+    </article>
+  </section>
+
+  <section id="armor">
+    <h2>Armor</h2>
+    <table border="1" cellpadding="4">
+      <caption>Equipped armor</caption>
+      <tr>
+        <th>Slot</th>
+        <th>Item</th>
+        <th>Energy</th>
+        <th>Mods</th>
+      </tr>
+      <tr>
+        <td><img src="assets/helmet.png" alt="" width="32" height="32"><br>Helmet
+        <td>Wormhusk Crown <sup>&dagger;</sup>
+        <td>10/10
+        <td rowspan="2">Harmonic Siphon<br>Hands-On<br>Heavy Ammo Finder
+      </tr>
+      <tr>
+        <td><img src="assets/gauntlets.png" alt="" width="32" height="32"><br>Gauntlets
+        <td>Liar's Handshake
+        <td>8/10
+      </tr>
+      <tr>
+        <td><img src="assets/chest.png" alt="" width="32" height="32"><br>Chest
+        <td>Assassin's Cowl &ndash; <em>exotic</em>
+        <td>9/10
+        <td>Concussive Dampener
+      </tr>
+      <tr>
+        <td><img src="assets/legs.png" alt="" width="32" height="32"><br>Legs
+        <td colspan="2">Stompees (Masterwork)
+        <td>Recuperation, Absolution
+      </tr>
+      <tr>
+        <td><img src="assets/cloak.png" alt="" width="32" height="32"><br>Class item
+        <td>Cloak of Five Joyful Songs
+        <td>10/10
+        <td>Time Dilation
+      </tr>
+    </table>
+
+    <h4>Gear</h4>
+    <ul>
+      <li><img src="assets/ghost.png" alt="" width="32" height="32"> Ghost Shell: <i>Harper's Shell</i>
+        <ul>
+          <li>Wombo Detector
+          <li>Glimmer Prospector
+            <ul><li>Tier 3<li>Tier 4 (masterworked)</ul>
+        </ul>
+      <li><img src="assets/sparrow.png" alt="" width="32" height="32"> Sparrow: <i>Always on Time</i>
+      <li><img src="assets/ship.png" alt="" width="32" height="32"> Ship: <i>Ascendant Scythe</i>
+    </ul>
+  </section>
+
+  <aside>
+    <dialog open>
+      <h3>Ace of Spades</h3>
+      <p><small>Exotic &middot; Hand Cannon &middot; Kinetic</small></p>
+      <blockquote cite="https://www.destinypedia.com/Ace_of_Spades">
+        <p>&ldquo;Lucky? Not lucky. Skilled.&rdquo;</p>
+      </blockquote>
+      <ul>
+        <li><b>Memento Mori</b> &mdash; reloading after a final-blow grants bonus damage rounds.
+        <li><b>Firefly</b> &mdash; precision kills cause the target to explode.
+      </ul>
+      <p>Hold <kbd>F</kbd> to equip &bull; <kbd>Esc</kbd> to close</p>
+      <form method="dialog"><button>Close</button></form>
+    </dialog>
+  </aside>
+
+  <section id="vault">
+    <h2>Vault <small>(412/700)</small></h2>
+    <details open>
+      <summary>Weapons (3 shown)</summary>
+      <table>
+        <thead>
+          <tr><th rowspan="2">Name<th colspan="2">Damage<th rowspan="2">Power
+          <tr><th>Type<th>Element
+        <tbody>
+          <tr><td>Fatebringer<td>Hand Cannon<td>Arc<td>2008
+          <tr><td>Vigilance Wing<td>Pulse Rifle<td>Solar<td>2010
+          <tr><td>The Supremacy<td>Sniper Rifle<td>Kinetic<td>1998
+      </table>
+    </details>
+    <details>
+      <summary>Armor (closed)</summary>
+      <p>This paragraph is inside a closed <code>&lt;details&gt;</code> element.</p>
+    </details>
+    <details>
+      <summary>Mods <small>(12)</small></summary>
+      <ul><li>Harmonic Siphon<li>Font of Might</ul>
+    </details>
+  </section>
+
+  <section id="postmaster">
+    <h2>Postmaster <small>12/21</small></h2>
+    <ol reversed>
+      <li>Exotic Engram
+      <li>Ascendant Shard &times;2
+      <li>Upgrade Module &times;3
+    </ol>
+    <ol start="3" type="i">
+      <li>Lost item: <del>Gjallarhorn</del> <ins>recovered</ins>
+      <li>Bounty: <s>Defeat 25 Hive</s> complete
+    </ol>
+    <ol type="A"><li>Alpha<li>Beta</ol>
+  </section>
+
+  <section id="loadouts">
+    <h2>Loadouts</h2>
+    <form action="#loadouts">
+      <fieldset>
+        <legend>Save loadout</legend>
+        <p>
+          <label><input type="checkbox" name="subclass" checked> Include subclass</label>
+          <label><input type="checkbox" name="mods"> Include mods</label>
+        </p>
+        <p>
+          Slot:
+          <label><input type="radio" name="slot" value="1" checked> 1</label>
+          <label><input type="radio" name="slot" value="2"> 2</label>
+          <label><input type="radio" name="slot" value="3"> 3</label>
+        </p>
+        <p><label for="loadout-name">Name</label> <input id="loadout-name" name="name" value="Raid: Salvation's Edge"></p>
+        <p><textarea name="notes" rows="3" cols="40">Well of Radiance + Divinity
+Bring a Gjallarhorn.</textarea></p>
+        <p>
+          <input type="submit" value="Save">
+          <input type="reset">
+          <input type="button" value="Preview">
+          <button type="button" disabled>Delete</button>
+        </p>
+      </fieldset>
+      <fieldset disabled>
+        <legend>Locked</legend>
+        <input placeholder="Unavailable"> <select><option>Slot 4</select>
+      </fieldset>
+    </form>
+  </section>
+
+  <section id="lore">
+    <h2>Lore</h2>
+    <blockquote>
+      <p>To all who gather here: this is the last safe city on Earth. Only by working together can we survive what lies beyond its walls.</p>
+    </blockquote>
+    <p>&mdash; <cite>Commander Zavala</cite>, <abbr title="The Last Safe City">Tower</abbr> address</p>
+    <pre>
+GET /Platform/Destiny2/3/Profile/4611686018467284386/
+  ?components=100,102,200,201,205
+{ "itemHash": 347366834, "quantity": 1,	"state": 4 }
+</pre>
+    <p>Formula: <var>Power</var> = <var>base</var> + <var>artifact</var>; stack H<sub>2</sub>O;
+      E = mc<sup>2</sup>; <dfn>Exotic</dfn> items are unique; error <samp>CENTIPEDE</samp>;
+      type <code>/join</code> in chat. Ghost says <q>Eyes up, Guardian.</q> and <q>Not <q>again</q>?</q>
+      A <span>very</span> long name: Supercalifragilisticexpialidocious<wbr>Guardian<wbr>Explorer
+      and a hyphenated-word-that-can-break-after-hyphens plus a/path/with/slashes.</p>
+    <p><B>Uppercase tags</B>, <i>unclosed italic &amp; <b>bold</i> misnested</b>, entities &copy &reg; &#x2122; &#169; &lt;tag&gt; &amp;amp;.</p>
+  </section>
+
+  <noscript><p>JavaScript is disabled, and that's fine: this page has none.</p></noscript>
+  <p><canvas width="200" height="40">Canvas fallback: <em>no script</em>.</canvas> <video width="160" height="90"></video> <audio src="none.mp3"></audio></p>
+  <template><p>Templates are never rendered.</p></template>
+  <p hidden>Hidden paragraph.</p>
+  <picture>
+    <source srcset="assets/emblem.png" media="(min-width: 5000px)">
+    <img src="assets/ghost.png" alt="Ghost" width="48" height="48">
+  </picture>
+</main>
+
+<footer>
+  <hr>
+  <address>Fan-made recreation for renderer testing &middot; <a href="mailto:guardian@example.com">contact</a></address>
+  <p><small>Destiny 2 is a trademark of its owner. This page is not affiliated with or endorsed by them.</small></p>
+</footer>
+</body>
+</html>

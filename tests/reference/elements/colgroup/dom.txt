@@ -1,0 +1,52 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "colgroup"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <table>
+|       border="1"
+|       <colgroup>
+|         span="2"
+|       <tbody>
+|         <tr>
+|           <td>
+|             "a"
+|           <td>
+|             "b"
+|           <td>
+|             "c"
+|     "
+"
+|     <table>
+|       border="1"
+|       <colgroup>
+|         <col>
+|         <col>
+|       <colgroup>
+|         width="100"
+|       <tbody>
+|         <tr>
+|           <td>
+|             "a"
+|           <td>
+|             "b"
+|           <td>
+|             "c"
+|     "
+
+
+"

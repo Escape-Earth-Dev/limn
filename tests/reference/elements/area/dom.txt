@@ -1,0 +1,47 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "area"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "Area elements are not rendered; the image map image is."
+|     "
+"
+|     <map>
+|       name="m"
+|       <area>
+|         alt="a"
+|         coords="0,0,16,16"
+|         href="#a"
+|         shape="rect"
+|       <area>
+|         alt="b"
+|         coords="24,24,8"
+|         href="#b"
+|         shape="circle"
+|     "
+"
+|     <img>
+|       alt=""
+|       height="48"
+|       src="../pages/assets/ghost.png"
+|       usemap="#m"
+|       width="48"
+|     "
+
+
+"

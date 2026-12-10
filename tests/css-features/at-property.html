@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>at-property</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+@property --size { syntax: "<length>"; inherits: false; initial-value: 30px; }
+@property --tint { syntax: "<color>"; inherits: true; initial-value: #9cf; }
+@property --bad { syntax: "<length>"; inherits: false; }
+.p1 { width: var(--size); height: 16px; background: var(--tint); }
+.outer { --size: 120px; --tint: #fc9; }
+.p2 { width: var(--size, 10px); height: 16px; background: #36c; }
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">initial-value</div>
+<div class="p1"></div>
+</div>
+<div class="case"><div class="label">inherits: false vs true</div>
+<div class="outer"><div class="p1"></div></div>
+</div>
+<div class="case"><div class="label">invalid registration is ignored</div>
+<div class="p2" style="--bad: 80px; width: var(--bad, 10px)"></div>
+</div>
+</body>
+</html>

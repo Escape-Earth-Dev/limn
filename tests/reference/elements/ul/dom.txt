@@ -1,0 +1,74 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "ul"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <ul>
+|       <li>
+|         "Disc"
+|       <li>
+|         "Items"
+|     "
+"
+|     <ul>
+|       <li>
+|         "Level 1"
+|         <ul>
+|           <li>
+|             "Level 2 circle"
+|             <ul>
+|               <li>
+|                 "Level 3 square"
+|                 <ul>
+|                   <li>
+|                     "Level 4"
+|     "
+"
+|     <ul>
+|       type="square"
+|       <li>
+|         "square"
+|     "
+"
+|     <ul>
+|       type="circle"
+|       <li>
+|         "circle"
+|     "
+"
+|     <ul>
+|     "
+"
+|     <ul>
+|       <li>
+|       <li>
+|         "After empty item"
+|     "
+"
+|     <ul>
+|       <li>
+|         "The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a wide sentence keeps going so that it wraps at narrow widths."
+|     "
+"
+|     <ul>
+|       "Text directly in ul"
+|       <li>
+|         "item"
+|     "
+
+
+"

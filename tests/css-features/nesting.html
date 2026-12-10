@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>nesting</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.n1 { color: #036; & .x { background: #9d9; } & > .row > em { color: #c00; } }
+.n2 { .x { background: #9cf; } span { border-color: #c00; } }
+.n3 { b { &.y { background: #fc9; } } }
+.n4 { & + .n4b { background: #ddf; } }
+.n5 { @media (min-width: 1px) { & .x { outline: 2px solid #c0c; } } }
+.n6 { em { .n6 & { text-decoration: underline; } } }
+.n7 { &:hover .x { color: red; } &:not(.never) span { font-style: italic; } }
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">&amp; descendant and child</div>
+<div class="n1"><div class="row"><span>a</span><span class="x">b</span><em>c</em><span id="d">d</span><b class="x y">e</b><span>f</span></div></div>
+</div>
+<div class="case"><div class="label">implicit &amp; (relative selectors)</div>
+<div class="n2"><div class="row"><span>a</span><span class="x">b</span><em>c</em><span id="d">d</span><b class="x y">e</b><span>f</span></div></div>
+</div>
+<div class="case"><div class="label">&amp;.y compound</div>
+<div class="n3"><div class="row"><span>a</span><span class="x">b</span><em>c</em><span id="d">d</span><b class="x y">e</b><span>f</span></div></div>
+</div>
+<div class="case"><div class="label">&amp; + sibling</div>
+<div class="n4">a</div><div class="n4b">sibling</div>
+</div>
+<div class="case"><div class="label">nested @media</div>
+<div class="n5"><div class="row"><span>a</span><span class="x">b</span><em>c</em><span id="d">d</span><b class="x y">e</b><span>f</span></div></div>
+</div>
+<div class="case"><div class="label">&amp; in a later position</div>
+<div class="n6"><div class="row"><span>a</span><span class="x">b</span><em>c</em><span id="d">d</span><b class="x y">e</b><span>f</span></div></div>
+</div>
+<div class="case"><div class="label">&amp; with pseudo-classes</div>
+<div class="n7"><div class="row"><span>a</span><span class="x">b</span><em>c</em><span id="d">d</span><b class="x y">e</b><span>f</span></div></div>
+</div>
+</body>
+</html>

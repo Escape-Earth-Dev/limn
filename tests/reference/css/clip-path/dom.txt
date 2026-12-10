@@ -1,0 +1,224 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "clip-path"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+
+"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "clip-path: none"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="height: 40px; padding: 6px; background: #36c; clip-path: none"
+|         "The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "clip-path: inset(10px 20px)"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="height: 40px; padding: 6px; background: #36c; clip-path: inset(10px 20px)"
+|         "The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "clip-path: inset(5px round 10px)"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="height: 40px; padding: 6px; background: #36c; clip-path: inset(5px round 10px)"
+|         "The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "clip-path: circle(40%)"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="height: 40px; padding: 6px; background: #36c; clip-path: circle(40%)"
+|         "The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "clip-path: circle(20px at 30% 50%)"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="height: 40px; padding: 6px; background: #36c; clip-path: circle(20px at 30% 50%)"
+|         "The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "clip-path: ellipse(60px 20px at center)"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="height: 40px; padding: 6px; background: #36c; clip-path: ellipse(60px 20px at center)"
+|         "The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "clip-path: polygon(50% 0, 100% 100%, 0 100%)"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="height: 40px; padding: 6px; background: #36c; clip-path: polygon(50% 0, 100% 100%, 0 100%)"
+|         "The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 30% 30%, 70% 30%, 70% 70%, 30% 70%)"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="height: 40px; padding: 6px; background: #36c; clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 30% 30%, 70% 30%, 70% 70%, 30% 70%)"
+|         "The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "clip-path: padding-box"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="height: 40px; padding: 6px; background: #36c; clip-path: padding-box"
+|         "The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "clip-path: content-box"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="height: 40px; padding: 6px; background: #36c; clip-path: content-box"
+|         "The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "clip-path: xywh(10px 5px 50% 20px round 5px)"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="height: 40px; padding: 6px; background: #36c; clip-path: xywh(10px 5px 50% 20px round 5px)"
+|         "The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "clip-path: rect(5px 100px 30px 10px)"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="height: 40px; padding: 6px; background: #36c; clip-path: rect(5px 100px 30px 10px)"
+|         "The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+
+
+"

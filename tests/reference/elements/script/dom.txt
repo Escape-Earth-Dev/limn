@@ -1,0 +1,45 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "script"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "Before script."
+|     "
+"
+|     <script>
+|       "document.write("<p>never</p>");"
+|     "
+"
+|     <p>
+|       "Inline "
+|       <script>
+|         "var x = "</p>";"
+|       "script inside text."
+|     "
+"
+|     <script>
+|       type="module"
+|       "import x from "y";"
+|     "
+"
+|     <p>
+|       "After scripts."
+|     "
+
+
+"

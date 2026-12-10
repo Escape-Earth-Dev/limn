@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>value-number-integer-percentage</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.n1 { opacity: 0.5; } .n2 { opacity: 50%; } .n3 { line-height: 1.5; } .n4 { z-index: 3; position: relative; } .n5 { width: 50%; } .n6 { opacity: .25e1; } .n7 { flex-grow: +2; } .n8 { width: 12.5%; } .n9 { line-height: 150%; } .n10 { opacity: -1; }
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">n1 0.5</div>
+<div class="t n1">n1 0.5</div>
+</div>
+<div class="case"><div class="label">n2 50%</div>
+<div class="t n2">n2 50%</div>
+</div>
+<div class="case"><div class="label">n3 1.5</div>
+<div class="t n3">n3 1.5</div>
+</div>
+<div class="case"><div class="label">n4 integer</div>
+<div class="t n4">n4 integer</div>
+</div>
+<div class="case"><div class="label">n5 50%</div>
+<div class="t n5">n5 50%</div>
+</div>
+<div class="case"><div class="label">n6 exponent</div>
+<div class="t n6">n6 exponent</div>
+</div>
+<div class="case"><div class="label">n7 sign</div>
+<div class="t n7">n7 sign</div>
+</div>
+<div class="case"><div class="label">n8 12.5%</div>
+<div class="t n8">n8 12.5%</div>
+</div>
+<div class="case"><div class="label">n9 150%</div>
+<div class="t n9">n9 150%</div>
+</div>
+<div class="case"><div class="label">n10 clamped</div>
+<div class="t n10">n10 clamped</div>
+</div>
+</body>
+</html>

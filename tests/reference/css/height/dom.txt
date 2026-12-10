@@ -1,0 +1,188 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "height"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+
+"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "height: auto"
+|       "
+"
+|       <div>
+|         style="height: 80px"
+|         <div>
+|           class="c"
+|           <div>
+|             class="box"
+|             style="width: 60px; height: auto"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "height: 30px"
+|       "
+"
+|       <div>
+|         style="height: 80px"
+|         <div>
+|           class="c"
+|           <div>
+|             class="box"
+|             style="width: 60px; height: 30px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "height: 50%"
+|       "
+"
+|       <div>
+|         style="height: 80px"
+|         <div>
+|           class="c"
+|           <div>
+|             class="box"
+|             style="width: 60px; height: 50%"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "height: 3em"
+|       "
+"
+|       <div>
+|         style="height: 80px"
+|         <div>
+|           class="c"
+|           <div>
+|             class="box"
+|             style="width: 60px; height: 3em"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "height: min-content"
+|       "
+"
+|       <div>
+|         style="height: 80px"
+|         <div>
+|           class="c"
+|           <div>
+|             class="box"
+|             style="width: 60px; height: min-content"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "height: max-content"
+|       "
+"
+|       <div>
+|         style="height: 80px"
+|         <div>
+|           class="c"
+|           <div>
+|             class="box"
+|             style="width: 60px; height: max-content"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "height: fit-content"
+|       "
+"
+|       <div>
+|         style="height: 80px"
+|         <div>
+|           class="c"
+|           <div>
+|             class="box"
+|             style="width: 60px; height: fit-content"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "height: calc(10px + 1em)"
+|       "
+"
+|       <div>
+|         style="height: 80px"
+|         <div>
+|           class="c"
+|           <div>
+|             class="box"
+|             style="width: 60px; height: calc(10px + 1em)"
+|       "
+"
+|     "
+
+
+"

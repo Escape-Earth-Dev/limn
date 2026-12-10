@@ -1,0 +1,60 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "pre"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <pre>
+|       "Preformatted   text   keeps   spaces
+  and newlines
+	tabs	and	tabs"
+|     "
+"
+|     <pre>
+|       "leading newline dropped"
+|     "
+"
+|     <pre>
+|       "
+two leading newlines keep one"
+|     "
+"
+|     <pre>
+|       "The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a wide sentence keeps going so that it wraps at narrow widths. The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a wide sentence keeps going so that it wraps at narrow widths."
+|     "
+"
+|     <pre>
+|     "
+"
+|     <pre>
+|       <b>
+|         "bold"
+|       " "
+|       <i>
+|         "italic"
+|       " "
+|       <a>
+|         href="#"
+|         "link"
+|     "
+"
+|     <pre>
+|       width="20"
+|       "width attribute"
+|     "
+
+
+"

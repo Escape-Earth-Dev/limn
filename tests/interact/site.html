@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Site</title><style>
+* { box-sizing: border-box }
+body { margin: 0; font: 15px Arial, sans-serif; color: #1e293b; background: #f8fafc }
+a { color: inherit }
+header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 4px; height: 56px; padding: 0 16px; background: #ffffff; border-bottom: 1px solid #e2e8f0 }
+header .logo { font-weight: bold; font-size: 18px; margin-right: 16px; display: flex; align-items: center; gap: 8px }
+.spinner { width: 18px; height: 18px; border: 3px solid #c7d2fe; border-top-color: #4f46e5; border-radius: 50%; animation: spin 1s linear infinite }
+@keyframes spin { to { transform: rotate(360deg) } }
+nav a { display: inline-block; padding: 8px 10px; border-radius: 6px; text-decoration: none; transition: background-color .2s, color .2s }
+nav a:hover { background: #eef2ff; color: #4338ca }
+header .grow { flex: 1 }
+.btn { display: inline-block; border: 1px solid #cbd5e1; background: #ffffff; color: #1e293b; border-radius: 8px; padding: 7px 14px; font: inherit; cursor: pointer; transition: background-color .15s, box-shadow .15s, transform .15s }
+.btn:hover { background: #f1f5f9; box-shadow: 0 2px 6px rgba(15, 23, 42, .15); transform: translateY(-1px) }
+.btn:active { transform: translateY(0) }
+.btn:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px }
+.btn.primary { background: #4f46e5; border-color: #4f46e5; color: #ffffff }
+.btn.primary:hover { background: #4338ca }
+.hero { position: relative; overflow: hidden; height: 300px; padding: 48px 32px; background: linear-gradient(135deg, #eef2ff, #f0fdfa) }
+.hero h1 { margin: 0 0 12px; font-size: 34px }
+.hero p { margin: 0 0 20px; width: 460px; color: #475569 }
+.badge { display: inline-block; margin-bottom: 12px; padding: 3px 10px; border-radius: 999px; background: #e0e7ff; color: #3730a3; font-size: 12px; animation: pulse 2s ease-in-out infinite }
+@keyframes pulse { 50% { background-color: #c7d2fe; opacity: .7 } }
+.blob { position: absolute; right: 60px; top: 40px; width: 220px; height: 220px; border-radius: 40%; background: linear-gradient(45deg, #818cf8, #2dd4bf); animation: spin 12s linear infinite, float 4s ease-in-out infinite alternate; opacity: .8 }
+@keyframes float { to { top: 70px } }
+.progress { position: absolute; left: 0; bottom: 0; height: 4px; background: #6366f1; animation: load 3s linear infinite }
+@keyframes load { from { width: 0 } to { width: 100% } }
+.marquee { overflow: hidden; white-space: nowrap; padding: 10px 0; background: #1e293b; color: #e2e8f0; font-size: 13px }
+.marquee span { display: inline-block; animation: slide 20s linear infinite }
+@keyframes slide { to { transform: translateX(-50%) } }
+section { padding: 32px }
+h2 { margin: 0 0 16px; font-size: 22px }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px }
+.card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; transition: transform .2s, box-shadow .2s, border-color .2s }
+.card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(15, 23, 42, .12); border-color: #a5b4fc }
+.card h3 { margin: 0 0 6px; font-size: 16px }
+.card p { margin: 0 0 12px; color: #64748b; font-size: 13px; height: 34px }
+.card .icon { width: 32px; height: 32px; border-radius: 8px; margin-bottom: 10px; background: #e0e7ff; transition: background-color .3s }
+.card:hover .icon { background: #6366f1 }
+.plans { display: flex; gap: 16px }
+.plan { flex: 1; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; transition: box-shadow .2s }
+.plan:hover { box-shadow: 0 6px 16px rgba(15, 23, 42, .1) }
+.plan .price { font-size: 28px; font-weight: bold; margin: 8px 0 }
+.plan:has(input:checked) { border-color: #6366f1 }
+details { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; margin-bottom: 8px }
+summary { cursor: pointer; font-weight: bold }
+details p { margin: 8px 0 0; color: #475569 }
+.signup { display: flex; gap: 8px; align-items: center }
+.signup input[type=email] { width: 260px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; transition: border-color .15s }
+.signup input[type=email]:focus { border-color: #6366f1; outline: 2px solid #c7d2fe }
+footer { padding: 24px 32px; background: #0f172a; color: #94a3b8; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; font-size: 13px }
+footer a { text-decoration: none; transition: color .15s }
+footer a:hover { color: #ffffff }
+dialog { border: 0; border-radius: 14px; padding: 24px; width: 380px; box-shadow: 0 24px 60px rgba(15, 23, 42, .35) }
+dialog::backdrop { background: rgba(15, 23, 42, .45) }
+dialog h3 { margin: 0 0 12px }
+dialog label { display: block; margin-bottom: 10px; font-size: 13px }
+dialog input[type=text], dialog input[type=password] { display: block; width: 100%; margin-top: 4px; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit }
+dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px }
+#menu { margin: 0; inset: auto; top: 56px; right: 16px; width: 200px; padding: 6px; border: 1px solid #e2e8f0; border-radius: 10px; box-shadow: 0 10px 30px rgba(15, 23, 42, .15) }
+#menu a { display: block; padding: 7px 10px; border-radius: 6px; text-decoration: none; transition: background-color .15s }
+#menu a:hover { background: #f1f5f9 }
+</style></head><body>
+<header>
+  <div class="logo"><div class="spinner"></div>Limnworks</div>
+  <nav><a id="n1" href="#features">Features</a><a id="n2" href="#pricing">Pricing</a><a id="n3" href="#faq">FAQ</a><a id="n4" href="#news">News</a><a id="n5" href="#team">Team</a><a id="n6" href="#contact">Contact</a></nav>
+  <div class="grow"></div>
+  <button id="more" class="btn" popovertarget="menu">More</button>
+  <button id="signin" class="btn primary" type="button" commandfor="login" command="show-modal">Sign in</button>
+</header>
+<div id="menu" popover><a id="m1" href="#docs">Documentation</a><a id="m2" href="#blog">Blog</a><a id="m3" href="#status">Status</a><a id="m4" href="#careers">Careers</a></div>
+<div class="hero">
+  <div class="badge">New: version 2 is out</div>
+  <h1>Build interfaces faster</h1>
+  <p>Limnworks renders HTML and CSS user interfaces natively, with no JavaScript, for apps and games on every platform.</p>
+  <button id="start" class="btn primary" type="button" commandfor="trial" command="show-modal">Start free trial</button>
+  <button id="demo" class="btn" type="button" data-action="demo">Watch the demo</button>
+  <div class="blob"></div>
+  <div class="progress"></div>
+</div>
+<div class="marquee"><span>Fast layout &middot; Native rendering &middot; Accessible focus &middot; Smooth scrolling &middot; Declarative dialogs &middot; Fast layout &middot; Native rendering &middot; Accessible focus &middot; Smooth scrolling &middot; Declarative dialogs &middot;</span></div>
+<section id="features"><h2>Features</h2><div class="grid">
+<div class="card"><div class="icon"></div><h3>Layout</h3><p>Block, inline, flex, grid and tables.</p><button id="c1" class="btn" type="button" commandfor="info" command="show-modal">Learn more</button></div>
+<div class="card"><div class="icon"></div><h3>Styles</h3><p>The full cascade with container queries.</p><button id="c2" class="btn" type="button" commandfor="info" command="show-modal">Learn more</button></div>
+<div class="card"><div class="icon"></div><h3>Text</h3><p>Shaping, kerning and font fallback.</p><button id="c3" class="btn" type="button" commandfor="info" command="show-modal">Learn more</button></div>
+<div class="card"><div class="icon"></div><h3>Images</h3><p>PNG, JPEG, SVG and gradients.</p><button id="c4" class="btn" type="button" commandfor="info" command="show-modal">Learn more</button></div>
+<div class="card"><div class="icon"></div><h3>Events</h3><p>Pointer, keyboard and touch input.</p><button id="c5" class="btn" type="button" commandfor="info" command="show-modal">Learn more</button></div>
+<div class="card"><div class="icon"></div><h3>Focus</h3><p>Tab order and focus rings.</p><button id="c6" class="btn" type="button" commandfor="info" command="show-modal">Learn more</button></div>
+<div class="card"><div class="icon"></div><h3>Forms</h3><p>Text fields, checkboxes and radios.</p><button id="c7" class="btn" type="button" commandfor="info" command="show-modal">Learn more</button></div>
+<div class="card"><div class="icon"></div><h3>Scrolling</h3><p>Smooth, fling and keyboard.</p><button id="c8" class="btn" type="button" commandfor="info" command="show-modal">Learn more</button></div>
+<div class="card"><div class="icon"></div><h3>Animations</h3><p>Keyframes and transitions.</p><button id="c9" class="btn" type="button" commandfor="info" command="show-modal">Learn more</button></div>
+<div class="card"><div class="icon"></div><h3>Dialogs</h3><p>Modal dialogs and popovers.</p><button id="c10" class="btn" type="button" commandfor="info" command="show-modal">Learn more</button></div>
+<div class="card"><div class="icon"></div><h3>Damage</h3><p>Only what changed is redrawn.</p><button id="c11" class="btn" type="button" commandfor="info" command="show-modal">Learn more</button></div>
+<div class="card"><div class="icon"></div><h3>Memory</h3><p>Small, arena allocated.</p><button id="c12" class="btn" type="button" commandfor="info" command="show-modal">Learn more</button></div>
+<div class="card"><div class="icon"></div><h3>Speed</h3><p>Faster than a browser engine.</p><button id="c13" class="btn" type="button" commandfor="info" command="show-modal">Learn more</button></div>
+<div class="card"><div class="icon"></div><h3>Bindings</h3><p>Data attributes drive the app.</p><button id="c14" class="btn" type="button" commandfor="info" command="show-modal">Learn more</button></div>
+<div class="card"><div class="icon"></div><h3>Renderers</h3><p>Any GPU API draws the list.</p><button id="c15" class="btn" type="button" commandfor="info" command="show-modal">Learn more</button></div>
+<div class="card"><div class="icon"></div><h3>Platforms</h3><p>Windows, Android and more.</p><button id="c16" class="btn" type="button" commandfor="info" command="show-modal">Learn more</button></div>
+<div class="card"><div class="icon"></div><h3>Testing</h3><p>Checked against Edge.</p><button id="c17" class="btn" type="button" commandfor="info" command="show-modal">Learn more</button></div>
+<div class="card"><div class="icon"></div><h3>Fonts</h3><p>System and web fonts.</p><button id="c18" class="btn" type="button" commandfor="info" command="show-modal">Learn more</button></div>
+<div class="card"><div class="icon"></div><h3>Selectors</h3><p>Including :has() and :is().</p><button id="c19" class="btn" type="button" commandfor="info" command="show-modal">Learn more</button></div>
+<div class="card"><div class="icon"></div><h3>Units</h3><p>Viewport, container and font.</p><button id="c20" class="btn" type="button" commandfor="info" command="show-modal">Learn more</button></div>
+<div class="card"><div class="icon"></div><h3>Colors</h3><p>Modern color spaces.</p><button id="c21" class="btn" type="button" commandfor="info" command="show-modal">Learn more</button></div>
+<div class="card"><div class="icon"></div><h3>Shadows</h3><p>Box and text shadows.</p><button id="c22" class="btn" type="button" commandfor="info" command="show-modal">Learn more</button></div>
+<div class="card"><div class="icon"></div><h3>Filters</h3><p>Blur, opacity and blending.</p><button id="c23" class="btn" type="button" commandfor="info" command="show-modal">Learn more</button></div>
+<div class="card"><div class="icon"></div><h3>Transforms</h3><p>2D and 3D transforms.</p><button id="c24" class="btn" type="button" commandfor="info" command="show-modal">Learn more</button></div>
+</div></section>
+<section id="pricing"><h2>Pricing</h2><div class="plans">
+<div class="plan"><label><input type="radio" name="plan" id="p1"> Hobby</label><div class="price">$0</div><button id="b1" class="btn" type="button" commandfor="confirm" command="show-modal">Choose</button></div>
+<div class="plan"><label><input type="radio" name="plan" id="p2" checked> Studio</label><div class="price">$19</div><button id="b2" class="btn primary" type="button" commandfor="confirm" command="show-modal">Choose</button></div>
+<div class="plan"><label><input type="radio" name="plan" id="p3"> Enterprise</label><div class="price">$99</div><button id="b3" class="btn" type="button" commandfor="confirm" command="show-modal">Choose</button></div>
+</div></section>
+<section id="faq"><h2>Questions</h2>
+<details id="q1"><summary id="s1">Does it need JavaScript?</summary><p>No. Interaction is declarative: buttons, forms, dialogs and data attributes.</p></details>
+<details id="q2"><summary id="s2">Which renderers are supported?</summary><p>Any: the engine produces a display list that your renderer draws.</p></details>
+<details id="q3"><summary id="s3">Is it fast?</summary><p>Yes. Every interaction is measured against Edge.</p></details>
+</section>
+<section id="news"><h2>Newsletter</h2><form class="signup" id="signup"><input type="email" id="email" placeholder="you@example.com"><label><input type="checkbox" id="agree"> Monthly</label><button id="subscribe" class="btn primary">Subscribe</button></form></section>
+<footer>
+<a href="#f1">About</a><a href="#f2">Blog</a><a href="#f3">Careers</a><a href="#f4">Press</a><a href="#f5">Partners</a>
+<a href="#f6">Docs</a><a href="#f7">Guides</a><a href="#f8">API</a><a href="#f9">Status</a><a href="#f10">Changelog</a>
+<a href="#f11">Support</a><a href="#f12">Community</a><a href="#f13">Forum</a><a href="#f14">Events</a><a href="#f15">Webinars</a>
+<a href="#f16">Privacy</a><a href="#f17">Terms</a><a href="#f18">Cookies</a><a href="#f19">Security</a><a href="#f20">Licenses</a>
+</footer>
+<dialog id="login"><h3>Sign in</h3><form method="dialog"><label>Email <input type="text" id="user" autofocus></label><label>Password <input type="password" id="pass"></label><div class="actions"><button id="lcancel" class="btn" value="cancel" formnovalidate>Cancel</button><button id="lok" class="btn primary" value="ok">Sign in</button></div></form></dialog>
+<dialog id="trial"><h3>Start your trial</h3><p>Thirty days, every feature, no card needed.</p><div class="actions"><button id="tclose" class="btn" type="button" commandfor="trial" command="close">Later</button><button id="tgo" class="btn primary" type="button" commandfor="trial" command="close" value="go">Start</button></div></dialog>
+<dialog id="info"><h3>Learn more</h3><p>Each feature is documented with examples and tested against the browser.</p><div class="actions"><button id="iclose" class="btn primary" type="button" commandfor="info" command="close">Close</button></div></dialog>
+<dialog id="confirm"><h3>Change plan?</h3><p>Your new plan starts today.</p><form method="dialog" class="actions"><button id="ccancel" class="btn" value="cancel">Cancel</button><button id="cok" class="btn primary" value="ok">Confirm</button></form></dialog>
+<script type="application/json" id="limn-input">[
+ {"move":[197,28]},
+ {"move":[269,28]},
+ {"move":[92,258]},
+ {"move":[226,258]},
+ {"click":[226,258]},
+ {"wheel":[400,450,0,300],"known":"Chromium targets this wheel event away from the element under the pointer (scroll latching); Limn at the element under the pointer"},
+ {"wait":600},
+ {"move":[102,311]},
+ {"click":[102,311]},
+ {"key":"Enter"},
+ {"move":[290,311]},
+ {"click":[672,28]},
+ {"move":[700,90]},
+ {"click":[400,450]},
+ {"click":[746,28]},
+ {"type":"ann"},
+ {"key":"Tab"},
+ {"type":"pw"},
+ {"key":"Escape"},
+ {"wheel":[400,450,0,-300],"known":"as above"},
+ {"wait":600},
+ {"click":[92,258]},
+ {"key":"Tab"},
+ {"key":"Enter"},
+ {"wait":300}
+]</script>
+</body></html>

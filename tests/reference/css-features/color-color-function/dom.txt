@@ -1,0 +1,195 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-feature-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "color-color-function"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.sw { display: inline-block; width: 60px; height: 24px; margin: 2px; border: 1px solid #000; vertical-align: top; }
+"
+|     "
+
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "color(srgb 1 0 0)"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: color(srgb 1 0 0)"
+|       <span>
+|         class="sw"
+|         style="color: color(srgb 1 0 0); border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "color(srgb-linear 0.2 0.5 0.8)"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: color(srgb-linear 0.2 0.5 0.8)"
+|       <span>
+|         class="sw"
+|         style="color: color(srgb-linear 0.2 0.5 0.8); border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "color(display-p3 0 1 0)"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: color(display-p3 0 1 0)"
+|       <span>
+|         class="sw"
+|         style="color: color(display-p3 0 1 0); border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "color(a98-rgb 0.5 0.2 0.8)"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: color(a98-rgb 0.5 0.2 0.8)"
+|       <span>
+|         class="sw"
+|         style="color: color(a98-rgb 0.5 0.2 0.8); border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "color(prophoto-rgb 0.4 0.6 0.2)"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: color(prophoto-rgb 0.4 0.6 0.2)"
+|       <span>
+|         class="sw"
+|         style="color: color(prophoto-rgb 0.4 0.6 0.2); border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "color(rec2020 0.3 0.3 0.7)"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: color(rec2020 0.3 0.3 0.7)"
+|       <span>
+|         class="sw"
+|         style="color: color(rec2020 0.3 0.3 0.7); border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "color(xyz 0.2 0.3 0.4)"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: color(xyz 0.2 0.3 0.4)"
+|       <span>
+|         class="sw"
+|         style="color: color(xyz 0.2 0.3 0.4); border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "color(xyz-d50 0.4 0.3 0.2)"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: color(xyz-d50 0.4 0.3 0.2)"
+|       <span>
+|         class="sw"
+|         style="color: color(xyz-d50 0.4 0.3 0.2); border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "color(srgb 0.5 0.5 0.5 / 0.5)"
+|       "
+"
+|       <span>
+|         class="sw"
+|         style="background-color: color(srgb 0.5 0.5 0.5 / 0.5)"
+|       <span>
+|         class="sw"
+|         style="color: color(srgb 0.5 0.5 0.5 / 0.5); border-color: currentcolor; border-width: 4px"
+|       "
+"
+|     "
+
+
+"

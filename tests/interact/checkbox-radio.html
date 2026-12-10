@@ -1,0 +1,26 @@
+<!doctype html>
+<html><head><title>Checkboxes and radios</title><style>
+body { margin: 0; font: 16px Arial, sans-serif }
+.row { position: absolute; left: 10px; height: 24px; line-height: 24px }
+input { margin: 0 6px 0 0; vertical-align: middle; width: 16px; height: 16px }
+</style></head><body>
+<div class="row" style="top: 10px"><input type="checkbox" id="c1"><label for="c1" id="l1">Label for c1</label></div>
+<div class="row" style="top: 40px"><label id="l2"><input type="checkbox" id="c2" checked>Wrapping label</label></div>
+<div class="row" style="top: 70px"><input type="checkbox" id="c3" disabled><label for="c3" id="l3">Disabled</label></div>
+<div class="row" style="top: 110px"><input type="radio" name="g" id="r1"><label for="r1">One</label></div>
+<div class="row" style="top: 140px"><input type="radio" name="g" id="r2" checked><label for="r2">Two</label></div>
+<div class="row" style="top: 170px"><input type="radio" name="g" id="r3"><label for="r3" id="l6">Three</label></div>
+<script type="application/json" id="limn-input">[
+ {"click": [14, 22]},
+ {"click": [60, 22]},
+ {"click": [60, 52]},
+ {"click": [14, 52]},
+ {"click": [14, 82]},
+ {"click": [60, 82]},
+ {"click": [14, 122]},
+ {"click": [40, 182]},
+ {"click": [14, 152]},
+ {"key": " "},
+ {"click": [300, 300]}
+]</script>
+</body></html>

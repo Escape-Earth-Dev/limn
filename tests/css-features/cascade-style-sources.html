@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>cascade-style-sources</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+
+</style>
+<link rel="stylesheet" href="assets/linked.css"><link rel="stylesheet" href="assets/linked-print.css" media="print"><link rel="alternate stylesheet" href="assets/linked-alt.css" title="alt"><style>.s2 { background: #9cf; }</style><style media="print">.s4 { background: #f99; }</style>
+</head>
+<body>
+<div class="case"><div class="label">&lt;link rel=stylesheet&gt;</div>
+<div class="t s1">linked</div>
+</div>
+<div class="case"><div class="label">&lt;style&gt;</div>
+<div class="t s2">style</div>
+</div>
+<div class="case"><div class="label">style attribute</div>
+<div class="t" style="background: #fc9">attribute</div>
+</div>
+<div class="case"><div class="label">media=print sources</div>
+<div class="t s3 s4">print only</div>
+</div>
+<div class="case"><div class="label">alternate stylesheet is disabled</div>
+<div class="t s5">alternate</div>
+</div>
+</body>
+</html>

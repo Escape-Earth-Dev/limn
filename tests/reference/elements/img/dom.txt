@@ -1,0 +1,136 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "img"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       <img>
+|         alt="ghost"
+|         src="../pages/assets/ghost.png"
+|       " natural size"
+|     "
+"
+|     <p>
+|       <img>
+|         alt=""
+|         height="20"
+|         src="../pages/assets/ghost.png"
+|         width="20"
+|       " "
+|       <img>
+|         alt=""
+|         src="../pages/assets/ghost.png"
+|         width="40"
+|       " "
+|       <img>
+|         alt=""
+|         height="10"
+|         src="../pages/assets/ghost.png"
+|     "
+"
+|     <p>
+|       "Text "
+|       <img>
+|         align="middle"
+|         alt=""
+|         height="48"
+|         src="../pages/assets/ship.png"
+|         width="48"
+|       " middle"
+|     "
+"
+|     <p>
+|       "Text "
+|       <img>
+|         align="top"
+|         alt=""
+|         height="48"
+|         src="../pages/assets/ship.png"
+|         width="48"
+|       " top"
+|     "
+"
+|     <p>
+|       "Text "
+|       <img>
+|         align="bottom"
+|         alt=""
+|         height="48"
+|         src="../pages/assets/ship.png"
+|         width="48"
+|       " bottom"
+|     "
+"
+|     <p>
+|       "Text "
+|       <img>
+|         align="absmiddle"
+|         alt=""
+|         height="48"
+|         src="../pages/assets/ship.png"
+|         width="48"
+|       " absmiddle"
+|     "
+"
+|     <p>
+|       <img>
+|         alt=""
+|         height="30"
+|         hspace="10"
+|         src="../pages/assets/ghost.png"
+|         vspace="5"
+|         width="30"
+|       " hspace/vspace"
+|     "
+"
+|     <p>
+|       <img>
+|         alt=""
+|         border="3"
+|         height="30"
+|         src="../pages/assets/ghost.png"
+|         width="30"
+|       " border"
+|     "
+"
+|     <p>
+|       <img>
+|         alt=""
+|         height="40"
+|         src="missing.png"
+|         width="40"
+|       " missing with size"
+|     "
+"
+|     <p>
+|       <img>
+|         alt=""
+|         src="../pages/assets/ghost.png"
+|         width="50%"
+|       " percent width"
+|     "
+"
+|     <div>
+|       <img>
+|         alt=""
+|         height="24"
+|         src="../pages/assets/ghost.png"
+|         width="24"
+|     "
+
+
+"

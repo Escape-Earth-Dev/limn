@@ -1,0 +1,86 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "data"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "Plain "
+|       <data>
+|         "data text"
+|       " plain."
+|     "
+"
+|     <p>
+|       <data>
+|         "The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a wide sentence keeps going so that it wraps at narrow widths."
+|     "
+"
+|     <p>
+|       "Nested "
+|       <data>
+|         "outer "
+|         <data>
+|           "inner"
+|         " outer"
+|       " end."
+|     "
+"
+|     <p>
+|       "Empty "
+|       <data>
+|       " element."
+|     "
+"
+|     <p>
+|       <b>
+|         "Bold "
+|         <data>
+|           "data"
+|       " "
+|       <i>
+|         "italic "
+|         <data>
+|           "data"
+|       " "
+|       <small>
+|         <data>
+|           "small data"
+|     "
+"
+|     <h2>
+|       "Heading with "
+|       <data>
+|         "data"
+|     "
+"
+|     <p>
+|       <data>
+|         "data with "
+|     <div>
+|       "a block inside"
+|     " continues"
+|     <p>
+|     "
+"
+|     <p>
+|       <data>
+|         value="398"
+|         "Mini Ketchup"
+|     "
+
+
+"

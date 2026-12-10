@@ -1,0 +1,77 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "tr"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <table>
+|       border="1"
+|       <tbody>
+|         <tr>
+|           <td>
+|             "a"
+|           <td>
+|             "b"
+|           <td>
+|             "c"
+|         <tr>
+|           <td>
+|             "short row"
+|         <tr>
+|         <tr>
+|           <td>
+|             colspan="3"
+|             "wide"
+|     "
+"
+|     <table>
+|       border="1"
+|       <tbody>
+|         <tr>
+|           align="center"
+|           <td>
+|             "centered row cell xxxxxxxx"
+|         <tr>
+|           <td>
+|             "xxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+|     "
+"
+|     <table>
+|       border="1"
+|       <tbody>
+|         <tr>
+|           valign="bottom"
+|           <td>
+|             "bottom"
+|           <td>
+|             "tall"
+|             <br>
+|             "cell"
+|             <br>
+|             "here"
+|     "
+"
+|     <table>
+|       border="1"
+|       <tbody>
+|         <tr>
+|           bgcolor="#ffeeaa"
+|           <td>
+|             "row bgcolor"
+|     "
+
+
+"

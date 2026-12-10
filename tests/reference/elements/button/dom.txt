@@ -1,0 +1,83 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "button"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       <button>
+|         "Button"
+|       " "
+|       <button>
+|       " "
+|       <button>
+|         "The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a wide sentence keeps going so that it wraps at narrow widths."
+|     "
+"
+|     <p>
+|       <button>
+|         <b>
+|           "Bold"
+|         " and "
+|         <i>
+|           "italic"
+|       " "
+|       <button>
+|         <img>
+|           alt=""
+|           height="16"
+|           src="../pages/assets/ghost.png"
+|           width="16"
+|         " icon"
+|     "
+"
+|     <p>
+|       <button>
+|         type="submit"
+|         "Submit"
+|       " "
+|       <button>
+|         type="reset"
+|         "Reset"
+|       " "
+|       <button>
+|         disabled=""
+|         "Disabled"
+|     "
+"
+|     <p>
+|       <button>
+|         "Line one"
+|         <br>
+|         "Line two"
+|       " text baseline"
+|     "
+"
+|     <button>
+|       <div>
+|         "Block content in button"
+|       <p>
+|         "Paragraph"
+|     "
+"
+|     <p>
+|       <button>
+|       <button>
+|         "nested"
+|     "
+
+
+"

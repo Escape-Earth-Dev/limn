@@ -1,0 +1,40 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "ruby"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       <ruby>
+|         "漢"
+|         <rp>
+|           "("
+|         <rt>
+|           "kan"
+|         <rp>
+|           ")"
+|         "字"
+|         <rp>
+|           "("
+|         <rt>
+|           "ji"
+|         <rp>
+|           ")"
+|       " ruby text."
+|     "
+
+
+"

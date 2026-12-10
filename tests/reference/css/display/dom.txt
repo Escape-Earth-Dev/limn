@@ -1,0 +1,149 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "display"
+|     "
+"
+|     <style>
+|       "
+body { font: 16px/1.25 Arial, sans-serif; margin: 8px; }
+.b { background: #cde; border: 2px solid #357; padding: 4px; margin: 4px; }
+.i { background: #fd9; border: 1px solid #a60; padding: 2px; }
+.none { display: none; }
+.block { display: block; }
+.inline { display: inline; }
+.ib { display: inline-block; width: 80px; }
+.fr { display: flow-root; }
+.li { display: list-item; margin-left: 24px; }
+.contents { display: contents; border: 5px solid red; background: red; }
+.two { display: inline flow-root; background: #efe; }
+.blockflow { display: block flow; }
+.table { display: table; }
+.cell { display: table-cell; border: 1px solid #888; padding: 2px 6px; }
+.row { display: table-row; }
+.flt { float: left; width: 30px; height: 30px; background: #9c6; }
+"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="b"
+|       "block div "
+|       <span>
+|         class="i"
+|         "inline span"
+|       " "
+|       <span>
+|         class="i block"
+|         "span as block"
+|     "
+"
+|     <div>
+|       class="b"
+|       "before "
+|       <div>
+|         class="inline i"
+|         "div as inline"
+|       " after "
+|       <span>
+|         class="i none"
+|         "hidden span"
+|       "end"
+|     "
+"
+|     <div>
+|       class="b"
+|       "inline-block: "
+|       <span>
+|         class="i ib"
+|         "one two three four five"
+|       " "
+|       <span>
+|         class="i ib"
+|         "x"
+|       " tail"
+|     "
+"
+|     <div>
+|       class="b fr"
+|       <div>
+|         class="flt"
+|       "flow-root contains its float"
+|     "
+"
+|     <div>
+|       class="b"
+|       <div>
+|         class="li"
+|         "list item one"
+|       <div>
+|         class="li"
+|         "list item two"
+|     "
+"
+|     <div>
+|       class="b"
+|       <div>
+|         class="contents"
+|         <span>
+|           class="i"
+|           "child of display: contents"
+|         " text"
+|     "
+"
+|     <div>
+|       class="b"
+|       "two-value: "
+|       <span>
+|         class="i two"
+|         "inline flow-root"
+|       " and "
+|       <span>
+|         class="blockflow i"
+|         "block flow"
+|     "
+"
+|     <div>
+|       class="b table"
+|       <div>
+|         class="row"
+|         <div>
+|           class="cell"
+|           "table"
+|         <div>
+|           class="cell"
+|           "made of"
+|       <div>
+|         class="row"
+|         <div>
+|           class="cell"
+|           "divs"
+|         <div>
+|           class="cell"
+|           "cells"
+|     "
+"
+|     <p>
+|       class="none"
+|       "This paragraph is not rendered."
+|     "
+"
+|     <div>
+|       class="b"
+|       "after none"
+|     "
+
+
+"

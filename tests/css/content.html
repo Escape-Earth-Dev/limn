@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-tests.mjs">
+<title>content</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+.gen1::before { content: normal; }
+.gen2::before { content: "before "; color: red; } .gen2::after { content: " after" ; font-weight: bold; }
+.gen3::after { content: " [" attr(data-x) "]"; }
+.gen4 { counter-reset: n 4; } .gen4::before { content: counter(n) ". " counter(n, upper-roman) " "; }
+.gen5::before { content: open-quote; } .gen5::after { content: close-quote; }
+.gen6::before { content: url(../pages/assets/element-arc.png); }
+.gen7::before { content: none; }
+.gen8::before { content: "★" / "star"; }
+</style>
+</head>
+<body>
+<div class="case"><div class="label">::before normal</div>
+<div class="t gen1">text</div>
+</div>
+<div class="case"><div class="label">::before string</div>
+<div class="t gen2">text</div>
+</div>
+<div class="case"><div class="label">::after attr()</div>
+<div class="t gen3" data-x="ATTR">text</div>
+</div>
+<div class="case"><div class="label">counter()</div>
+<div class="t gen4">text</div>
+</div>
+<div class="case"><div class="label">open/close-quote</div>
+<div class="t gen5">quoted</div>
+</div>
+<div class="case"><div class="label">url()</div>
+<div class="t gen6">image</div>
+</div>
+<div class="case"><div class="label">none</div>
+<div class="t gen7">none</div>
+</div>
+<div class="case"><div class="label">content on element</div>
+<div class="t" style="content: 'replaced'">original</div>
+</div>
+<div class="case"><div class="label">alt text</div>
+<div class="t gen8">alt</div>
+</div>
+</body>
+</html>

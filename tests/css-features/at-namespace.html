@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>at-namespace</title>
+<style>
+@namespace url(http://www.w3.org/1999/xhtml);
+@namespace h url(http://www.w3.org/1999/xhtml);
+@namespace svg url(http://www.w3.org/2000/svg);
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+@namespace late url(http://www.w3.org/1999/xhtml);
+late|p { background: #f99; }
+h|p.n1 { background: #9d9; } svg|p { background: #f99; } *|p.n2 { background: #9cf; } |p { background: #f99; } p.n3 { outline: 2px solid #36c; } [*|title].n4 { background: #fc9; } [h|title].n4 { color: #c00; }
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">prefix|type</div>
+<p class="t n1">h|p</p>
+</div>
+<div class="case"><div class="label">svg|p does not match html</div>
+<p class="t">svg|p</p>
+</div>
+<div class="case"><div class="label">*|p</div>
+<p class="t n2">*|p</p>
+</div>
+<div class="case"><div class="label">default namespace</div>
+<p class="t n3">p</p>
+</div>
+<div class="case"><div class="label">attribute namespaces</div>
+<p class="t n4" title="x">[*|title]</p>
+</div>
+</body>
+</html>

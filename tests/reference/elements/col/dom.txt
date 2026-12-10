@@ -1,0 +1,69 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "col"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <table>
+|       border="1"
+|       <colgroup>
+|         <col>
+|           width="80"
+|         <col>
+|           width="40"
+|       <tbody>
+|         <tr>
+|           <td>
+|             "80"
+|           <td>
+|             "40"
+|           <td>
+|             "auto"
+|     "
+"
+|     <table>
+|       border="1"
+|       <colgroup>
+|         <col>
+|           span="2"
+|           width="60"
+|       <tbody>
+|         <tr>
+|           <td>
+|             "a"
+|           <td>
+|             "b"
+|           <td>
+|             "c"
+|     "
+"
+|     <table>
+|       border="1"
+|       width="400"
+|       <colgroup>
+|         <col>
+|           width="25%"
+|         <col>
+|       <tbody>
+|         <tr>
+|           <td>
+|             "25%"
+|           <td>
+|             "rest"
+|     "
+
+
+"

@@ -1,0 +1,84 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "h2"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <h2>
+|       "Heading level 2"
+|     "
+"
+|     <h2>
+|       "Heading 2 with "
+|       <b>
+|         "bold"
+|       ", "
+|       <i>
+|         "italic"
+|       ", "
+|       <small>
+|         "small"
+|       " and "
+|       <code>
+|         "code"
+|     "
+"
+|     <h2>
+|       "The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a wide sentence keeps going so that it wraps at narrow widths."
+|     "
+"
+|     <h2>
+|     "
+"
+|     <section>
+|       <h2>
+|         "h2 in section"
+|     "
+"
+|     <article>
+|       <section>
+|         <h2>
+|           "h2 in article section"
+|     "
+"
+|     <aside>
+|       <nav>
+|         <h2>
+|           "h2 in aside nav"
+|     "
+"
+|     <section>
+|       <section>
+|         <section>
+|           <h2>
+|             "h2 three sections deep"
+|     "
+"
+|     <h2>
+|       align="center"
+|       "Centered h2"
+|     "
+"
+|     <p>
+|       "text "
+|     <h2>
+|       "h2 closes p"
+|     " after"
+|     <p>
+|     "
+
+
+"

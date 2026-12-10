@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>image-image-set</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.im { width: 200px; height: 50px; margin: 2px 0; border: 1px solid #000; }
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">image-set(url(../pages/assets/ghost.png) 1x, url(../pages/assets/emblem.png) 2x)</div>
+<div class="im" style="background-image: image-set(url(../pages/assets/ghost.png) 1x, url(../pages/assets/emblem.png) 2x)"></div>
+</div>
+<div class="case"><div class="label">image-set(&quot;../pages/assets/ghost.png&quot; 1x)</div>
+<div class="im" style="background-image: image-set("../pages/assets/ghost.png" 1x)"></div>
+</div>
+<div class="case"><div class="label">image-set(url(../pages/assets/emblem.png) type(&quot;image/png&quot;) 1x)</div>
+<div class="im" style="background-image: image-set(url(../pages/assets/emblem.png) type("image/png") 1x)"></div>
+</div>
+<div class="case"><div class="label">-webkit-image-set(url(../pages/assets/ghost.png) 1x)</div>
+<div class="im" style="background-image: -webkit-image-set(url(../pages/assets/ghost.png) 1x)"></div>
+</div>
+</body>
+</html>

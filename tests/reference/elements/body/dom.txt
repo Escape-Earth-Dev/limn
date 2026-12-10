@@ -1,0 +1,31 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     <meta>
+|       charset="utf-8"
+|     <title>
+|       "body"
+|   "
+"
+|   <body>
+|     bgcolor="#eeeeee"
+|     leftmargin="20"
+|     link="#0000aa"
+|     text="#333333"
+|     topmargin="20"
+|     "
+"
+|     <p>
+|       "Body with legacy presentational attributes (bgcolor, text, link, margins)."
+|     "
+"
+|     <p>
+|       <a>
+|         href="#"
+|         "A link"
+|       " in the body."
+|     "
+
+
+"

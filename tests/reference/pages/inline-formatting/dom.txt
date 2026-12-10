@@ -1,0 +1,412 @@
+| <!DOCTYPE html>
+| <html>
+|   <head>
+|     <title>
+|       "Inline formatting"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "Plain "
+|       <b>
+|         "bold"
+|       " "
+|       <strong>
+|         "strong"
+|       " "
+|       <i>
+|         "italic"
+|       " "
+|       <em>
+|         "em"
+|       " "
+|       <b>
+|         <i>
+|           "bold italic"
+|       " "
+|       <u>
+|         "underline"
+|       " "
+|       <ins>
+|         "inserted"
+|       " "
+|       <s>
+|         "struck"
+|       " "
+|       <del>
+|         "deleted"
+|       " "
+|       <mark>
+|         "marked"
+|       " "
+|       <small>
+|         "small"
+|       " "
+|       <big>
+|         "big"
+|       " "
+|       <code>
+|         "code"
+|       " "
+|       <kbd>
+|         "kbd"
+|       " "
+|       <samp>
+|         "samp"
+|       " "
+|       <var>
+|         "var"
+|       " "
+|       <cite>
+|         "cite"
+|       " "
+|       <dfn>
+|         "dfn"
+|       " "
+|       <abbr>
+|         title="abbreviation"
+|         "abbr"
+|       " "
+|       <q>
+|         "quote"
+|       " "
+|       <time>
+|         "12:00"
+|       " "
+|       <data>
+|         value="1"
+|         "data"
+|       " "
+|       <span>
+|         "span"
+|       "."
+|     "
+"
+|     <p>
+|       "Sub and sup: H"
+|       <sub>
+|         "2"
+|       "O, x"
+|       <sup>
+|         "2"
+|       ", x"
+|       <sup>
+|         "2"
+|         <sup>
+|           "3"
+|       ", a"
+|       <sub>
+|         "i"
+|         <sub>
+|           "j"
+|       ", mixed"
+|       <sup>
+|         "up"
+|       <sub>
+|         "down"
+|       " and "
+|       <small>
+|         "small"
+|         <sup>
+|           "sup"
+|       "."
+|     "
+"
+|     <p>
+|       "Nested sizes: "
+|       <big>
+|         "big "
+|         <big>
+|           "bigger "
+|           <big>
+|             "biggest"
+|       " and "
+|       <small>
+|         "small "
+|         <small>
+|           "smaller "
+|           <small>
+|             "smallest"
+|       " on one line."
+|     "
+"
+|     <p>
+|       "Monospace sizes: "
+|       <code>
+|         "code"
+|       " "
+|       <b>
+|         <code>
+|           "bold code"
+|       " "
+|       <big>
+|         <code>
+|           "big code"
+|       " "
+|       <small>
+|         <code>
+|           "small code"
+|       "."
+|     "
+"
+|     <p>
+|       "A link "
+|       <a>
+|         href="#"
+|         "spanning "
+|         <b>
+|           "several"
+|         " words that wraps across lines when the viewport is narrow enough to force it"
+|       " and continues."
+|     "
+"
+|     <p>
+|       <a>
+|         href="#"
+|         <img>
+|           alt=""
+|           height="24"
+|           src="assets/ghost.png"
+|           width="24"
+|         " image link"
+|       " and "
+|       <a>
+|         href="#"
+|         "text "
+|         <img>
+|           alt=""
+|           height="16"
+|           src="assets/sparrow.png"
+|           width="16"
+|         " inside"
+|       "."
+|     "
+"
+|     <p>
+|       "Image alignment:
+  "
+|       <img>
+|         alt=""
+|         height="40"
+|         src="assets/helmet.png"
+|         width="40"
+|       " baseline
+  "
+|       <img>
+|         align="top"
+|         alt=""
+|         height="40"
+|         src="assets/helmet.png"
+|         width="40"
+|       " top
+  "
+|       <img>
+|         align="middle"
+|         alt=""
+|         height="40"
+|         src="assets/helmet.png"
+|         width="40"
+|       " middle
+  "
+|       <img>
+|         align="absmiddle"
+|         alt=""
+|         height="40"
+|         src="assets/helmet.png"
+|         width="40"
+|       " absmiddle
+  "
+|       <img>
+|         align="bottom"
+|         alt=""
+|         height="40"
+|         src="assets/helmet.png"
+|         width="40"
+|       " bottom
+  "
+|       <img>
+|         align="texttop"
+|         alt=""
+|         height="40"
+|         src="assets/helmet.png"
+|         width="40"
+|       " texttop
+  "
+|       <img>
+|         align="absbottom"
+|         alt=""
+|         height="40"
+|         src="assets/helmet.png"
+|         width="40"
+|       " absbottom."
+|     "
+"
+|     <p>
+|       "Images of different sizes "
+|       <img>
+|         alt=""
+|         height="8"
+|         src="assets/chest.png"
+|         width="8"
+|       " "
+|       <img>
+|         alt=""
+|         height="30"
+|         src="assets/chest.png"
+|         width="20"
+|       " "
+|       <img>
+|         alt=""
+|         height="20"
+|         src="assets/chest.png"
+|         width="60"
+|       " on one line "
+|       <img>
+|         alt=""
+|         src="assets/chest.png"
+|         width="96"
+|       " natural ratio and "
+|       <img>
+|         alt=""
+|         src="assets/chest.png"
+|       " natural size."
+|     "
+"
+|     <p>
+|       "Controls inline: "
+|       <button>
+|         "Button"
+|       " "
+|       <input>
+|         type="checkbox"
+|       " "
+|       <input>
+|         type="radio"
+|       " "
+|       <input>
+|         value="text"
+|       " "
+|       <select>
+|         <option>
+|           "One"
+|         <option>
+|           "Two longer"
+|       " "
+|       <progress>
+|         value="0.5"
+|       " "
+|       <meter>
+|         value="0.5"
+|       " end."
+|     "
+"
+|     <p>
+|       "Quotes: "
+|       <q>
+|         "outer "
+|         <q>
+|           "inner "
+|           <q>
+|             "third"
+|       " and "
+|       <q>
+|         "another"
+|       "."
+|     "
+"
+|     <center>
+|       "Centered text with "
+|       <b>
+|         "bold"
+|       " parts that might wrap to several centered lines on narrow screens."
+|     "
+"
+|     <p>
+|       align="center"
+|       "Paragraph aligned center."
+|     "
+"
+|     <p>
+|       align="right"
+|       "Paragraph aligned right with enough words to wrap onto more than one line in the narrow viewports."
+|     "
+"
+|     <div>
+|       align="center"
+|       <div>
+|         "Nested block in centered div."
+|     "
+"
+|     <p>
+|       <span>
+|         "Sizes in a line: "
+|       <big>
+|         <big>
+|           <big>
+|             "Big"
+|       " and "
+|       <small>
+|         "tiny"
+|       " and "
+|       <sub>
+|         "sub"
+|       " and "
+|       <sup>
+|         "sup"
+|       " all on one line."
+|     "
+"
+|     <h1>
+|       "Heading with "
+|       <small>
+|         "small"
+|       " and "
+|       <code>
+|         "code"
+|     "
+"
+|     <h2>
+|       "Heading 2 "
+|       <sup>
+|         "sup"
+|     "
+"
+|     <h3>
+|       "Heading 3 "
+|       <sub>
+|         "sub"
+|     "
+"
+|     <h4>
+|       "Heading 4 "
+|       <a>
+|         href="#"
+|         "link"
+|     "
+"
+|     <h5>
+|       "Heading 5"
+|     "
+"
+|     <h6>
+|       "Heading 6"
+|     "
+"
+|     <p>
+|       "Text"
+|       <sup>
+|         <a>
+|           href="#"
+|           "[1]"
+|       " with footnote"
+|       <sup>
+|         <a>
+|           href="#"
+|           "[2]"
+|       " references."
+|     "
+
+
+"

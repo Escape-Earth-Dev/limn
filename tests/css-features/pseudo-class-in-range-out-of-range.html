@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>pseudo-class-in-range-out-of-range</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+:in-range { background: #dfd; } :out-of-range { background: #fdd; } input { width: 80px; margin: 2px; }
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">:in-range / :out-of-range</div>
+<input type="number" min="1" max="5" value="3"> <input type="number" min="1" max="5" value="9"> <input type="range" min="0" max="10" value="5"> <input type="number">
+</div>
+</body>
+</html>

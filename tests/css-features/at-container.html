@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>at-container</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.cq { container-type: inline-size; border: 1px solid #999; margin: 4px 0; }
+.cq-n { container: card / inline-size; }
+.cq-s { container-type: size; height: 60px; }
+@container (min-width: 200px) { .in { background: #9d9; } }
+@container (width < 200px) { .in { background: #f99; } }
+@container card (min-width: 1px) { .named { outline: 2px solid #36c; } }
+@container (orientation: landscape) { .sz { color: #c00; } }
+@container (aspect-ratio > 2) { .sz { font-weight: bold; } }
+@container (min-width: 200px) and (max-width: 400px) { .in { border: 2px solid #c0c; } }
+@container not (min-width: 300px) { .in { font-style: italic; } }
+.u { width: 50cqw; height: 10px; background: #36c; }
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">wide container</div>
+<div class="cq" style="width: 320px"><div class="in t">in</div></div>
+</div>
+<div class="case"><div class="label">narrow container</div>
+<div class="cq" style="width: 150px"><div class="in t">in</div></div>
+</div>
+<div class="case"><div class="label">named container</div>
+<div class="cq cq-n" style="width: 250px"><div class="named t">named</div></div>
+</div>
+<div class="case"><div class="label">size container</div>
+<div class="cq cq-s" style="width: 300px"><div class="sz t">size</div></div>
+</div>
+<div class="case"><div class="label">cqw unit</div>
+<div class="cq" style="width: 200px"><div class="u"></div></div>
+</div>
+</body>
+</html>

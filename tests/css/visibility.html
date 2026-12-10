@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>visibility</title>
+<style>
+body { font: 16px/1.25 Arial, sans-serif; }
+.b { background: #cde; border: 2px solid #357; padding: 6px; margin: 6px; }
+.hidden { visibility: hidden; }
+.visible { visibility: visible; }
+.collapse { visibility: collapse; }
+td { border: 1px solid #555; padding: 4px; background: #fee; }
+</style>
+</head>
+<body>
+<div class="b">visible box</div>
+<div class="b hidden">hidden box (takes space)</div>
+<div class="b hidden">hidden parent <span class="visible" style="background:#9c6">visible child</span></div>
+<div class="b">inline <span class="hidden" style="background:red">hidden span</span> after</div>
+<table>
+<tr><td>row 1</td><td>a</td></tr>
+<tr class="collapse"><td>collapsed row</td><td>b</td></tr>
+<tr><td>row 3</td><td>c</td></tr>
+</table>
+<div class="b collapse">collapse on a block acts like hidden</div>
+</body>
+</html>

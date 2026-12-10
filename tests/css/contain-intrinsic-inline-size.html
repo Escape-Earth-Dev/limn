@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-tests.mjs">
+<title>contain-intrinsic-inline-size</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+
+</style>
+</head>
+<body>
+<div class="case"><div class="label">contain-intrinsic-inline-size: none</div>
+<div class="t" style="contain: size; display: inline-block; contain-intrinsic-inline-size: none"></div>
+</div>
+<div class="case"><div class="label">contain-intrinsic-inline-size: 60px</div>
+<div class="t" style="contain: size; display: inline-block; contain-intrinsic-inline-size: 60px"></div>
+</div>
+<div class="case"><div class="label">contain-intrinsic-inline-size: auto 30px</div>
+<div class="t" style="contain: size; display: inline-block; contain-intrinsic-inline-size: auto 30px"></div>
+</div>
+</body>
+</html>

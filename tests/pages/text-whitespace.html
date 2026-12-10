@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head><title>Whitespace and line breaking</title></head>
+<body>
+<p>   Leading   and   trailing   spaces   collapse.   </p>
+<p>Tabs	and
+newlines
+	collapse too.</p>
+<p><span>a </span> <span> b</span>  <b> c </b><i> d</i> e<!-- comment --> f</p>
+<p>No<span></span>space<b></b>between, <em>empty</em><span> </span>inline<span>  </span>boxes.</p>
+<p>Non&nbsp;breaking&nbsp;spaces&nbsp;keep&nbsp;words&nbsp;together&nbsp;on&nbsp;one&nbsp;line&nbsp;no&nbsp;matter&nbsp;what&nbsp;the&nbsp;width&nbsp;is.</p>
+<p>Explicit&#32;space&#x20;entities and &#160; mixed &nbsp; &nbsp; runs.</p>
+<p>Line<br>breaks<br><br>double<br> <br>with space<br>
+after.</p>
+<p>A verylongwordwithoutanybreakopportunitiesthatwilloverflowanarrowcontainerforsure and then normal words.</p>
+<p>Hyphen-separated-words-break-after-each-hyphen and dash&ndash;separated&mdash;words too.</p>
+<p>Slashes/don't/break/here but question?marks?do and (parentheses) [brackets] {braces} <angles>.</p>
+<p>Numbers: 1,234,567.89 and -42 and 3-4 and ABC-123 and 10% and $5.00 and #hash and @at.</p>
+<p>Zero&#8203;width&#8203;space&#8203;allows&#8203;breaks&#8203;everywhere&#8203;in&#8203;this&#8203;long&#8203;run&#8203;of&#8203;text.</p>
+<p>Word<wbr>break<wbr>opportunities<wbr>inside<wbr>a<wbr>very<wbr>long<wbr>compound<wbr>word<wbr>here.</p>
+<pre>
+pre keeps    spaces
+	and tabs	(8 columns)
+  and leading spaces
+and a very long line that never wraps even when the viewport is narrow because pre does not wrap at all
+</pre>
+<pre>
+
+</pre>
+<pre>Text right after the pre start tag</pre>
+<p><nobr>nobr keeps this whole phrase on a single line</nobr> but this text wraps normally around it as needed.</p>
+<p>Smart quotes &ldquo;double&rdquo; and &lsquo;single&rsquo;, ellipsis&hellip; and &laquo;guillemets&raquo; and a&middot;b&times;c&divide;d.</p>
+<p>Mixed <b>bold <i>bold-italic</i></b> <i>italic</i> <code>code   with   spaces</code> <kbd>Ctrl</kbd>+<kbd>C</kbd> text.</p>
+<p>
+  Text in a paragraph whose source is indented and spread
+  across several lines, which must collapse into a single run of
+  words that wraps according to the available width only.
+</p>
+<div>Text directly in a div.<div>Nested div text.</div>Trailing text after nested div.</div>
+<div> <div> </div> </div>
+<p></p>
+<p> </p>
+<span>Inline at body level</span> followed by text
+<p>Last paragraph.</p>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-tests.mjs">
+<title>border-image-repeat</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+
+</style>
+</head>
+<body>
+<div class="case"><div class="label">border-image-repeat: stretch</div>
+<div class="c"><div class="t" style="border: 15px solid #357; border-image-source: url(../pages/assets/emblem.png); border-image-slice: 30; height: 40px; border-image-repeat: stretch">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+<div class="case"><div class="label">border-image-repeat: repeat</div>
+<div class="c"><div class="t" style="border: 15px solid #357; border-image-source: url(../pages/assets/emblem.png); border-image-slice: 30; height: 40px; border-image-repeat: repeat">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+<div class="case"><div class="label">border-image-repeat: round</div>
+<div class="c"><div class="t" style="border: 15px solid #357; border-image-source: url(../pages/assets/emblem.png); border-image-slice: 30; height: 40px; border-image-repeat: round">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+<div class="case"><div class="label">border-image-repeat: space</div>
+<div class="c"><div class="t" style="border: 15px solid #357; border-image-source: url(../pages/assets/emblem.png); border-image-slice: 30; height: 40px; border-image-repeat: space">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+<div class="case"><div class="label">border-image-repeat: round stretch</div>
+<div class="c"><div class="t" style="border: 15px solid #357; border-image-source: url(../pages/assets/emblem.png); border-image-slice: 30; height: 40px; border-image-repeat: round stretch">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,33 @@
+/* Theme tokens for the Destiny 2 inventory test page (imported by
+   destiny2.css). Custom properties, @property registrations and the
+   colour palette in modern colour syntaxes. */
+
+@property --glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(255 200 80 / 0.6);
+}
+
+@layer theme {
+  :root {
+    color-scheme: light;
+    --bg: #0d1117;
+    --bg-2: oklch(0.24 0.02 250);
+    --panel: rgb(22 28 38 / 0.92);
+    --panel-edge: color-mix(in srgb, #c9a227 35%, transparent);
+    --ink: #e8e6e3;
+    --ink-dim: hsl(220 10% 70%);
+    --exotic: #c9a227;
+    --legendary: #522f65;
+    --rare: #5076a3;
+    --uncommon: #366f42;
+    --arc: #7ac2e8;
+    --solar: #f2721b;
+    --void: #b185df;
+    --radius: 6px;
+    --gap: clamp(8px, 2vw, 18px);
+    --shadow: 0 2px 6px rgb(0 0 0 / 45%), 0 0 0 1px rgb(255 255 255 / 6%);
+    --font-ui: "Segoe UI", Arial, sans-serif;
+    --font-mono: Consolas, monospace;
+  }
+}

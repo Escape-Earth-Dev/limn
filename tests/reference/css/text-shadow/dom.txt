@@ -1,0 +1,152 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "text-shadow"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+
+"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "text-shadow: none"
+|       "
+"
+|       <p>
+|         class="c"
+|         "before "
+|         <span>
+|           style="font-size: 20px; text-shadow: none"
+|           "styled text span"
+|         " after"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "text-shadow: 1px 1px #888"
+|       "
+"
+|       <p>
+|         class="c"
+|         "before "
+|         <span>
+|           style="font-size: 20px; text-shadow: 1px 1px #888"
+|           "styled text span"
+|         " after"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "text-shadow: 2px 2px 3px red"
+|       "
+"
+|       <p>
+|         class="c"
+|         "before "
+|         <span>
+|           style="font-size: 20px; text-shadow: 2px 2px 3px red"
+|           "styled text span"
+|         " after"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "text-shadow: 0 0 5px blue"
+|       "
+"
+|       <p>
+|         class="c"
+|         "before "
+|         <span>
+|           style="font-size: 20px; text-shadow: 0 0 5px blue"
+|           "styled text span"
+|         " after"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "text-shadow: -1px 0 #0a0, 1px 0 #00a"
+|       "
+"
+|       <p>
+|         class="c"
+|         "before "
+|         <span>
+|           style="font-size: 20px; text-shadow: -1px 0 #0a0, 1px 0 #00a"
+|           "styled text span"
+|         " after"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "text-shadow: 3px 3px 0 rgb(0 0 0 / 30%)"
+|       "
+"
+|       <p>
+|         class="c"
+|         "before "
+|         <span>
+|           style="font-size: 20px; text-shadow: 3px 3px 0 rgb(0 0 0 / 30%)"
+|           "styled text span"
+|         " after"
+|       "
+"
+|     "
+
+
+"

@@ -1,0 +1,1434 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="width=device-width, initial-scale=1"
+|       name="viewport"
+|     "
+"
+|     <title>
+|       "Destiny 2 — Character Inventory (unstyled)"
+|     "
+"
+|     <link>
+|       href="assets/ghost.png"
+|       rel="icon"
+|     "
+"
+|     <script>
+|       "
+  // Never executed: this renderer (and the reference browser run) has no JavaScript.
+  document.title = "scripted";
+"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+
+"
+|     <header>
+|       "
+  "
+|       <nav>
+|         aria-label="Director"
+|         "
+    "
+|         <menu>
+|           "
+      "
+|           <li>
+|             <a>
+|               href="#character"
+|               "Character"
+|             "
+      "
+|           <li>
+|             <a>
+|               aria-current="page"
+|               href="#inventory"
+|               "Inventory"
+|             "
+      "
+|           <li>
+|             <a>
+|               href="#quests"
+|               "Quests"
+|             "
+      "
+|           <li>
+|             <a>
+|               href="#pass"
+|               "Rewards Pass"
+|             "
+      "
+|           <li>
+|             <a>
+|               href="#clan"
+|               "Clan"
+|             "
+      "
+|           <li>
+|             <a>
+|               href="#collections"
+|               "Collections"
+|             "
+      "
+|           <li>
+|             <a>
+|               href="#triumphs"
+|               "Triumphs"
+|             "
+    "
+|         "
+  "
+|       "
+  "
+|       <hgroup>
+|         "
+    "
+|         <h1>
+|           "Inventory"
+|         "
+    "
+|         <p>
+|           "Episode: Heresy · Week 7 · "
+|           <time>
+|             datetime="2026-10-15T17:00Z"
+|             "Weekly reset in 2d 14h"
+|         "
+  "
+|       "
+  "
+|       <search>
+|         "
+    "
+|         <form>
+|           action="#inventory"
+|           role="search"
+|           "
+      "
+|           <label>
+|             for="item-search"
+|             "Search items"
+|           "
+      "
+|           <input>
+|             id="item-search"
+|             name="q"
+|             placeholder="is:exotic perk:outlaw"
+|             size="30"
+|             type="search"
+|           "
+      "
+|           <select>
+|             aria-label="Sort by"
+|             name="sort"
+|             "
+        "
+|             <option>
+|               "Power
+        "
+|             <option>
+|               selected=""
+|               "Rarity
+        "
+|             <option>
+|               "Name
+        "
+|             <option>
+|               "Element
+      "
+|           "
+      "
+|           <button>
+|             type="submit"
+|             "Filter"
+|           "
+      "
+|           <input>
+|             name="membership"
+|             type="hidden"
+|             value="4611686018467284386"
+|           "
+    "
+|         "
+  "
+|       "
+"
+|     "
+
+"
+|     <main>
+|       "
+  "
+|       <section>
+|         id="character"
+|         "
+    "
+|         <h2>
+|           "Guardian"
+|         "
+    "
+|         <figure>
+|           "
+      "
+|           <img>
+|             alt="Emblem: Shadow of the Shield"
+|             height="96"
+|             src="assets/emblem.png"
+|             width="474"
+|           "
+      "
+|           <figcaption>
+|             <strong>
+|               "Shaxx-Fan"
+|             <small>
+|               "#1234"
+|             " — Hunter · Awoken · "
+|             <b>
+|               "Power 2010"
+|             <sup>
+|               "+12"
+|           "
+    "
+|         "
+
+    "
+|         <dl>
+|           "
+      "
+|           <dt>
+|             "Glimmer"
+|           <dd>
+|             <data>
+|               value="250000"
+|               "250,000"
+|             " / 250,000"
+|           "
+      "
+|           <dt>
+|             "Legendary Shards"
+|           <dd>
+|             <data>
+|               value="8420"
+|               "8,420"
+|           "
+      "
+|           <dt>
+|             "Bright Dust"
+|           <dd>
+|             <data>
+|               value="12875"
+|               "12,875"
+|           "
+      "
+|           <dt>
+|             "Enhancement Cores
+      "
+|           <dd>
+|             "196
+      "
+|           <dt>
+|             "Ascendant Shards
+      "
+|           <dd>
+|             "14
+    "
+|         "
+
+    "
+|         <p>
+|           "Season rank "
+|           <progress>
+|             max="100"
+|             value="64"
+|             "64%"
+|           " "
+|           <b>
+|             "64"
+|           " / 100 — "
+|           <small>
+|             "next reward: "
+|             <i>
+|               "Exotic Engram"
+|         "
+
+    "
+|         <table>
+|           "
+      "
+|           <caption>
+|             "Character Stats "
+|             <small>
+|               "(Armor 3.0)"
+|           "
+      "
+|           <colgroup>
+|             <col>
+|             <col>
+|               span="2"
+|             <col>
+|           "
+      "
+|           <thead>
+|             "
+        "
+|             <tr>
+|               <th>
+|                 "Stat"
+|               <th>
+|                 "Value"
+|               <th>
+|                 "Tier"
+|               <th>
+|                 "Effect
+      "
+|           "
+      "
+|           <tbody>
+|             "
+        "
+|             <tr>
+|               <th>
+|                 scope="row"
+|                 "Weapons"
+|               <td>
+|                 "110"
+|               <td>
+|                 <meter>
+|                   high="150"
+|                   low="50"
+|                   max="200"
+|                   min="0"
+|                   optimum="200"
+|                   value="110"
+|                   "110"
+|               <td>
+|                 "+15% weapon damage
+        "
+|             <tr>
+|               <th>
+|                 scope="row"
+|                 "Health"
+|               <td>
+|                 "70"
+|               <td>
+|                 <meter>
+|                   high="150"
+|                   low="50"
+|                   max="200"
+|                   min="0"
+|                   optimum="200"
+|                   value="70"
+|                   "70"
+|               <td>
+|                 "Faster shield recharge
+        "
+|             <tr>
+|               <th>
+|                 scope="row"
+|                 "Class"
+|               <td>
+|                 "101"
+|               <td>
+|                 <meter>
+|                   high="150"
+|                   low="50"
+|                   max="200"
+|                   min="0"
+|                   optimum="200"
+|                   value="101"
+|                   "101"
+|               <td>
+|                 "Dodge cooldown −34%
+        "
+|             <tr>
+|               <th>
+|                 scope="row"
+|                 "Grenade"
+|               <td>
+|                 "45"
+|               <td>
+|                 <meter>
+|                   high="150"
+|                   low="50"
+|                   max="200"
+|                   min="0"
+|                   optimum="200"
+|                   value="45"
+|                   "45"
+|               <td>
+|                 "Grenade energy regen
+        "
+|             <tr>
+|               <th>
+|                 scope="row"
+|                 "Super"
+|               <td>
+|                 "164"
+|               <td>
+|                 <meter>
+|                   high="150"
+|                   low="50"
+|                   max="200"
+|                   min="0"
+|                   optimum="200"
+|                   value="164"
+|                   "164"
+|               <td>
+|                 "Super damage bonus
+        "
+|             <tr>
+|               <th>
+|                 scope="row"
+|                 "Melee"
+|               <td>
+|                 "50"
+|               <td>
+|                 <meter>
+|                   high="150"
+|                   low="50"
+|                   max="200"
+|                   min="0"
+|                   optimum="200"
+|                   value="50"
+|                   "50"
+|               <td>
+|                 "Melee energy regen
+      "
+|           "
+      "
+|           <tfoot>
+|             "
+        "
+|             <tr>
+|               <td>
+|                 colspan="2"
+|                 "Total"
+|               <td>
+|                 colspan="2"
+|                 <output>
+|                   "540"
+|                 " / 1200
+      "
+|           "
+    "
+|         "
+  "
+|       "
+
+  "
+|       <section>
+|         id="inventory"
+|         "
+    "
+|         <h2>
+|           "Weapons"
+|         "
+
+    "
+|         <article>
+|           id="kinetic"
+|           "
+      "
+|           <h3>
+|             "Kinetic"
+|           "
+      "
+|           <figure>
+|             "
+        "
+|             <img>
+|               alt=""
+|               height="64"
+|               src="assets/ace-of-spades.png"
+|               width="64"
+|             "
+        "
+|             <figcaption>
+|               <b>
+|                 "Ace of Spades"
+|               <br>
+|               <small>
+|                 "Exotic Hand Cannon"
+|               " "
+|               <img>
+|                 alt="Kinetic"
+|                 height="16"
+|                 src="assets/element-kinetic.png"
+|                 width="16"
+|               " 2010 "
+|               <mark>
+|                 "Equipped"
+|             "
+      "
+|           "
+      "
+|           <ul>
+|             "
+        "
+|             <li>
+|               <img>
+|                 alt=""
+|                 height="48"
+|                 src="assets/fatebringer.png"
+|                 width="48"
+|               " Fatebringer (Timelost) "
+|               <small>
+|                 "Legendary Hand Cannon · 2008"
+|               "
+        "
+|             <li>
+|               <img>
+|                 alt=""
+|                 height="48"
+|                 src="assets/blue-scout.png"
+|                 width="48"
+|               " Hung Jury SR4 "
+|               <small>
+|                 "Legendary Scout Rifle · 2004"
+|               "
+        "
+|             <li>
+|               <img>
+|                 alt=""
+|                 height="48"
+|                 src="assets/green-sidearm.png"
+|                 width="48"
+|               " Seventh Seraph SI-2 "
+|               <small>
+|                 "Uncommon Sidearm · 1990"
+|               "
+        "
+|             <li>
+|               <img>
+|                 alt=""
+|                 height="48"
+|                 src="assets/mida-multi-tool.png"
+|                 width="48"
+|               " MIDA Multi-Tool "
+|               <small>
+|                 "Exotic Scout Rifle · 2010"
+|               "
+      "
+|           "
+    "
+|         "
+
+    "
+|         <article>
+|           id="energy"
+|           "
+      "
+|           <h3>
+|             "Energy"
+|           "
+      "
+|           <figure>
+|             "
+        "
+|             <img>
+|               alt=""
+|               height="64"
+|               src="assets/sunshot.png"
+|               width="64"
+|             "
+        "
+|             <figcaption>
+|               <b>
+|                 "Sunshot"
+|               <br>
+|               <small>
+|                 "Exotic Hand Cannon"
+|               " "
+|               <img>
+|                 alt="Solar"
+|                 height="16"
+|                 src="assets/element-solar.png"
+|                 width="16"
+|               " 2010"
+|             "
+      "
+|           "
+      "
+|           <ol>
+|             "
+        "
+|             <li>
+|               <img>
+|                 alt=""
+|                 height="48"
+|                 src="assets/vigilance-wing.png"
+|                 width="48"
+|               " Vigilance Wing "
+|               <small>
+|                 "Exotic Pulse Rifle"
+|               "
+        "
+|             <li>
+|               <img>
+|                 alt=""
+|                 height="48"
+|                 src="assets/the-messenger.png"
+|                 width="48"
+|               " The Messenger (Adept) "
+|               <small>
+|                 "Legendary Pulse Rifle"
+|               "
+        "
+|             <li>
+|               value="7"
+|               <img>
+|                 alt=""
+|                 height="48"
+|                 src="assets/blue-scout.png"
+|                 width="48"
+|               " Trust "
+|               <small>
+|                 "Legendary Hand Cannon"
+|               "
+      "
+|           "
+    "
+|         "
+
+    "
+|         <article>
+|           id="power"
+|           "
+      "
+|           <h3>
+|             "Power"
+|           "
+      "
+|           <p>
+|             <img>
+|               align="middle"
+|               alt="Gjallarhorn"
+|               height="64"
+|               src="assets/gjallarhorn.png"
+|               width="64"
+|             " "
+|             <b>
+|               "Gjallarhorn"
+|             " — Exotic Rocket Launcher, "
+|             <img>
+|               alt=""
+|               height="16"
+|               src="assets/element-solar.png"
+|               width="16"
+|             " Solar, Power 2010.
+        Wolfpack Rounds split into tracking cluster missiles on impact, and nearby allies' rocket launchers gain the perk as well."
+|           "
+      "
+|           <p>
+|             <img>
+|               alt=""
+|               height="48"
+|               src="assets/hothead.png"
+|               width="48"
+|             " Hothead "
+|             <small>
+|               "Legendary Rocket Launcher"
+|             <br>
+|             "
+         "
+|             <img>
+|               alt=""
+|               height="48"
+|               src="assets/hothead.png"
+|               width="48"
+|             " Hezen Vengeance "
+|             <small>
+|               "Legendary Rocket Launcher"
+|           "
+    "
+|         "
+  "
+|       "
+
+  "
+|       <section>
+|         id="armor"
+|         "
+    "
+|         <h2>
+|           "Armor"
+|         "
+    "
+|         <table>
+|           border="1"
+|           cellpadding="4"
+|           "
+      "
+|           <caption>
+|             "Equipped armor"
+|           "
+      "
+|           <tbody>
+|             <tr>
+|               "
+        "
+|               <th>
+|                 "Slot"
+|               "
+        "
+|               <th>
+|                 "Item"
+|               "
+        "
+|               <th>
+|                 "Energy"
+|               "
+        "
+|               <th>
+|                 "Mods"
+|               "
+      "
+|             "
+      "
+|             <tr>
+|               "
+        "
+|               <td>
+|                 <img>
+|                   alt=""
+|                   height="32"
+|                   src="assets/helmet.png"
+|                   width="32"
+|                 <br>
+|                 "Helmet
+        "
+|               <td>
+|                 "Wormhusk Crown "
+|                 <sup>
+|                   "†"
+|                 "
+        "
+|               <td>
+|                 "10/10
+        "
+|               <td>
+|                 rowspan="2"
+|                 "Harmonic Siphon"
+|                 <br>
+|                 "Hands-On"
+|                 <br>
+|                 "Heavy Ammo Finder
+      "
+|             "
+      "
+|             <tr>
+|               "
+        "
+|               <td>
+|                 <img>
+|                   alt=""
+|                   height="32"
+|                   src="assets/gauntlets.png"
+|                   width="32"
+|                 <br>
+|                 "Gauntlets
+        "
+|               <td>
+|                 "Liar's Handshake
+        "
+|               <td>
+|                 "8/10
+      "
+|             "
+      "
+|             <tr>
+|               "
+        "
+|               <td>
+|                 <img>
+|                   alt=""
+|                   height="32"
+|                   src="assets/chest.png"
+|                   width="32"
+|                 <br>
+|                 "Chest
+        "
+|               <td>
+|                 "Assassin's Cowl – "
+|                 <em>
+|                   "exotic"
+|                 "
+        "
+|               <td>
+|                 "9/10
+        "
+|               <td>
+|                 "Concussive Dampener
+      "
+|             "
+      "
+|             <tr>
+|               "
+        "
+|               <td>
+|                 <img>
+|                   alt=""
+|                   height="32"
+|                   src="assets/legs.png"
+|                   width="32"
+|                 <br>
+|                 "Legs
+        "
+|               <td>
+|                 colspan="2"
+|                 "Stompees (Masterwork)
+        "
+|               <td>
+|                 "Recuperation, Absolution
+      "
+|             "
+      "
+|             <tr>
+|               "
+        "
+|               <td>
+|                 <img>
+|                   alt=""
+|                   height="32"
+|                   src="assets/cloak.png"
+|                   width="32"
+|                 <br>
+|                 "Class item
+        "
+|               <td>
+|                 "Cloak of Five Joyful Songs
+        "
+|               <td>
+|                 "10/10
+        "
+|               <td>
+|                 "Time Dilation
+      "
+|             "
+    "
+|         "
+
+    "
+|         <h4>
+|           "Gear"
+|         "
+    "
+|         <ul>
+|           "
+      "
+|           <li>
+|             <img>
+|               alt=""
+|               height="32"
+|               src="assets/ghost.png"
+|               width="32"
+|             " Ghost Shell: "
+|             <i>
+|               "Harper's Shell"
+|             "
+        "
+|             <ul>
+|               "
+          "
+|               <li>
+|                 "Wombo Detector
+          "
+|               <li>
+|                 "Glimmer Prospector
+            "
+|                 <ul>
+|                   <li>
+|                     "Tier 3"
+|                   <li>
+|                     "Tier 4 (masterworked)"
+|                 "
+        "
+|             "
+      "
+|           <li>
+|             <img>
+|               alt=""
+|               height="32"
+|               src="assets/sparrow.png"
+|               width="32"
+|             " Sparrow: "
+|             <i>
+|               "Always on Time"
+|             "
+      "
+|           <li>
+|             <img>
+|               alt=""
+|               height="32"
+|               src="assets/ship.png"
+|               width="32"
+|             " Ship: "
+|             <i>
+|               "Ascendant Scythe"
+|             "
+    "
+|         "
+  "
+|       "
+
+  "
+|       <aside>
+|         "
+    "
+|         <dialog>
+|           open=""
+|           "
+      "
+|           <h3>
+|             "Ace of Spades"
+|           "
+      "
+|           <p>
+|             <small>
+|               "Exotic · Hand Cannon · Kinetic"
+|           "
+      "
+|           <blockquote>
+|             cite="https://www.destinypedia.com/Ace_of_Spades"
+|             "
+        "
+|             <p>
+|               "“Lucky? Not lucky. Skilled.”"
+|             "
+      "
+|           "
+      "
+|           <ul>
+|             "
+        "
+|             <li>
+|               <b>
+|                 "Memento Mori"
+|               " — reloading after a final-blow grants bonus damage rounds.
+        "
+|             <li>
+|               <b>
+|                 "Firefly"
+|               " — precision kills cause the target to explode.
+      "
+|           "
+      "
+|           <p>
+|             "Hold "
+|             <kbd>
+|               "F"
+|             " to equip • "
+|             <kbd>
+|               "Esc"
+|             " to close"
+|           "
+      "
+|           <form>
+|             method="dialog"
+|             <button>
+|               "Close"
+|           "
+    "
+|         "
+  "
+|       "
+
+  "
+|       <section>
+|         id="vault"
+|         "
+    "
+|         <h2>
+|           "Vault "
+|           <small>
+|             "(412/700)"
+|         "
+    "
+|         <details>
+|           open=""
+|           "
+      "
+|           <summary>
+|             "Weapons (3 shown)"
+|           "
+      "
+|           <table>
+|             "
+        "
+|             <thead>
+|               "
+          "
+|               <tr>
+|                 <th>
+|                   rowspan="2"
+|                   "Name"
+|                 <th>
+|                   colspan="2"
+|                   "Damage"
+|                 <th>
+|                   rowspan="2"
+|                   "Power
+          "
+|               <tr>
+|                 <th>
+|                   "Type"
+|                 <th>
+|                   "Element
+        "
+|             <tbody>
+|               "
+          "
+|               <tr>
+|                 <td>
+|                   "Fatebringer"
+|                 <td>
+|                   "Hand Cannon"
+|                 <td>
+|                   "Arc"
+|                 <td>
+|                   "2008
+          "
+|               <tr>
+|                 <td>
+|                   "Vigilance Wing"
+|                 <td>
+|                   "Pulse Rifle"
+|                 <td>
+|                   "Solar"
+|                 <td>
+|                   "2010
+          "
+|               <tr>
+|                 <td>
+|                   "The Supremacy"
+|                 <td>
+|                   "Sniper Rifle"
+|                 <td>
+|                   "Kinetic"
+|                 <td>
+|                   "1998
+      "
+|           "
+    "
+|         "
+    "
+|         <details>
+|           "
+      "
+|           <summary>
+|             "Armor (closed)"
+|           "
+      "
+|           <p>
+|             "This paragraph is inside a closed "
+|             <code>
+|               "<details>"
+|             " element."
+|           "
+    "
+|         "
+    "
+|         <details>
+|           "
+      "
+|           <summary>
+|             "Mods "
+|             <small>
+|               "(12)"
+|           "
+      "
+|           <ul>
+|             <li>
+|               "Harmonic Siphon"
+|             <li>
+|               "Font of Might"
+|           "
+    "
+|         "
+  "
+|       "
+
+  "
+|       <section>
+|         id="postmaster"
+|         "
+    "
+|         <h2>
+|           "Postmaster "
+|           <small>
+|             "12/21"
+|         "
+    "
+|         <ol>
+|           reversed=""
+|           "
+      "
+|           <li>
+|             "Exotic Engram
+      "
+|           <li>
+|             "Ascendant Shard ×2
+      "
+|           <li>
+|             "Upgrade Module ×3
+    "
+|         "
+    "
+|         <ol>
+|           start="3"
+|           type="i"
+|           "
+      "
+|           <li>
+|             "Lost item: "
+|             <del>
+|               "Gjallarhorn"
+|             " "
+|             <ins>
+|               "recovered"
+|             "
+      "
+|           <li>
+|             "Bounty: "
+|             <s>
+|               "Defeat 25 Hive"
+|             " complete
+    "
+|         "
+    "
+|         <ol>
+|           type="A"
+|           <li>
+|             "Alpha"
+|           <li>
+|             "Beta"
+|         "
+  "
+|       "
+
+  "
+|       <section>
+|         id="loadouts"
+|         "
+    "
+|         <h2>
+|           "Loadouts"
+|         "
+    "
+|         <form>
+|           action="#loadouts"
+|           "
+      "
+|           <fieldset>
+|             "
+        "
+|             <legend>
+|               "Save loadout"
+|             "
+        "
+|             <p>
+|               "
+          "
+|               <label>
+|                 <input>
+|                   checked=""
+|                   name="subclass"
+|                   type="checkbox"
+|                 " Include subclass"
+|               "
+          "
+|               <label>
+|                 <input>
+|                   name="mods"
+|                   type="checkbox"
+|                 " Include mods"
+|               "
+        "
+|             "
+        "
+|             <p>
+|               "
+          Slot:
+          "
+|               <label>
+|                 <input>
+|                   checked=""
+|                   name="slot"
+|                   type="radio"
+|                   value="1"
+|                 " 1"
+|               "
+          "
+|               <label>
+|                 <input>
+|                   name="slot"
+|                   type="radio"
+|                   value="2"
+|                 " 2"
+|               "
+          "
+|               <label>
+|                 <input>
+|                   name="slot"
+|                   type="radio"
+|                   value="3"
+|                 " 3"
+|               "
+        "
+|             "
+        "
+|             <p>
+|               <label>
+|                 for="loadout-name"
+|                 "Name"
+|               " "
+|               <input>
+|                 id="loadout-name"
+|                 name="name"
+|                 value="Raid: Salvation's Edge"
+|             "
+        "
+|             <p>
+|               <textarea>
+|                 cols="40"
+|                 name="notes"
+|                 rows="3"
+|                 "Well of Radiance + Divinity
+Bring a Gjallarhorn."
+|             "
+        "
+|             <p>
+|               "
+          "
+|               <input>
+|                 type="submit"
+|                 value="Save"
+|               "
+          "
+|               <input>
+|                 type="reset"
+|               "
+          "
+|               <input>
+|                 type="button"
+|                 value="Preview"
+|               "
+          "
+|               <button>
+|                 disabled=""
+|                 type="button"
+|                 "Delete"
+|               "
+        "
+|             "
+      "
+|           "
+      "
+|           <fieldset>
+|             disabled=""
+|             "
+        "
+|             <legend>
+|               "Locked"
+|             "
+        "
+|             <input>
+|               placeholder="Unavailable"
+|             " "
+|             <select>
+|               <option>
+|                 "Slot 4"
+|             "
+      "
+|           "
+    "
+|         "
+  "
+|       "
+
+  "
+|       <section>
+|         id="lore"
+|         "
+    "
+|         <h2>
+|           "Lore"
+|         "
+    "
+|         <blockquote>
+|           "
+      "
+|           <p>
+|             "To all who gather here: this is the last safe city on Earth. Only by working together can we survive what lies beyond its walls."
+|           "
+    "
+|         "
+    "
+|         <p>
+|           "— "
+|           <cite>
+|             "Commander Zavala"
+|           ", "
+|           <abbr>
+|             title="The Last Safe City"
+|             "Tower"
+|           " address"
+|         "
+    "
+|         <pre>
+|           "GET /Platform/Destiny2/3/Profile/4611686018467284386/
+  ?components=100,102,200,201,205
+{ "itemHash": 347366834, "quantity": 1,	"state": 4 }
+"
+|         "
+    "
+|         <p>
+|           "Formula: "
+|           <var>
+|             "Power"
+|           " = "
+|           <var>
+|             "base"
+|           " + "
+|           <var>
+|             "artifact"
+|           "; stack H"
+|           <sub>
+|             "2"
+|           "O;
+      E = mc"
+|           <sup>
+|             "2"
+|           "; "
+|           <dfn>
+|             "Exotic"
+|           " items are unique; error "
+|           <samp>
+|             "CENTIPEDE"
+|           ";
+      type "
+|           <code>
+|             "/join"
+|           " in chat. Ghost says "
+|           <q>
+|             "Eyes up, Guardian."
+|           " and "
+|           <q>
+|             "Not "
+|             <q>
+|               "again"
+|             "?"
+|           "
+      A "
+|           <span>
+|             "very"
+|           " long name: Supercalifragilisticexpialidocious"
+|           <wbr>
+|           "Guardian"
+|           <wbr>
+|           "Explorer
+      and a hyphenated-word-that-can-break-after-hyphens plus a/path/with/slashes."
+|         "
+    "
+|         <p>
+|           <b>
+|             "Uppercase tags"
+|           ", "
+|           <i>
+|             "unclosed italic & "
+|             <b>
+|               "bold"
+|           <b>
+|             " misnested"
+|           ", entities © ® ™ © <tag> &amp;."
+|         "
+  "
+|       "
+
+  "
+|       <noscript>
+|         <p>
+|           "JavaScript is disabled, and that's fine: this page has none."
+|       "
+  "
+|       <p>
+|         <canvas>
+|           height="40"
+|           width="200"
+|           "Canvas fallback: "
+|           <em>
+|             "no script"
+|           "."
+|         " "
+|         <video>
+|           height="90"
+|           width="160"
+|         " "
+|         <audio>
+|           src="none.mp3"
+|       "
+  "
+|       <template>
+|         content
+|           <p>
+|             "Templates are never rendered."
+|       "
+  "
+|       <p>
+|         hidden=""
+|         "Hidden paragraph."
+|       "
+  "
+|       <picture>
+|         "
+    "
+|         <source>
+|           media="(min-width: 5000px)"
+|           srcset="assets/emblem.png"
+|         "
+    "
+|         <img>
+|           alt="Ghost"
+|           height="48"
+|           src="assets/ghost.png"
+|           width="48"
+|         "
+  "
+|       "
+"
+|     "
+
+"
+|     <footer>
+|       "
+  "
+|       <hr>
+|       "
+  "
+|       <address>
+|         "Fan-made recreation for renderer testing · "
+|         <a>
+|           href="mailto:guardian@example.com"
+|           "contact"
+|       "
+  "
+|       <p>
+|         <small>
+|           "Destiny 2 is a trademark of its owner. This page is not affiliated with or endorsed by them."
+|       "
+"
+|     "
+
+
+"

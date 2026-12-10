@@ -1,0 +1,57 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "legend"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <fieldset>
+|       <legend>
+|         "Short legend"
+|       "x"
+|     "
+"
+|     <fieldset>
+|       <legend>
+|       "Empty legend"
+|     "
+"
+|     <fieldset>
+|       <legend>
+|         align="right"
+|         "Right legend"
+|       "x"
+|     "
+"
+|     <fieldset>
+|       <legend>
+|         align="center"
+|         "Center legend"
+|       "x"
+|     "
+"
+|     <fieldset>
+|       <p>
+|         "Text first"
+|       <legend>
+|         "Legend second"
+|     "
+"
+|     <legend>
+|       "Orphan legend"
+|     "
+
+
+"

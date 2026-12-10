@@ -1,0 +1,61 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "span"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       <span>
+|         "A span"
+|       " next to "
+|       <span>
+|         "another"
+|       "."
+|     "
+"
+|     <p>
+|       <span>
+|         <span>
+|           <span>
+|             "Nested spans"
+|     "
+"
+|     <p>
+|       "Empty "
+|       <span>
+|       " span and "
+|       <span>
+|         " "
+|       " whitespace span."
+|     "
+"
+|     <p>
+|       <span>
+|         "The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a wide sentence keeps going so that it wraps at narrow widths."
+|     "
+"
+|     <p>
+|       "Span with "
+|       <span>
+|         "block "
+|     <p>
+|       "paragraph inside"
+|     " after end."
+|     <p>
+|     "
+
+
+"

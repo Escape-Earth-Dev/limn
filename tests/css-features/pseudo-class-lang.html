@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>pseudo-class-lang</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+:lang(fr) { background: #9cf; } :lang(en-GB) { background: #fc9; } :lang("*-CH") { outline: 2px solid #c00; } :lang(de, ja) { color: #c00; }
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">:lang()</div>
+<div class="row" lang="en"><span>en</span><span lang="fr">fr</span><span lang="fr-CA">fr-CA</span><span lang="en-GB">en-GB</span><span lang="de-CH">de-CH</span><span lang="ja">ja</span><span lang="">none</span></div>
+</div>
+</body>
+</html>

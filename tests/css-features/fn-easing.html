@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>fn-easing</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+@keyframes w { from { width: 0; } to { width: 300px; } } .e { height: 10px; background: #36c; margin: 2px 0; animation: w 1s paused; animation-delay: -0.4s; }
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">linear</div>
+<div class="e" style="animation-timing-function: linear"></div>
+</div>
+<div class="case"><div class="label">ease</div>
+<div class="e" style="animation-timing-function: ease"></div>
+</div>
+<div class="case"><div class="label">ease-in</div>
+<div class="e" style="animation-timing-function: ease-in"></div>
+</div>
+<div class="case"><div class="label">ease-out</div>
+<div class="e" style="animation-timing-function: ease-out"></div>
+</div>
+<div class="case"><div class="label">ease-in-out</div>
+<div class="e" style="animation-timing-function: ease-in-out"></div>
+</div>
+<div class="case"><div class="label">cubic-bezier(0.1, 0.7, 1, 0.1)</div>
+<div class="e" style="animation-timing-function: cubic-bezier(0.1, 0.7, 1, 0.1)"></div>
+</div>
+<div class="case"><div class="label">steps(4)</div>
+<div class="e" style="animation-timing-function: steps(4)"></div>
+</div>
+<div class="case"><div class="label">steps(4, jump-start)</div>
+<div class="e" style="animation-timing-function: steps(4, jump-start)"></div>
+</div>
+<div class="case"><div class="label">steps(3, jump-none)</div>
+<div class="e" style="animation-timing-function: steps(3, jump-none)"></div>
+</div>
+<div class="case"><div class="label">step-start</div>
+<div class="e" style="animation-timing-function: step-start"></div>
+</div>
+<div class="case"><div class="label">step-end</div>
+<div class="e" style="animation-timing-function: step-end"></div>
+</div>
+<div class="case"><div class="label">linear(0, 0.8 20%, 1)</div>
+<div class="e" style="animation-timing-function: linear(0, 0.8 20%, 1)"></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<title>Parser edge cases (no doctype: quirks mode)</title>
+<p>Misnested <b>bold <i>both</b> italic</i> text.
+<p>Unclosed <b>bold continues
+<p>into the next paragraph</b> until closed.
+<table>Stray text in table<tr><td>cell</td></tr>more stray<b>bold stray</b></table>
+<table><tr><td>Unclosed cell<td>second<tr><td>next row</table>
+<a href="#">link <a href="#">nested link</a> after</a>
+<p>Paragraph<div>div closes paragraph</div>text after</p>
+<ul><li>One<li>Two<ul><li>Nested</ul><li>Three</ul>
+<dl><dt>T<dd>D<dt>T2</dl>
+<p>Button <button>one <button>two</button></button> end</p>
+<select><option>Opt</option><b>junk</b><div>div in select</div></select>
+<p>Select with text: <select>text <option>A</select></p>
+<p>Entities: &amp &lt &gt &quot &copy; &notit; &notin; &#65;&#x42; &#0; &#xD800; &bogus; &amp</p>
+<p>Attributes: <span title=unquoted class='single' data-x="double" empty disabled>attrs</span></p>
+<P>UPPERCASE <B>TAGS</B> <BR> work</P>
+<p>Comments <!-- normal --> <!----> <!-- with -- dashes --> <!> <!-x> inline.</p>
+<p>Self-closing <br/> <span/> span text continues </p>
+<p>Stray end tags </div></span></p> remain.</p>
+<image src="assets/ghost.png" width="24" height="24"> image tag becomes img.
+<isindex>
+<h1>Heading <h2>closes heading</h2>
+<pre>
+first newline is dropped</pre>
+<textarea>
+first newline dropped</textarea>
+<p>Formatting <em><strong>reopens</p><p>across</strong> paragraphs</em> end.</p>
+<table><caption>Caption<tr><td>implied</table>
+<p>Last <?php echo "pi"; ?> line.

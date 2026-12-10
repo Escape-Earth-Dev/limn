@@ -1,0 +1,43 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "head"
+|     <meta>
+|       content="head contents never render"
+|       name="description"
+|     <style>
+|       ".never-matches { color: red }"
+|     <link>
+|       href="missing.css"
+|       rel="stylesheet"
+|     <script>
+|       "document.title = "x""
+|     <noscript>
+|       <meta>
+|         content="y"
+|         name="x"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "Head content (meta, style, link, script) is not rendered."
+|     "
+"
+|     <p>
+|       "Second paragraph."
+|     "
+
+
+"

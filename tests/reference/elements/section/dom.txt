@@ -1,0 +1,53 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "section"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <section>
+|       "
+  "
+|       <h1>
+|         "Heading inside section"
+|       "
+  "
+|       <p>
+|         "Paragraph inside section. The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a wide sentence keeps going so that it wraps at narrow widths."
+|       "
+"
+|     "
+"
+|     <section>
+|       "Bare text in section"
+|     "
+"
+|     <section>
+|     "
+"
+|     <section>
+|       <section>
+|         <h2>
+|           "Nested section"
+|         <p>
+|           "Deeper text."
+|     "
+"
+|     <p>
+|       "After section."
+|     "
+
+
+"

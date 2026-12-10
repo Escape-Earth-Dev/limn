@@ -1,0 +1,42 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "meta"
+|     <meta>
+|       content="width=device-width, initial-scale=1"
+|       name="viewport"
+|     <meta>
+|       content="IE=edge"
+|       http-equiv="X-UA-Compatible"
+|     <meta>
+|       content="#000"
+|       name="theme-color"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "Meta elements are void and hidden."
+|     "
+"
+|     <p>
+|       "In body: "
+|       <meta>
+|         content="x"
+|         itemprop="name"
+|       "inline meta is hidden too."
+|     "
+
+
+"

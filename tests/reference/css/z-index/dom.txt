@@ -1,0 +1,95 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "z-index and stacking"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.2 Arial, sans-serif; }
+.scene { position: relative; height: 140px; margin: 10px 0; background: #eee; }
+.s { position: absolute; width: 100px; height: 60px; border: 2px solid #333; }
+.a { background: #f66; left: 10px; top: 10px; }
+.b { background: #6f6; left: 50px; top: 30px; }
+.c { background: #66f; left: 90px; top: 50px; }
+.z1 { z-index: 1; }
+.z2 { z-index: 2; }
+.zm1 { z-index: -1; }
+.z3 { z-index: 3; }
+.ctx { position: absolute; z-index: 1; left: 220px; top: 10px; width: 120px; height: 120px; background: #ddd; }
+.child { position: absolute; width: 60px; height: 40px; }
+.hi { z-index: 100; background: #fc6; left: 20px; top: 20px; }
+.sib { position: absolute; z-index: 2; left: 300px; top: 40px; width: 80px; height: 50px; background: #6cf; }
+.inflow { background: #ccc; height: 30px; width: 200px; }
+.neg { position: absolute; z-index: -1; left: 0; top: 0; width: 150px; height: 40px; background: #f9f; }
+.float { float: left; width: 60px; height: 40px; background: #9c6; margin-right: 5px; }
+.relbox { position: relative; background: #cde; width: 100px; height: 30px; margin-top: -20px; }
+"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="scene"
+|       <div>
+|         class="s a z3"
+|       <div>
+|         class="s b z1"
+|       <div>
+|         class="s c z2"
+|     "
+"
+|     <div>
+|       class="scene"
+|       <div>
+|         class="s a"
+|       <div>
+|         class="s b zm1"
+|       <div>
+|         class="s c"
+|     "
+"
+|     <div>
+|       class="scene"
+|       <div>
+|         class="ctx"
+|         <div>
+|           class="child hi"
+|       <div>
+|         class="sib"
+|     "
+"
+|     <div>
+|       class="scene"
+|       style="z-index:0"
+|       <div>
+|         class="neg"
+|       <div>
+|         class="inflow"
+|         "in-flow over negative z"
+|     "
+"
+|     <div>
+|       class="scene"
+|       <div>
+|         class="float"
+|       <div>
+|         class="float"
+|       <div>
+|         class="relbox"
+|         "relative paints over floats"
+|     "
+
+
+"

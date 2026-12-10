@@ -1,0 +1,462 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "list-style-type"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+
+"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "list-style-type: disc"
+|       "
+"
+|       <ul>
+|         style="list-style-type: disc"
+|         <li>
+|           "one"
+|         <li>
+|           "two"
+|         <li>
+|           "three"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "list-style-type: circle"
+|       "
+"
+|       <ul>
+|         style="list-style-type: circle"
+|         <li>
+|           "one"
+|         <li>
+|           "two"
+|         <li>
+|           "three"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "list-style-type: square"
+|       "
+"
+|       <ul>
+|         style="list-style-type: square"
+|         <li>
+|           "one"
+|         <li>
+|           "two"
+|         <li>
+|           "three"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "list-style-type: decimal"
+|       "
+"
+|       <ul>
+|         style="list-style-type: decimal"
+|         <li>
+|           "one"
+|         <li>
+|           "two"
+|         <li>
+|           "three"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "list-style-type: decimal-leading-zero"
+|       "
+"
+|       <ul>
+|         style="list-style-type: decimal-leading-zero"
+|         <li>
+|           "one"
+|         <li>
+|           "two"
+|         <li>
+|           "three"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "list-style-type: lower-roman"
+|       "
+"
+|       <ul>
+|         style="list-style-type: lower-roman"
+|         <li>
+|           "one"
+|         <li>
+|           "two"
+|         <li>
+|           "three"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "list-style-type: upper-roman"
+|       "
+"
+|       <ul>
+|         style="list-style-type: upper-roman"
+|         <li>
+|           "one"
+|         <li>
+|           "two"
+|         <li>
+|           "three"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "list-style-type: lower-alpha"
+|       "
+"
+|       <ul>
+|         style="list-style-type: lower-alpha"
+|         <li>
+|           "one"
+|         <li>
+|           "two"
+|         <li>
+|           "three"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "list-style-type: upper-alpha"
+|       "
+"
+|       <ul>
+|         style="list-style-type: upper-alpha"
+|         <li>
+|           "one"
+|         <li>
+|           "two"
+|         <li>
+|           "three"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "list-style-type: lower-greek"
+|       "
+"
+|       <ul>
+|         style="list-style-type: lower-greek"
+|         <li>
+|           "one"
+|         <li>
+|           "two"
+|         <li>
+|           "three"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "list-style-type: lower-latin"
+|       "
+"
+|       <ul>
+|         style="list-style-type: lower-latin"
+|         <li>
+|           "one"
+|         <li>
+|           "two"
+|         <li>
+|           "three"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "list-style-type: armenian"
+|       "
+"
+|       <ul>
+|         style="list-style-type: armenian"
+|         <li>
+|           "one"
+|         <li>
+|           "two"
+|         <li>
+|           "three"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "list-style-type: georgian"
+|       "
+"
+|       <ul>
+|         style="list-style-type: georgian"
+|         <li>
+|           "one"
+|         <li>
+|           "two"
+|         <li>
+|           "three"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "list-style-type: hebrew"
+|       "
+"
+|       <ul>
+|         style="list-style-type: hebrew"
+|         <li>
+|           "one"
+|         <li>
+|           "two"
+|         <li>
+|           "three"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "list-style-type: cjk-ideographic"
+|       "
+"
+|       <ul>
+|         style="list-style-type: cjk-ideographic"
+|         <li>
+|           "one"
+|         <li>
+|           "two"
+|         <li>
+|           "three"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "list-style-type: hiragana"
+|       "
+"
+|       <ul>
+|         style="list-style-type: hiragana"
+|         <li>
+|           "one"
+|         <li>
+|           "two"
+|         <li>
+|           "three"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "list-style-type: katakana"
+|       "
+"
+|       <ul>
+|         style="list-style-type: katakana"
+|         <li>
+|           "one"
+|         <li>
+|           "two"
+|         <li>
+|           "three"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "list-style-type: disclosure-open"
+|       "
+"
+|       <ul>
+|         style="list-style-type: disclosure-open"
+|         <li>
+|           "one"
+|         <li>
+|           "two"
+|         <li>
+|           "three"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "list-style-type: disclosure-closed"
+|       "
+"
+|       <ul>
+|         style="list-style-type: disclosure-closed"
+|         <li>
+|           "one"
+|         <li>
+|           "two"
+|         <li>
+|           "three"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "list-style-type: none"
+|       "
+"
+|       <ul>
+|         style="list-style-type: none"
+|         <li>
+|           "one"
+|         <li>
+|           "two"
+|         <li>
+|           "three"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "list-style-type: '* '"
+|       "
+"
+|       <ul>
+|         style="list-style-type: '* '"
+|         <li>
+|           "one"
+|         <li>
+|           "two"
+|         <li>
+|           "three"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "list-style-type: "\2713  ""
+|       "
+"
+|       <ul>
+|         style="list-style-type: "\2713  ""
+|         <li>
+|           "one"
+|         <li>
+|           "two"
+|         <li>
+|           "three"
+|       "
+"
+|     "
+
+
+"

@@ -1,0 +1,1787 @@
+{
+ "width": 800,
+ "height": 600,
+ "steps": [
+  {
+   "step": {
+    "key": "Tab"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "html>body:nth-child(2)",
+     "key": "Tab",
+     "code": "Tab"
+    },
+    {
+     "type": "focus",
+     "target": "#d4"
+    },
+    {
+     "type": "focusin",
+     "target": "#d4"
+    },
+    {
+     "type": "keyup",
+     "target": "#d4",
+     "key": "Tab",
+     "code": "Tab"
+    }
+   ],
+   "state": {
+    "active": "#d4",
+    "hover": null,
+    "focusVisible": "#d4",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "i1": {
+      "value": ""
+     },
+     "i2": {
+      "value": ""
+     },
+     "t1": {
+      "value": ""
+     },
+     "s1": {
+      "value": "One"
+     },
+     "hidden": {
+      "value": ""
+     },
+     "invisible": {
+      "value": ""
+     },
+     "i3": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "key": "Tab"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#d4",
+     "key": "Tab",
+     "code": "Tab"
+    },
+    {
+     "type": "blur",
+     "target": "#d4",
+     "related": "#d3"
+    },
+    {
+     "type": "focusout",
+     "target": "#d4",
+     "related": "#d3"
+    },
+    {
+     "type": "focus",
+     "target": "#d3",
+     "related": "#d4"
+    },
+    {
+     "type": "focusin",
+     "target": "#d3",
+     "related": "#d4"
+    },
+    {
+     "type": "keyup",
+     "target": "#d3",
+     "key": "Tab",
+     "code": "Tab"
+    }
+   ],
+   "state": {
+    "active": "#d3",
+    "hover": null,
+    "focusVisible": "#d3",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "i1": {
+      "value": ""
+     },
+     "i2": {
+      "value": ""
+     },
+     "t1": {
+      "value": ""
+     },
+     "s1": {
+      "value": "One"
+     },
+     "hidden": {
+      "value": ""
+     },
+     "invisible": {
+      "value": ""
+     },
+     "i3": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "key": "Tab"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#d3",
+     "key": "Tab",
+     "code": "Tab"
+    },
+    {
+     "type": "blur",
+     "target": "#d3",
+     "related": "#i1"
+    },
+    {
+     "type": "focusout",
+     "target": "#d3",
+     "related": "#i1"
+    },
+    {
+     "type": "focus",
+     "target": "#i1",
+     "related": "#d3"
+    },
+    {
+     "type": "focusin",
+     "target": "#i1",
+     "related": "#d3"
+    },
+    {
+     "type": "keyup",
+     "target": "#i1",
+     "key": "Tab",
+     "code": "Tab"
+    }
+   ],
+   "state": {
+    "active": "#i1",
+    "hover": null,
+    "focusVisible": "#i1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "i1": {
+      "value": "",
+      "selection": [
+       0,
+       0
+      ]
+     },
+     "i2": {
+      "value": ""
+     },
+     "t1": {
+      "value": ""
+     },
+     "s1": {
+      "value": "One"
+     },
+     "hidden": {
+      "value": ""
+     },
+     "invisible": {
+      "value": ""
+     },
+     "i3": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "key": "Tab"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#i1",
+     "key": "Tab",
+     "code": "Tab"
+    },
+    {
+     "type": "blur",
+     "target": "#i1",
+     "related": "#b1"
+    },
+    {
+     "type": "focusout",
+     "target": "#i1",
+     "related": "#b1"
+    },
+    {
+     "type": "focus",
+     "target": "#b1",
+     "related": "#i1"
+    },
+    {
+     "type": "focusin",
+     "target": "#b1",
+     "related": "#i1"
+    },
+    {
+     "type": "keyup",
+     "target": "#b1",
+     "key": "Tab",
+     "code": "Tab"
+    }
+   ],
+   "state": {
+    "active": "#b1",
+    "hover": null,
+    "focusVisible": "#b1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "i1": {
+      "value": ""
+     },
+     "i2": {
+      "value": ""
+     },
+     "t1": {
+      "value": ""
+     },
+     "s1": {
+      "value": "One"
+     },
+     "hidden": {
+      "value": ""
+     },
+     "invisible": {
+      "value": ""
+     },
+     "i3": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "key": "Tab"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#b1",
+     "key": "Tab",
+     "code": "Tab"
+    },
+    {
+     "type": "blur",
+     "target": "#b1",
+     "related": "#a1"
+    },
+    {
+     "type": "focusout",
+     "target": "#b1",
+     "related": "#a1"
+    },
+    {
+     "type": "focus",
+     "target": "#a1",
+     "related": "#b1"
+    },
+    {
+     "type": "focusin",
+     "target": "#a1",
+     "related": "#b1"
+    },
+    {
+     "type": "keyup",
+     "target": "#a1",
+     "key": "Tab",
+     "code": "Tab"
+    }
+   ],
+   "state": {
+    "active": "#a1",
+    "hover": null,
+    "focusVisible": "#a1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "i1": {
+      "value": ""
+     },
+     "i2": {
+      "value": ""
+     },
+     "t1": {
+      "value": ""
+     },
+     "s1": {
+      "value": "One"
+     },
+     "hidden": {
+      "value": ""
+     },
+     "invisible": {
+      "value": ""
+     },
+     "i3": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "key": "Tab"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#a1",
+     "key": "Tab",
+     "code": "Tab"
+    },
+    {
+     "type": "blur",
+     "target": "#a1",
+     "related": "#d1"
+    },
+    {
+     "type": "focusout",
+     "target": "#a1",
+     "related": "#d1"
+    },
+    {
+     "type": "focus",
+     "target": "#d1",
+     "related": "#a1"
+    },
+    {
+     "type": "focusin",
+     "target": "#d1",
+     "related": "#a1"
+    },
+    {
+     "type": "keyup",
+     "target": "#d1",
+     "key": "Tab",
+     "code": "Tab"
+    }
+   ],
+   "state": {
+    "active": "#d1",
+    "hover": null,
+    "focusVisible": "#d1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "i1": {
+      "value": ""
+     },
+     "i2": {
+      "value": ""
+     },
+     "t1": {
+      "value": ""
+     },
+     "s1": {
+      "value": "One"
+     },
+     "hidden": {
+      "value": ""
+     },
+     "invisible": {
+      "value": ""
+     },
+     "i3": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "key": "Tab"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#d1",
+     "key": "Tab",
+     "code": "Tab"
+    },
+    {
+     "type": "blur",
+     "target": "#d1",
+     "related": "#t1"
+    },
+    {
+     "type": "focusout",
+     "target": "#d1",
+     "related": "#t1"
+    },
+    {
+     "type": "focus",
+     "target": "#t1",
+     "related": "#d1"
+    },
+    {
+     "type": "focusin",
+     "target": "#t1",
+     "related": "#d1"
+    },
+    {
+     "type": "keyup",
+     "target": "#t1",
+     "key": "Tab",
+     "code": "Tab"
+    }
+   ],
+   "state": {
+    "active": "#t1",
+    "hover": null,
+    "focusVisible": "#t1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "i1": {
+      "value": ""
+     },
+     "i2": {
+      "value": ""
+     },
+     "t1": {
+      "value": "",
+      "selection": [
+       0,
+       0
+      ]
+     },
+     "s1": {
+      "value": "One"
+     },
+     "hidden": {
+      "value": ""
+     },
+     "invisible": {
+      "value": ""
+     },
+     "i3": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "key": "Tab"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#t1",
+     "key": "Tab",
+     "code": "Tab"
+    },
+    {
+     "type": "blur",
+     "target": "#t1",
+     "related": "#s1"
+    },
+    {
+     "type": "focusout",
+     "target": "#t1",
+     "related": "#s1"
+    },
+    {
+     "type": "focus",
+     "target": "#s1",
+     "related": "#t1"
+    },
+    {
+     "type": "focusin",
+     "target": "#s1",
+     "related": "#t1"
+    },
+    {
+     "type": "keyup",
+     "target": "#s1",
+     "key": "Tab",
+     "code": "Tab"
+    }
+   ],
+   "state": {
+    "active": "#s1",
+    "hover": null,
+    "focusVisible": "#s1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "i1": {
+      "value": ""
+     },
+     "i2": {
+      "value": ""
+     },
+     "t1": {
+      "value": ""
+     },
+     "s1": {
+      "value": "One"
+     },
+     "hidden": {
+      "value": ""
+     },
+     "invisible": {
+      "value": ""
+     },
+     "i3": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "key": "Tab"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#s1",
+     "key": "Tab",
+     "code": "Tab"
+    },
+    {
+     "type": "blur",
+     "target": "#s1",
+     "related": "#i3"
+    },
+    {
+     "type": "focusout",
+     "target": "#s1",
+     "related": "#i3"
+    },
+    {
+     "type": "focus",
+     "target": "#i3",
+     "related": "#s1"
+    },
+    {
+     "type": "focusin",
+     "target": "#i3",
+     "related": "#s1"
+    },
+    {
+     "type": "keyup",
+     "target": "#i3",
+     "key": "Tab",
+     "code": "Tab"
+    }
+   ],
+   "state": {
+    "active": "#i3",
+    "hover": null,
+    "focusVisible": "#i3",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "i1": {
+      "value": ""
+     },
+     "i2": {
+      "value": ""
+     },
+     "t1": {
+      "value": ""
+     },
+     "s1": {
+      "value": "One"
+     },
+     "hidden": {
+      "value": ""
+     },
+     "invisible": {
+      "value": ""
+     },
+     "i3": {
+      "value": "",
+      "selection": [
+       0,
+       0
+      ]
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "key": "Tab",
+    "shift": true
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#i3",
+     "key": "Shift",
+     "code": "ShiftLeft"
+    },
+    {
+     "type": "keydown",
+     "target": "#i3",
+     "key": "Tab",
+     "code": "Tab"
+    },
+    {
+     "type": "blur",
+     "target": "#i3",
+     "related": "#s1"
+    },
+    {
+     "type": "focusout",
+     "target": "#i3",
+     "related": "#s1"
+    },
+    {
+     "type": "focus",
+     "target": "#s1",
+     "related": "#i3"
+    },
+    {
+     "type": "focusin",
+     "target": "#s1",
+     "related": "#i3"
+    },
+    {
+     "type": "keyup",
+     "target": "#s1",
+     "key": "Tab",
+     "code": "Tab"
+    },
+    {
+     "type": "keyup",
+     "target": "#s1",
+     "key": "Shift",
+     "code": "ShiftLeft"
+    }
+   ],
+   "state": {
+    "active": "#s1",
+    "hover": null,
+    "focusVisible": "#s1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "i1": {
+      "value": ""
+     },
+     "i2": {
+      "value": ""
+     },
+     "t1": {
+      "value": ""
+     },
+     "s1": {
+      "value": "One"
+     },
+     "hidden": {
+      "value": ""
+     },
+     "invisible": {
+      "value": ""
+     },
+     "i3": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "key": "Tab",
+    "shift": true
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#s1",
+     "key": "Shift",
+     "code": "ShiftLeft"
+    },
+    {
+     "type": "keydown",
+     "target": "#s1",
+     "key": "Tab",
+     "code": "Tab"
+    },
+    {
+     "type": "blur",
+     "target": "#s1",
+     "related": "#t1"
+    },
+    {
+     "type": "focusout",
+     "target": "#s1",
+     "related": "#t1"
+    },
+    {
+     "type": "focus",
+     "target": "#t1",
+     "related": "#s1"
+    },
+    {
+     "type": "focusin",
+     "target": "#t1",
+     "related": "#s1"
+    },
+    {
+     "type": "keyup",
+     "target": "#t1",
+     "key": "Tab",
+     "code": "Tab"
+    },
+    {
+     "type": "keyup",
+     "target": "#t1",
+     "key": "Shift",
+     "code": "ShiftLeft"
+    }
+   ],
+   "state": {
+    "active": "#t1",
+    "hover": null,
+    "focusVisible": "#t1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "i1": {
+      "value": ""
+     },
+     "i2": {
+      "value": ""
+     },
+     "t1": {
+      "value": "",
+      "selection": [
+       0,
+       0
+      ]
+     },
+     "s1": {
+      "value": "One"
+     },
+     "hidden": {
+      "value": ""
+     },
+     "invisible": {
+      "value": ""
+     },
+     "i3": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "click": [
+     50,
+     52
+    ]
+   },
+   "events": [
+    {
+     "type": "pointerover",
+     "target": "#b1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerenter",
+     "target": "html",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerenter",
+     "target": "html>body:nth-child(2)",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerenter",
+     "target": "#b1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mouseover",
+     "target": "#b1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseenter",
+     "target": "html",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseenter",
+     "target": "html>body:nth-child(2)",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseenter",
+     "target": "#b1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "pointerdown",
+     "target": "#b1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mousedown",
+     "target": "#b1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 1
+    },
+    {
+     "type": "blur",
+     "target": "#t1",
+     "related": "#b1"
+    },
+    {
+     "type": "focusout",
+     "target": "#t1",
+     "related": "#b1"
+    },
+    {
+     "type": "focus",
+     "target": "#b1",
+     "related": "#t1"
+    },
+    {
+     "type": "focusin",
+     "target": "#b1",
+     "related": "#t1"
+    },
+    {
+     "type": "pointerup",
+     "target": "#b1",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mouseup",
+     "target": "#b1",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1
+    },
+    {
+     "type": "click",
+     "target": "#b1",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1,
+     "pointerType": "mouse"
+    }
+   ],
+   "state": {
+    "active": "#b1",
+    "hover": "#b1",
+    "focusVisible": null,
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "i1": {
+      "value": ""
+     },
+     "i2": {
+      "value": ""
+     },
+     "t1": {
+      "value": ""
+     },
+     "s1": {
+      "value": "One"
+     },
+     "hidden": {
+      "value": ""
+     },
+     "invisible": {
+      "value": ""
+     },
+     "i3": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "click": [
+     50,
+     172
+    ]
+   },
+   "events": [
+    {
+     "type": "pointerout",
+     "target": "#b1",
+     "related": "#d2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerleave",
+     "target": "#b1",
+     "related": "#d2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerover",
+     "target": "#d2",
+     "related": "#b1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerenter",
+     "target": "#d2",
+     "related": "#b1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mouseout",
+     "target": "#b1",
+     "related": "#d2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseleave",
+     "target": "#b1",
+     "related": "#d2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseover",
+     "target": "#d2",
+     "related": "#b1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseenter",
+     "target": "#d2",
+     "related": "#b1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "pointerdown",
+     "target": "#d2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mousedown",
+     "target": "#d2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 1
+    },
+    {
+     "type": "blur",
+     "target": "#b1",
+     "related": "#d2"
+    },
+    {
+     "type": "focusout",
+     "target": "#b1",
+     "related": "#d2"
+    },
+    {
+     "type": "focus",
+     "target": "#d2",
+     "related": "#b1"
+    },
+    {
+     "type": "focusin",
+     "target": "#d2",
+     "related": "#b1"
+    },
+    {
+     "type": "pointerup",
+     "target": "#d2",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mouseup",
+     "target": "#d2",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1
+    },
+    {
+     "type": "click",
+     "target": "#d2",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1,
+     "pointerType": "mouse"
+    }
+   ],
+   "state": {
+    "active": "#d2",
+    "hover": "#d2",
+    "focusVisible": null,
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "i1": {
+      "value": ""
+     },
+     "i2": {
+      "value": ""
+     },
+     "t1": {
+      "value": ""
+     },
+     "s1": {
+      "value": "One"
+     },
+     "hidden": {
+      "value": ""
+     },
+     "invisible": {
+      "value": ""
+     },
+     "i3": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "click": [
+     50,
+     112
+    ]
+   },
+   "events": [
+    {
+     "type": "pointerout",
+     "target": "#d2",
+     "related": "#a2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerleave",
+     "target": "#d2",
+     "related": "#a2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerover",
+     "target": "#a2",
+     "related": "#d2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerenter",
+     "target": "#a2",
+     "related": "#d2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mouseout",
+     "target": "#d2",
+     "related": "#a2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseleave",
+     "target": "#d2",
+     "related": "#a2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseover",
+     "target": "#a2",
+     "related": "#d2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseenter",
+     "target": "#a2",
+     "related": "#d2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "pointerdown",
+     "target": "#a2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mousedown",
+     "target": "#a2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 1
+    },
+    {
+     "type": "blur",
+     "target": "#d2"
+    },
+    {
+     "type": "focusout",
+     "target": "#d2"
+    },
+    {
+     "type": "pointerup",
+     "target": "#a2",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mouseup",
+     "target": "#a2",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1
+    },
+    {
+     "type": "click",
+     "target": "#a2",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1,
+     "pointerType": "mouse"
+    }
+   ],
+   "state": {
+    "active": "html>body:nth-child(2)",
+    "hover": "#a2",
+    "focusVisible": null,
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "i1": {
+      "value": ""
+     },
+     "i2": {
+      "value": ""
+     },
+     "t1": {
+      "value": ""
+     },
+     "s1": {
+      "value": "One"
+     },
+     "hidden": {
+      "value": ""
+     },
+     "invisible": {
+      "value": ""
+     },
+     "i3": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "click": [
+     50,
+     22
+    ]
+   },
+   "events": [
+    {
+     "type": "pointerout",
+     "target": "#a2",
+     "related": "#i1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerleave",
+     "target": "#a2",
+     "related": "#i1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerover",
+     "target": "#i1",
+     "related": "#a2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerenter",
+     "target": "#i1",
+     "related": "#a2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mouseout",
+     "target": "#a2",
+     "related": "#i1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseleave",
+     "target": "#a2",
+     "related": "#i1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseover",
+     "target": "#i1",
+     "related": "#a2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseenter",
+     "target": "#i1",
+     "related": "#a2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "pointerdown",
+     "target": "#i1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mousedown",
+     "target": "#i1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 1
+    },
+    {
+     "type": "focus",
+     "target": "#i1"
+    },
+    {
+     "type": "focusin",
+     "target": "#i1"
+    },
+    {
+     "type": "pointerup",
+     "target": "#i1",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mouseup",
+     "target": "#i1",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1
+    },
+    {
+     "type": "click",
+     "target": "#i1",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1,
+     "pointerType": "mouse"
+    }
+   ],
+   "state": {
+    "active": "#i1",
+    "hover": "#i1",
+    "focusVisible": "#i1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "i1": {
+      "value": "",
+      "selection": [
+       0,
+       0
+      ]
+     },
+     "i2": {
+      "value": ""
+     },
+     "t1": {
+      "value": ""
+     },
+     "s1": {
+      "value": "One"
+     },
+     "hidden": {
+      "value": ""
+     },
+     "invisible": {
+      "value": ""
+     },
+     "i3": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "key": "Tab"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#i1",
+     "key": "Tab",
+     "code": "Tab"
+    },
+    {
+     "type": "blur",
+     "target": "#i1",
+     "related": "#b1"
+    },
+    {
+     "type": "focusout",
+     "target": "#i1",
+     "related": "#b1"
+    },
+    {
+     "type": "focus",
+     "target": "#b1",
+     "related": "#i1"
+    },
+    {
+     "type": "focusin",
+     "target": "#b1",
+     "related": "#i1"
+    },
+    {
+     "type": "keyup",
+     "target": "#b1",
+     "key": "Tab",
+     "code": "Tab"
+    }
+   ],
+   "state": {
+    "active": "#b1",
+    "hover": "#i1",
+    "focusVisible": "#b1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "i1": {
+      "value": ""
+     },
+     "i2": {
+      "value": ""
+     },
+     "t1": {
+      "value": ""
+     },
+     "s1": {
+      "value": "One"
+     },
+     "hidden": {
+      "value": ""
+     },
+     "invisible": {
+      "value": ""
+     },
+     "i3": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "click": [
+     600,
+     500
+    ]
+   },
+   "events": [
+    {
+     "type": "pointerout",
+     "target": "#i1",
+     "related": "html",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerleave",
+     "target": "#i1",
+     "related": "html",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerleave",
+     "target": "html>body:nth-child(2)",
+     "related": "html",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerover",
+     "target": "html",
+     "related": "#i1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mouseout",
+     "target": "#i1",
+     "related": "html",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseleave",
+     "target": "#i1",
+     "related": "html",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseleave",
+     "target": "html>body:nth-child(2)",
+     "related": "html",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseover",
+     "target": "html",
+     "related": "#i1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "pointerdown",
+     "target": "html",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mousedown",
+     "target": "html",
+     "button": 0,
+     "buttons": 1,
+     "detail": 1
+    },
+    {
+     "type": "blur",
+     "target": "#b1"
+    },
+    {
+     "type": "focusout",
+     "target": "#b1"
+    },
+    {
+     "type": "pointerup",
+     "target": "html",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mouseup",
+     "target": "html",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1
+    },
+    {
+     "type": "click",
+     "target": "html",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1,
+     "pointerType": "mouse"
+    }
+   ],
+   "state": {
+    "active": "html>body:nth-child(2)",
+    "hover": "html",
+    "focusVisible": null,
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "i1": {
+      "value": ""
+     },
+     "i2": {
+      "value": ""
+     },
+     "t1": {
+      "value": ""
+     },
+     "s1": {
+      "value": "One"
+     },
+     "hidden": {
+      "value": ""
+     },
+     "invisible": {
+      "value": ""
+     },
+     "i3": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "key": "Tab"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "html>body:nth-child(2)",
+     "key": "Tab",
+     "code": "Tab"
+    },
+    {
+     "type": "focus",
+     "target": "#i1"
+    },
+    {
+     "type": "focusin",
+     "target": "#i1"
+    },
+    {
+     "type": "keyup",
+     "target": "#i1",
+     "key": "Tab",
+     "code": "Tab"
+    }
+   ],
+   "state": {
+    "active": "#i1",
+    "hover": "html",
+    "focusVisible": "#i1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "i1": {
+      "value": "",
+      "selection": [
+       0,
+       0
+      ]
+     },
+     "i2": {
+      "value": ""
+     },
+     "t1": {
+      "value": ""
+     },
+     "s1": {
+      "value": "One"
+     },
+     "hidden": {
+      "value": ""
+     },
+     "invisible": {
+      "value": ""
+     },
+     "i3": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  }
+ ]
+}

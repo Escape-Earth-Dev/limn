@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>fn-min-max-clamp</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.L { height: 10px; background: #36c; margin: 2px 0; } 
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">width: min(100px, 50%)</div>
+<div class="L" style="width: min(100px, 50%)"></div>
+</div>
+<div class="case"><div class="label">width: max(100px, 50%)</div>
+<div class="L" style="width: max(100px, 50%)"></div>
+</div>
+<div class="case"><div class="label">width: clamp(50px, 30%, 150px)</div>
+<div class="L" style="width: clamp(50px, 30%, 150px)"></div>
+</div>
+<div class="case"><div class="label">width: clamp(200px, 10%, 300px)</div>
+<div class="L" style="width: clamp(200px, 10%, 300px)"></div>
+</div>
+<div class="case"><div class="label">width: min(10em, 100px, 20vw)</div>
+<div class="L" style="width: min(10em, 100px, 20vw)"></div>
+</div>
+<div class="case"><div class="label">width: max(50px, min(30%, 400px))</div>
+<div class="L" style="width: max(50px, min(30%, 400px))"></div>
+</div>
+<div class="case"><div class="label">width: calc(min(100px, 20%) + 10px)</div>
+<div class="L" style="width: calc(min(100px, 20%) + 10px)"></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,277 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "gap"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+
+"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "gap: normal"
+|       "
+"
+|       <div>
+|         class="fx"
+|         style="flex-wrap: wrap; width: 160px; gap: normal"
+|         <div>
+|           class="fi"
+|           style="width:40px"
+|           "a"
+|         <div>
+|           class="fi"
+|           style="width:70px;height:30px"
+|           "bb"
+|         <div>
+|           class="fi"
+|           "ccc"
+|         <div>
+|           class="fi"
+|           style="width:50px"
+|           "dddd"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "gap: 0"
+|       "
+"
+|       <div>
+|         class="fx"
+|         style="flex-wrap: wrap; width: 160px; gap: 0"
+|         <div>
+|           class="fi"
+|           style="width:40px"
+|           "a"
+|         <div>
+|           class="fi"
+|           style="width:70px;height:30px"
+|           "bb"
+|         <div>
+|           class="fi"
+|           "ccc"
+|         <div>
+|           class="fi"
+|           style="width:50px"
+|           "dddd"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "gap: 10px"
+|       "
+"
+|       <div>
+|         class="fx"
+|         style="flex-wrap: wrap; width: 160px; gap: 10px"
+|         <div>
+|           class="fi"
+|           style="width:40px"
+|           "a"
+|         <div>
+|           class="fi"
+|           style="width:70px;height:30px"
+|           "bb"
+|         <div>
+|           class="fi"
+|           "ccc"
+|         <div>
+|           class="fi"
+|           style="width:50px"
+|           "dddd"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "gap: 5%"
+|       "
+"
+|       <div>
+|         class="fx"
+|         style="flex-wrap: wrap; width: 160px; gap: 5%"
+|         <div>
+|           class="fi"
+|           style="width:40px"
+|           "a"
+|         <div>
+|           class="fi"
+|           style="width:70px;height:30px"
+|           "bb"
+|         <div>
+|           class="fi"
+|           "ccc"
+|         <div>
+|           class="fi"
+|           style="width:50px"
+|           "dddd"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "gap: 10px 20px"
+|       "
+"
+|       <div>
+|         class="fx"
+|         style="flex-wrap: wrap; width: 160px; gap: 10px 20px"
+|         <div>
+|           class="fi"
+|           style="width:40px"
+|           "a"
+|         <div>
+|           class="fi"
+|           style="width:70px;height:30px"
+|           "bb"
+|         <div>
+|           class="fi"
+|           "ccc"
+|         <div>
+|           class="fi"
+|           style="width:50px"
+|           "dddd"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "gap: 8px"
+|       "
+"
+|       <div>
+|         class="gr"
+|         style="grid-template-columns: 1fr 1fr 1fr; gap: 8px"
+|         <div>
+|           class="gi"
+|           "1"
+|         <div>
+|           class="gi"
+|           "2"
+|         <div>
+|           class="gi"
+|           "3"
+|         <div>
+|           class="gi"
+|           "4"
+|         <div>
+|           class="gi"
+|           "5"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "gap: 2em"
+|       "
+"
+|       <div>
+|         class="gr"
+|         style="grid-template-columns: 1fr 1fr 1fr; gap: 2em"
+|         <div>
+|           class="gi"
+|           "1"
+|         <div>
+|           class="gi"
+|           "2"
+|         <div>
+|           class="gi"
+|           "3"
+|         <div>
+|           class="gi"
+|           "4"
+|         <div>
+|           class="gi"
+|           "5"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "gap: normal"
+|       "
+"
+|       <div>
+|         class="mc"
+|         style="gap: normal"
+|         "Pack my box with five dozen liquor jugs. How vexingly quick daft zebras jump! Sphinx of black quartz, judge my vow. The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "gap: 40px"
+|       "
+"
+|       <div>
+|         class="mc"
+|         style="gap: 40px"
+|         "Pack my box with five dozen liquor jugs. How vexingly quick daft zebras jump! Sphinx of black quartz, judge my vow. The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+
+
+"

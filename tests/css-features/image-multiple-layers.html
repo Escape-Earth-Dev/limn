@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>image-multiple-layers</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.im { width: 200px; height: 50px; margin: 2px 0; border: 1px solid #000; }
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">linear-gradient(rgb(255 0 0 / 0.5), transparent), url(../pages/assets/ghost.png)</div>
+<div class="im" style="background-image: linear-gradient(rgb(255 0 0 / 0.5), transparent), url(../pages/assets/ghost.png)"></div>
+</div>
+<div class="case"><div class="label">radial-gradient(circle, white 20%, transparent 21%), linear-gradient(#36c, #036)</div>
+<div class="im" style="background-image: radial-gradient(circle, white 20%, transparent 21%), linear-gradient(#36c, #036)"></div>
+</div>
+<div class="case"><div class="label">none, linear-gradient(red, blue)</div>
+<div class="im" style="background-image: none, linear-gradient(red, blue)"></div>
+</div>
+</body>
+</html>

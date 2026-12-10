@@ -1,0 +1,39 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "datalist"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "Datalist and its options are hidden:"
+|     "
+"
+|     <p>
+|       <input>
+|         list="fruits"
+|       " "
+|       <datalist>
+|         id="fruits"
+|         <option>
+|           value="Apple"
+|         <option>
+|           value="Banana"
+|           "Banana text"
+|       " after."
+|     "
+
+
+"

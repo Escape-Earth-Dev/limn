@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head><title>Tables</title></head>
+<body>
+<table>
+  <tr><td>Simple<td>table<td>no sections
+  <tr><td>second<td>row
+</table>
+
+<table border="1">
+  <caption>Caption with a longer text than the table itself would need for its columns</caption>
+  <tr><th>A<th>B</tr>
+  <tr><td>1<td>2</tr>
+</table>
+
+<table border="1" cellspacing="0" cellpadding="8">
+  <thead><tr><th colspan="3">Header spanning three columns</thead>
+  <tfoot><tr><td colspan="3">Footer comes last even though it is written before the body</tfoot>
+  <tbody>
+    <tr><td rowspan="2">Rowspan 2<td>b1<td>c1
+    <tr><td>b2<td>c2
+    <tr><td>a3<td colspan="2">Colspan 2
+  </tbody>
+</table>
+
+<table border="3" cellspacing="5" cellpadding="0">
+  <tr><td>Thick border, spacing 5, padding 0<td>x</tr>
+</table>
+
+<table width="100%" border="1">
+  <tr><td>Width 100%<td>Second column<td>Third</tr>
+</table>
+
+<table width="300" border="1">
+  <tr><td width="50">W50<td>Auto column with more text that needs to wrap inside a fixed width table<td width="80">W80</tr>
+</table>
+
+<table border="1">
+  <tr><td>Short<td>A cell with a lot of text that will be forced to wrap at narrow widths because the table cannot fit all of the content on one line<td>Another fairly long cell content here</tr>
+  <tr><td nowrap>No wrap cell content that stays on one line<td>x<td>y</tr>
+</table>
+
+<table border="1">
+  <tr><td align="right">Right aligned<td align="center">Centered<td valign="top">Top<td valign="bottom">Bottom<td>Middle (default) with<br>two lines</tr>
+</table>
+
+<table border="1">
+  <tr><td>Outer<td>
+    <table border="1"><tr><td>Nested<td>table</tr><tr><td colspan="2">inside a cell</tr></table>
+  </tr>
+</table>
+
+<table border="1">
+  <tr><td><td>Empty cell before<td></tr>
+  <tr><td>Row with fewer cells</tr>
+  <tr><td>a<td>b<td>c<td>d (more cells than others)</tr>
+</table>
+
+<table border="1">
+  <colgroup span="2"></colgroup>
+  <colgroup><col><col span="2"></colgroup>
+  <tr><td>1<td>2<td>3<td>4<td>5</tr>
+</table>
+
+<table border="1">
+  <tr><td rowspan="3">Tall rowspan cell with<br>several<br>lines<br>of<br>text<td>r1</tr>
+  <tr><td>r2</tr>
+  <tr><td>r3</tr>
+</table>
+
+<table border="1">
+  <tr><th>Header cell</th><td>Data with <b>bold</b> and <img src="assets/ghost.png" alt="" width="20" height="20"> image</td></tr>
+  <tr><th rowspan="0">Rowspan zero</th><td>a</td></tr>
+  <tr><td>b</td></tr>
+</table>
+
+<table align="center" border="1"><tr><td>Centered table</td></tr></table>
+
+<p>Text <table border="1"><tr><td>Table inside paragraph closes it</td></tr></table> after.</p>
+
+<table border="1">
+  <tr><td><ul><li>List<li>in cell</ul></td><td><p>Paragraph in cell</p></td></tr>
+</table>
+</body>
+</html>

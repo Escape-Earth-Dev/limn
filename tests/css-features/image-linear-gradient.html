@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>image-linear-gradient</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.im { width: 200px; height: 40px; margin: 2px 0; border: 1px solid #000; }
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">linear-gradient(red, blue)</div>
+<div class="im" style="background-image: linear-gradient(red, blue)"></div>
+</div>
+<div class="case"><div class="label">linear-gradient(to right, red, yellow, green)</div>
+<div class="im" style="background-image: linear-gradient(to right, red, yellow, green)"></div>
+</div>
+<div class="case"><div class="label">linear-gradient(45deg, #36c 20%, #fc9 80%)</div>
+<div class="im" style="background-image: linear-gradient(45deg, #36c 20%, #fc9 80%)"></div>
+</div>
+<div class="case"><div class="label">linear-gradient(to bottom right, red, blue)</div>
+<div class="im" style="background-image: linear-gradient(to bottom right, red, blue)"></div>
+</div>
+<div class="case"><div class="label">linear-gradient(red 0 30%, blue 30% 60%, green 60%)</div>
+<div class="im" style="background-image: linear-gradient(red 0 30%, blue 30% 60%, green 60%)"></div>
+</div>
+<div class="case"><div class="label">linear-gradient(90deg, red, 30%, blue)</div>
+<div class="im" style="background-image: linear-gradient(90deg, red, 30%, blue)"></div>
+</div>
+<div class="case"><div class="label">linear-gradient(in oklch, red, blue)</div>
+<div class="im" style="background-image: linear-gradient(in oklch, red, blue)"></div>
+</div>
+<div class="case"><div class="label">linear-gradient(in hsl longer hue, red, blue)</div>
+<div class="im" style="background-image: linear-gradient(in hsl longer hue, red, blue)"></div>
+</div>
+<div class="case"><div class="label">linear-gradient(to right, transparent, #000)</div>
+<div class="im" style="background-image: linear-gradient(to right, transparent, #000)"></div>
+</div>
+</body>
+</html>

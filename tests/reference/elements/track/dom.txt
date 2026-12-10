@@ -1,0 +1,39 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "track"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "Track elements are hidden:"
+|     "
+"
+|     <video>
+|       height="90"
+|       width="160"
+|       <track>
+|         kind="captions"
+|         label="English"
+|         src="a.vtt"
+|         srclang="en"
+|     "
+"
+|     <p>
+|       "after"
+|     "
+
+
+"

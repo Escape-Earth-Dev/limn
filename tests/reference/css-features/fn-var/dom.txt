@@ -1,0 +1,185 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-feature-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "fn-var"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+:root { --w: 120px; --c: #36c; --empty:; --space: ; --ref: var(--w); --cyc1: var(--cyc2); --cyc2: var(--cyc1); --list: 10px 20px; }
+.L { height: 12px; margin: 2px 0; background: var(--c); }
+"
+|     "
+
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "var(--w)"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: var(--w)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "fallback"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: var(--missing, 80px)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "nested fallback"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: var(--a, var(--b, 60px))"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "reference chain"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: var(--ref)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "cycle is invalid"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: 200px; width: var(--cyc1)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "invalid at computed value time"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="--bad: red; width: 150px; width: var(--bad)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "in a shorthand"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: 100px; margin: var(--list)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "empty value"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: calc(50px var(--empty) + 10px)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "inherited override"
+|       "
+"
+|       <div>
+|         style="--w: 40px"
+|         <div>
+|           class="L"
+|           style="width: var(--w)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "case-sensitive names"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="--W: 10px; width: var(--W)"
+|       "
+"
+|     "
+
+
+"

@@ -1,0 +1,284 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "filter"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+
+"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "filter: none"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="background: linear-gradient(90deg, #f80, #08f); filter: none"
+|         <img>
+|           alt=""
+|           height="40"
+|           src="../pages/assets/chest.png"
+|           width="40"
+|         " filtered"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "filter: blur(3px)"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="background: linear-gradient(90deg, #f80, #08f); filter: blur(3px)"
+|         <img>
+|           alt=""
+|           height="40"
+|           src="../pages/assets/chest.png"
+|           width="40"
+|         " filtered"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "filter: brightness(150%)"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="background: linear-gradient(90deg, #f80, #08f); filter: brightness(150%)"
+|         <img>
+|           alt=""
+|           height="40"
+|           src="../pages/assets/chest.png"
+|           width="40"
+|         " filtered"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "filter: contrast(50%)"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="background: linear-gradient(90deg, #f80, #08f); filter: contrast(50%)"
+|         <img>
+|           alt=""
+|           height="40"
+|           src="../pages/assets/chest.png"
+|           width="40"
+|         " filtered"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "filter: grayscale(100%)"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="background: linear-gradient(90deg, #f80, #08f); filter: grayscale(100%)"
+|         <img>
+|           alt=""
+|           height="40"
+|           src="../pages/assets/chest.png"
+|           width="40"
+|         " filtered"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "filter: hue-rotate(90deg)"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="background: linear-gradient(90deg, #f80, #08f); filter: hue-rotate(90deg)"
+|         <img>
+|           alt=""
+|           height="40"
+|           src="../pages/assets/chest.png"
+|           width="40"
+|         " filtered"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "filter: invert(1)"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="background: linear-gradient(90deg, #f80, #08f); filter: invert(1)"
+|         <img>
+|           alt=""
+|           height="40"
+|           src="../pages/assets/chest.png"
+|           width="40"
+|         " filtered"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "filter: opacity(0.4)"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="background: linear-gradient(90deg, #f80, #08f); filter: opacity(0.4)"
+|         <img>
+|           alt=""
+|           height="40"
+|           src="../pages/assets/chest.png"
+|           width="40"
+|         " filtered"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "filter: saturate(3)"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="background: linear-gradient(90deg, #f80, #08f); filter: saturate(3)"
+|         <img>
+|           alt=""
+|           height="40"
+|           src="../pages/assets/chest.png"
+|           width="40"
+|         " filtered"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "filter: sepia(80%)"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="background: linear-gradient(90deg, #f80, #08f); filter: sepia(80%)"
+|         <img>
+|           alt=""
+|           height="40"
+|           src="../pages/assets/chest.png"
+|           width="40"
+|         " filtered"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "filter: drop-shadow(3px 3px 2px #333)"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="background: linear-gradient(90deg, #f80, #08f); filter: drop-shadow(3px 3px 2px #333)"
+|         <img>
+|           alt=""
+|           height="40"
+|           src="../pages/assets/chest.png"
+|           width="40"
+|         " filtered"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "filter: grayscale(1) blur(1px)"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="background: linear-gradient(90deg, #f80, #08f); filter: grayscale(1) blur(1px)"
+|         <img>
+|           alt=""
+|           height="40"
+|           src="../pages/assets/chest.png"
+|           width="40"
+|         " filtered"
+|       "
+"
+|     "
+
+
+"

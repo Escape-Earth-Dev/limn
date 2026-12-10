@@ -1,0 +1,70 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "textarea"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       <textarea>
+|     "
+"
+|     <p>
+|       <textarea>
+|         cols="30"
+|         rows="5"
+|         "Text inside
+with newlines"
+|     "
+"
+|     <p>
+|       <textarea>
+|         cols="10"
+|         rows="1"
+|         "One row"
+|       " text after"
+|     "
+"
+|     <p>
+|       <textarea>
+|         "Leading newline is dropped"
+|     "
+"
+|     <p>
+|       <textarea>
+|         placeholder="Placeholder"
+|     "
+"
+|     <p>
+|       <textarea>
+|         cols="5"
+|         rows="2"
+|         "The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a wide sentence keeps going so that it wraps at narrow widths."
+|     "
+"
+|     <p>
+|       <textarea>
+|         wrap="off"
+|         "no wrap The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a wide sentence keeps going so that it wraps at narrow widths."
+|     "
+"
+|     <p>
+|       <textarea>
+|         disabled=""
+|         "disabled"
+|     "
+
+
+"

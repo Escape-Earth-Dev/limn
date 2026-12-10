@@ -1,0 +1,49 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "tfoot"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <table>
+|       border="1"
+|       <tfoot>
+|         <tr>
+|           <td>
+|             "Footer first in source"
+|       <tbody>
+|         <tr>
+|           <td>
+|             "Body"
+|       <thead>
+|         <tr>
+|           <td>
+|             "Head"
+|     "
+"
+|     <table>
+|       border="1"
+|       <tbody>
+|         <tr>
+|           <td>
+|             "row"
+|       <tfoot>
+|         <tr>
+|           <td>
+|             "foot"
+|     "
+
+
+"

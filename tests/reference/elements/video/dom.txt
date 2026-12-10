@@ -1,0 +1,47 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "video"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <video>
+|       height="180"
+|       width="320"
+|     "
+"
+|     <p>
+|       "Inline "
+|       <video>
+|         height="60"
+|         width="100"
+|       " video."
+|     "
+"
+|     <video>
+|     "
+"
+|     <video>
+|       controls=""
+|       height="120"
+|       width="200"
+|     "
+"
+|     <video>
+|       width="80"
+|     "
+
+
+"

@@ -1,0 +1,48 @@
+<!doctype html>
+<html><head><title>Scrolling</title><style>
+body { margin: 0; font: 16px Arial, sans-serif }
+#box { position: absolute; left: 10px; top: 10px; width: 300px; height: 200px; overflow: auto; border: 1px solid #888 }
+#inner { height: 1000px; width: 600px; background: linear-gradient(#fff, #ccf) }
+#tall { position: absolute; left: 0; top: 0; width: 10px; height: 3000px }
+#fixed { position: fixed; right: 10px; top: 10px; width: 100px; height: 40px; background: #fcc }
+#far { position: absolute; left: 400px; top: 1500px; width: 120px; height: 30px }
+#hid { position: absolute; left: 400px; top: 10px; width: 200px; height: 100px; overflow: hidden }
+</style></head><body>
+<div id="tall"></div>
+<div id="box"><div id="inner">Scroll me</div></div>
+<div id="fixed">Fixed</div>
+<div id="hid"><div style="height: 500px">hidden overflow</div></div>
+<button id="far">Far button</button>
+<script type="application/json" id="limn-input">[
+ {"move": [150, 100]},
+ {"wheel": [150, 100, 0, 100]},
+ {"wait": 400},
+ {"wheel": [150, 100, 0, 100]},
+ {"wait": 400},
+ {"wheel": [150, 100, 0, -50]},
+ {"wait": 400},
+ {"wheel": [150, 100, 120, 0]},
+ {"wait": 400},
+ {"wheel": [500, 50, 0, 100], "known": "Chromium targets wheel events inside overflow: hidden boxes at the root element; Limn at the element under the pointer"},
+ {"wait": 400},
+ {"wheel": [600, 400, 0, 300]},
+ {"wait": 400},
+ {"move": [700, 20]},
+ {"click": [700, 20]},
+ {"key": "PageDown"},
+ {"wait": 400},
+ {"key": " "},
+ {"wait": 400},
+ {"key": "ArrowDown"},
+ {"wait": 400},
+ {"key": "End"},
+ {"wait": 400},
+ {"key": "Home"},
+ {"wait": 400},
+ {"click": [150, 100]},
+ {"key": "ArrowDown"},
+ {"wait": 400},
+ {"key": "Tab"},
+ {"wait": 400}
+]</script>
+</body></html>

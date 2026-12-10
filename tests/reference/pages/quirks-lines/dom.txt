@@ -1,0 +1,304 @@
+| <html>
+|   <head>
+|     <title>
+|       "Quirks mode line heights"
+|     "
+"
+|   <body>
+|     <div>
+|       <img>
+|         height="24"
+|         src="assets/ghost.png"
+|         width="24"
+|     "
+"
+|     <div>
+|       <img>
+|         height="24"
+|         src="assets/ghost.png"
+|         width="24"
+|       " "
+|       <img>
+|         height="24"
+|         src="assets/ship.png"
+|         width="24"
+|     "
+"
+|     <div>
+|       <img>
+|         height="24"
+|         src="assets/ghost.png"
+|         width="24"
+|       "text after image"
+|     "
+"
+|     <div>
+|       <a>
+|         href="#"
+|         <img>
+|           height="24"
+|           src="assets/ghost.png"
+|           width="24"
+|     "
+"
+|     <div>
+|       <span>
+|         <img>
+|           height="24"
+|           src="assets/ghost.png"
+|           width="24"
+|       " "
+|     "
+"
+|     <div>
+|       <small>
+|         "small text only"
+|     "
+"
+|     <div>
+|       <sub>
+|         "sub only"
+|     "
+"
+|     <div>
+|       <sup>
+|         "sup only"
+|       " and root text"
+|     "
+"
+|     <div>
+|       <small>
+|         <small>
+|           "tiny"
+|       <img>
+|         height="10"
+|         src="assets/ghost.png"
+|         width="10"
+|     "
+"
+|     <div>
+|       <br>
+|     "
+"
+|     <div>
+|       <br>
+|       <br>
+|       "after two breaks"
+|     "
+"
+|     <div>
+|       <span>
+|     "
+"
+|     <div>
+|       <button>
+|         "button"
+|     "
+"
+|     <div>
+|       <button>
+|         "button"
+|       " trailing text"
+|     "
+"
+|     <div>
+|       <input>
+|         type="checkbox"
+|       <input>
+|         type="radio"
+|     "
+"
+|     <div>
+|       <textarea>
+|         rows="1"
+|     "
+"
+|     <div>
+|       <img>
+|         height="24"
+|         src="assets/ghost.png"
+|         width="24"
+|       <br>
+|       <img>
+|         height="24"
+|         src="assets/ship.png"
+|         width="24"
+|     "
+"
+|     <p>
+|       <img>
+|         height="24"
+|         src="assets/ghost.png"
+|         width="24"
+|     "
+"
+|     <table>
+|       border="1"
+|       "
+  "
+|       <tbody>
+|         <tr>
+|           <td>
+|             <img>
+|               height="24"
+|               src="assets/ghost.png"
+|               width="24"
+|           <td>
+|             "text"
+|         "
+  "
+|         <tr>
+|           <td>
+|             <img>
+|               height="24"
+|               src="assets/ship.png"
+|               width="24"
+|             " "
+|           <td>
+|             <small>
+|               "small"
+|         "
+"
+|     "
+"
+|     <ul>
+|       "
+  "
+|       <li>
+|         <img>
+|           height="24"
+|           src="assets/ghost.png"
+|           width="24"
+|         "
+  "
+|       <li>
+|         "text item
+  "
+|       <li>
+|         <small>
+|           "small item"
+|         "
+"
+|     "
+"
+|     <pre>
+|       <img>
+|         height="24"
+|         src="assets/ghost.png"
+|         width="24"
+|       " "
+|     "
+"
+|     <div>
+|       <code>
+|         "code only"
+|     "
+"
+|     <div>
+|       <code>
+|         "code"
+|       " with text"
+|     "
+"
+|     <div>
+|       <small>
+|         "small ★ star"
+|     "
+"
+|     <div>
+|       "中文 root CJK"
+|     "
+"
+|     <div>
+|       <input>
+|         type="checkbox"
+|       <br>
+|     "
+"
+|     <div>
+|       <img>
+|         height="24"
+|         src="assets/ghost.png"
+|         width="24"
+|       " "
+|       <br>
+|     "
+"
+|     <div>
+|       <span>
+|         <br>
+|     "
+"
+|     <div>
+|       <img>
+|         height="24"
+|         src="assets/ghost.png"
+|         width="24"
+|       <span>
+|         <br>
+|     "
+"
+|     <div>
+|       <br>
+|       <img>
+|         height="24"
+|         src="assets/ghost.png"
+|         width="24"
+|     "
+"
+|     <div>
+|       "text"
+|       <br>
+|       <img>
+|         height="24"
+|         src="assets/ghost.png"
+|         width="24"
+|     "
+"
+|     <div>
+|       <img>
+|         height="24"
+|         src="assets/ghost.png"
+|         width="24"
+|       <br>
+|       <br>
+|     "
+"
+|     <div>
+|       <small>
+|         <br>
+|     "
+"
+|     <div>
+|       <small>
+|         <img>
+|           height="24"
+|           src="assets/ghost.png"
+|           width="24"
+|         <br>
+|     "
+"
+|     <div>
+|       <a>
+|         href="#"
+|         "link"
+|         <br>
+|         <img>
+|           height="24"
+|           src="assets/ghost.png"
+|           width="24"
+|     "
+"
+|     <ol>
+|       <li>
+|         <br>
+|       <li>
+|         <small>
+|           "x"
+|       <li>
+|         <img>
+|           height="8"
+|           src="assets/ghost.png"
+|           width="8"
+|     "
+"

@@ -1,0 +1,39 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "slot"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "Slot outside a shadow tree renders its content as a normal inline box:"
+|     "
+"
+|     <p>
+|       "Before "
+|       <slot>
+|         name="x"
+|         "fallback slot content"
+|       " after."
+|     "
+"
+|     <div>
+|       <slot>
+|         <p>
+|           "Block inside slot"
+|     "
+
+
+"

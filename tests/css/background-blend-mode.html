@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-tests.mjs">
+<title>background-blend-mode</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+
+</style>
+</head>
+<body>
+<div class="case"><div class="label">background-blend-mode: normal</div>
+<div class="c"><div class="t" style="height: 50px; background: url(../pages/assets/chest.png), linear-gradient(90deg, #f00, #00f); background-blend-mode: normal">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+<div class="case"><div class="label">background-blend-mode: multiply</div>
+<div class="c"><div class="t" style="height: 50px; background: url(../pages/assets/chest.png), linear-gradient(90deg, #f00, #00f); background-blend-mode: multiply">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+<div class="case"><div class="label">background-blend-mode: screen</div>
+<div class="c"><div class="t" style="height: 50px; background: url(../pages/assets/chest.png), linear-gradient(90deg, #f00, #00f); background-blend-mode: screen">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+<div class="case"><div class="label">background-blend-mode: overlay</div>
+<div class="c"><div class="t" style="height: 50px; background: url(../pages/assets/chest.png), linear-gradient(90deg, #f00, #00f); background-blend-mode: overlay">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+<div class="case"><div class="label">background-blend-mode: darken</div>
+<div class="c"><div class="t" style="height: 50px; background: url(../pages/assets/chest.png), linear-gradient(90deg, #f00, #00f); background-blend-mode: darken">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+<div class="case"><div class="label">background-blend-mode: lighten</div>
+<div class="c"><div class="t" style="height: 50px; background: url(../pages/assets/chest.png), linear-gradient(90deg, #f00, #00f); background-blend-mode: lighten">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+<div class="case"><div class="label">background-blend-mode: color-dodge</div>
+<div class="c"><div class="t" style="height: 50px; background: url(../pages/assets/chest.png), linear-gradient(90deg, #f00, #00f); background-blend-mode: color-dodge">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+<div class="case"><div class="label">background-blend-mode: color-burn</div>
+<div class="c"><div class="t" style="height: 50px; background: url(../pages/assets/chest.png), linear-gradient(90deg, #f00, #00f); background-blend-mode: color-burn">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+<div class="case"><div class="label">background-blend-mode: hard-light</div>
+<div class="c"><div class="t" style="height: 50px; background: url(../pages/assets/chest.png), linear-gradient(90deg, #f00, #00f); background-blend-mode: hard-light">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+<div class="case"><div class="label">background-blend-mode: soft-light</div>
+<div class="c"><div class="t" style="height: 50px; background: url(../pages/assets/chest.png), linear-gradient(90deg, #f00, #00f); background-blend-mode: soft-light">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+<div class="case"><div class="label">background-blend-mode: difference</div>
+<div class="c"><div class="t" style="height: 50px; background: url(../pages/assets/chest.png), linear-gradient(90deg, #f00, #00f); background-blend-mode: difference">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+<div class="case"><div class="label">background-blend-mode: exclusion</div>
+<div class="c"><div class="t" style="height: 50px; background: url(../pages/assets/chest.png), linear-gradient(90deg, #f00, #00f); background-blend-mode: exclusion">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+<div class="case"><div class="label">background-blend-mode: hue</div>
+<div class="c"><div class="t" style="height: 50px; background: url(../pages/assets/chest.png), linear-gradient(90deg, #f00, #00f); background-blend-mode: hue">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+<div class="case"><div class="label">background-blend-mode: saturation</div>
+<div class="c"><div class="t" style="height: 50px; background: url(../pages/assets/chest.png), linear-gradient(90deg, #f00, #00f); background-blend-mode: saturation">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+<div class="case"><div class="label">background-blend-mode: color</div>
+<div class="c"><div class="t" style="height: 50px; background: url(../pages/assets/chest.png), linear-gradient(90deg, #f00, #00f); background-blend-mode: color">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+<div class="case"><div class="label">background-blend-mode: luminosity</div>
+<div class="c"><div class="t" style="height: 50px; background: url(../pages/assets/chest.png), linear-gradient(90deg, #f00, #00f); background-blend-mode: luminosity">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+</body>
+</html>

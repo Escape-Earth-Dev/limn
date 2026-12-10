@@ -1,0 +1,159 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "counter-set"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+.cs { counter-increment: item; } .cs::before { content: counter(item) " "; }
+"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "counter-set: none"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="counter-reset: item 1"
+|         <span>
+|           class="cs"
+|           "x"
+|         <span>
+|           class="cs"
+|           style="counter-set: none"
+|           "y"
+|         <span>
+|           class="cs"
+|           "z"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "counter-set: item 10"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="counter-reset: item 1"
+|         <span>
+|           class="cs"
+|           "x"
+|         <span>
+|           class="cs"
+|           style="counter-set: item 10"
+|           "y"
+|         <span>
+|           class="cs"
+|           "z"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "counter-set: item"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="counter-reset: item 1"
+|         <span>
+|           class="cs"
+|           "x"
+|         <span>
+|           class="cs"
+|           style="counter-set: item"
+|           "y"
+|         <span>
+|           class="cs"
+|           "z"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "counter-set: item -3"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="counter-reset: item 1"
+|         <span>
+|           class="cs"
+|           "x"
+|         <span>
+|           class="cs"
+|           style="counter-set: item -3"
+|           "y"
+|         <span>
+|           class="cs"
+|           "z"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "list-item ol"
+|       "
+"
+|       <ol>
+|         <li>
+|           "a"
+|         <li>
+|           style="counter-set: list-item 7"
+|           "b"
+|         <li>
+|           "c"
+|       "
+"
+|     "
+
+
+"

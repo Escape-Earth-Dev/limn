@@ -1,0 +1,38 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "canvas"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <canvas>
+|     "
+"
+|     <p>
+|       "Inline "
+|       <canvas>
+|         height="50"
+|         width="100"
+|       " canvas."
+|     "
+"
+|     <canvas>
+|       height="20"
+|       width="40"
+|       "Fallback content is not shown"
+|     "
+
+
+"

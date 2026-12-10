@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>aspect-ratio</title>
+<style>
+body { font: 14px/1.2 Arial, sans-serif; }
+.b { background: #cde; border: 2px solid #357; margin: 4px 0; }
+.r169 { aspect-ratio: 16 / 9; width: 160px; }
+.r1 { aspect-ratio: 1; width: 25%; }
+.rh { aspect-ratio: 2 / 1; height: 40px; width: auto; display: inline-block; }
+.auto-img { aspect-ratio: auto; width: 100px; }
+.ratio-img { aspect-ratio: 2 / 1; width: 120px; }
+.minc { aspect-ratio: 4 / 1; width: 100px; }
+.bb { aspect-ratio: 1 / 1; width: 100px; padding: 10px; box-sizing: border-box; }
+.cb { aspect-ratio: 1 / 1; width: 100px; padding: 10px; }
+</style>
+</head>
+<body>
+<div class="b r169">16 / 9</div>
+<div class="b r1">1</div>
+<div><span class="b rh">2 / 1 from height</span></div>
+<img class="auto-img" src="../pages/assets/emblem.png" alt="">
+<img class="ratio-img" src="../pages/assets/ghost.png" alt="">
+<div class="b minc">content taller than the ratio grows the box because min-height is auto</div>
+<div class="b bb">border-box</div>
+<div class="b cb">content-box</div>
+</body>
+</html>

@@ -1,0 +1,1413 @@
+{
+ "width": 800,
+ "height": 600,
+ "steps": [
+  {
+   "step": {
+    "tap": [
+     60,
+     30
+    ]
+   },
+   "events": [
+    {
+     "type": "pointerover",
+     "target": "#btn",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerenter",
+     "target": "html",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerenter",
+     "target": "html>body:nth-child(2)",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerenter",
+     "target": "#btn",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerdown",
+     "target": "#btn",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "gotpointercapture",
+     "target": "#btn",
+     "button": 0,
+     "buttons": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerup",
+     "target": "#btn",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "lostpointercapture",
+     "target": "#btn",
+     "button": 0,
+     "buttons": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerout",
+     "target": "#btn",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerleave",
+     "target": "#btn",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerleave",
+     "target": "html>body:nth-child(2)",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerleave",
+     "target": "html",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "mouseover",
+     "target": "#btn",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0
+    },
+    {
+     "type": "mouseenter",
+     "target": "html",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0
+    },
+    {
+     "type": "mouseenter",
+     "target": "html>body:nth-child(2)",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0
+    },
+    {
+     "type": "mouseenter",
+     "target": "#btn",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0
+    },
+    {
+     "type": "mousemove",
+     "target": "#btn",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0
+    },
+    {
+     "type": "mousedown",
+     "target": "#btn",
+     "button": 0,
+     "buttons": 1,
+     "detail": 1
+    },
+    {
+     "type": "focus",
+     "target": "#btn"
+    },
+    {
+     "type": "focusin",
+     "target": "#btn"
+    },
+    {
+     "type": "mouseup",
+     "target": "#btn",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1
+    },
+    {
+     "type": "click",
+     "target": "#btn",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1,
+     "pointerType": "touch"
+    }
+   ],
+   "state": {
+    "active": "#btn",
+    "hover": "#btn",
+    "focusVisible": null,
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "cb": {
+      "checked": false
+     },
+     "field": {
+      "value": "text"
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "wait": 400
+   },
+   "events": [],
+   "state": {
+    "active": "#btn",
+    "hover": "#btn",
+    "focusVisible": null,
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "cb": {
+      "checked": false
+     },
+     "field": {
+      "value": "text"
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "tap": [
+     20,
+     80
+    ]
+   },
+   "events": [
+    {
+     "type": "pointerover",
+     "target": "#cb",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerenter",
+     "target": "html",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerenter",
+     "target": "html>body:nth-child(2)",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerenter",
+     "target": "#cb",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerdown",
+     "target": "#cb",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "gotpointercapture",
+     "target": "#cb",
+     "button": 0,
+     "buttons": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerup",
+     "target": "#cb",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "lostpointercapture",
+     "target": "#cb",
+     "button": 0,
+     "buttons": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerout",
+     "target": "#cb",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerleave",
+     "target": "#cb",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerleave",
+     "target": "html>body:nth-child(2)",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerleave",
+     "target": "html",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "mouseout",
+     "target": "#btn",
+     "related": "#cb",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0
+    },
+    {
+     "type": "mouseleave",
+     "target": "#btn",
+     "related": "#cb",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0
+    },
+    {
+     "type": "mouseover",
+     "target": "#cb",
+     "related": "#btn",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0
+    },
+    {
+     "type": "mouseenter",
+     "target": "#cb",
+     "related": "#btn",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0
+    },
+    {
+     "type": "mousemove",
+     "target": "#cb",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0
+    },
+    {
+     "type": "mousedown",
+     "target": "#cb",
+     "button": 0,
+     "buttons": 1,
+     "detail": 1
+    },
+    {
+     "type": "blur",
+     "target": "#btn",
+     "related": "#cb"
+    },
+    {
+     "type": "focusout",
+     "target": "#btn",
+     "related": "#cb"
+    },
+    {
+     "type": "focus",
+     "target": "#cb",
+     "related": "#btn"
+    },
+    {
+     "type": "focusin",
+     "target": "#cb",
+     "related": "#btn"
+    },
+    {
+     "type": "mouseup",
+     "target": "#cb",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1
+    },
+    {
+     "type": "click",
+     "target": "#cb",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1,
+     "pointerType": "touch"
+    },
+    {
+     "type": "input",
+     "target": "#cb"
+    },
+    {
+     "type": "change",
+     "target": "#cb"
+    }
+   ],
+   "state": {
+    "active": "#cb",
+    "hover": "#cb",
+    "focusVisible": null,
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "cb": {
+      "checked": true
+     },
+     "field": {
+      "value": "text"
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "wait": 400
+   },
+   "events": [],
+   "state": {
+    "active": "#cb",
+    "hover": "#cb",
+    "focusVisible": null,
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "cb": {
+      "checked": true
+     },
+     "field": {
+      "value": "text"
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "tap": [
+     100,
+     312
+    ]
+   },
+   "events": [
+    {
+     "type": "pointerover",
+     "target": "#field",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerenter",
+     "target": "html",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerenter",
+     "target": "html>body:nth-child(2)",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerenter",
+     "target": "#field",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerdown",
+     "target": "#field",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "gotpointercapture",
+     "target": "#field",
+     "button": 0,
+     "buttons": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerup",
+     "target": "#field",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "lostpointercapture",
+     "target": "#field",
+     "button": 0,
+     "buttons": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerout",
+     "target": "#field",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerleave",
+     "target": "#field",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerleave",
+     "target": "html>body:nth-child(2)",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerleave",
+     "target": "html",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "mouseout",
+     "target": "#cb",
+     "related": "#field",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0
+    },
+    {
+     "type": "mouseleave",
+     "target": "#cb",
+     "related": "#field",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0
+    },
+    {
+     "type": "mouseover",
+     "target": "#field",
+     "related": "#cb",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0
+    },
+    {
+     "type": "mouseenter",
+     "target": "#field",
+     "related": "#cb",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0
+    },
+    {
+     "type": "mousemove",
+     "target": "#field",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0
+    },
+    {
+     "type": "mousedown",
+     "target": "#field",
+     "button": 0,
+     "buttons": 1,
+     "detail": 1
+    },
+    {
+     "type": "blur",
+     "target": "#cb",
+     "related": "#field"
+    },
+    {
+     "type": "focusout",
+     "target": "#cb",
+     "related": "#field"
+    },
+    {
+     "type": "focus",
+     "target": "#field",
+     "related": "#cb"
+    },
+    {
+     "type": "focusin",
+     "target": "#field",
+     "related": "#cb"
+    },
+    {
+     "type": "mouseup",
+     "target": "#field",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1
+    },
+    {
+     "type": "click",
+     "target": "#field",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1,
+     "pointerType": "touch"
+    }
+   ],
+   "state": {
+    "active": "#field",
+    "hover": "#field",
+    "focusVisible": "#field",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "cb": {
+      "checked": true
+     },
+     "field": {
+      "value": "text",
+      "selection": [
+       4,
+       4
+      ]
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "wait": 400
+   },
+   "events": [],
+   "state": {
+    "active": "#field",
+    "hover": "#field",
+    "focusVisible": "#field",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "cb": {
+      "checked": true
+     },
+     "field": {
+      "value": "text",
+      "selection": [
+       4,
+       4
+      ]
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "touchdown": [
+     350,
+     150
+    ]
+   },
+   "events": [
+    {
+     "type": "pointerover",
+     "target": "#inner",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerenter",
+     "target": "html",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerenter",
+     "target": "html>body:nth-child(2)",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerenter",
+     "target": "#box",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerenter",
+     "target": "#inner",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerdown",
+     "target": "#inner",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "touch"
+    }
+   ],
+   "state": {
+    "active": "#field",
+    "hover": "#field",
+    "focusVisible": "#field",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "cb": {
+      "checked": true
+     },
+     "field": {
+      "value": "text",
+      "selection": [
+       4,
+       4
+      ]
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "touchmove": [
+     350,
+     140
+    ]
+   },
+   "events": [
+    {
+     "type": "gotpointercapture",
+     "target": "#inner",
+     "button": -1,
+     "buttons": 1,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointermove",
+     "target": "#inner",
+     "button": -1,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "touch"
+    }
+   ],
+   "state": {
+    "active": "#field",
+    "hover": "#field",
+    "focusVisible": "#field",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "cb": {
+      "checked": true
+     },
+     "field": {
+      "value": "text",
+      "selection": [
+       4,
+       4
+      ]
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "touchmove": [
+     350,
+     110
+    ]
+   },
+   "events": [
+    {
+     "type": "pointermove",
+     "target": "#inner",
+     "button": -1,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointercancel",
+     "target": "#inner",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "lostpointercapture",
+     "target": "#inner",
+     "button": 0,
+     "buttons": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerout",
+     "target": "#inner",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerleave",
+     "target": "#inner",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerleave",
+     "target": "#box",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerleave",
+     "target": "html>body:nth-child(2)",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerleave",
+     "target": "html",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "scroll",
+     "target": "#box"
+    }
+   ],
+   "state": {
+    "active": "#field",
+    "hover": "#field",
+    "focusVisible": "#field",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "cb": {
+      "checked": true
+     },
+     "field": {
+      "value": "text",
+      "selection": [
+       4,
+       4
+      ]
+     }
+    },
+    "open": [],
+    "scrolled": {
+     "#box": [
+      0,
+      25
+     ]
+    }
+   }
+  },
+  {
+   "step": {
+    "touchmove": [
+     350,
+     80
+    ]
+   },
+   "events": [
+    {
+     "type": "scroll",
+     "target": "#box"
+    }
+   ],
+   "state": {
+    "active": "#field",
+    "hover": "#field",
+    "focusVisible": "#field",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "cb": {
+      "checked": true
+     },
+     "field": {
+      "value": "text",
+      "selection": [
+       4,
+       4
+      ]
+     }
+    },
+    "open": [],
+    "scrolled": {
+     "#box": [
+      0,
+      55
+     ]
+    }
+   }
+  },
+  {
+   "step": {
+    "touchup": [
+     350,
+     80
+    ]
+   },
+   "events": [
+    {
+     "type": "scrollend",
+     "target": "#box"
+    }
+   ],
+   "state": {
+    "active": "#field",
+    "hover": "#field",
+    "focusVisible": "#field",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "cb": {
+      "checked": true
+     },
+     "field": {
+      "value": "text",
+      "selection": [
+       4,
+       4
+      ]
+     }
+    },
+    "open": [],
+    "scrolled": {
+     "#box": [
+      0,
+      55
+     ]
+    }
+   }
+  },
+  {
+   "step": {
+    "wait": 1500
+   },
+   "events": [],
+   "state": {
+    "active": "#field",
+    "hover": "#field",
+    "focusVisible": "#field",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "cb": {
+      "checked": true
+     },
+     "field": {
+      "value": "text",
+      "selection": [
+       4,
+       4
+      ]
+     }
+    },
+    "open": [],
+    "scrolled": {
+     "#box": [
+      0,
+      55
+     ]
+    }
+   }
+  },
+  {
+   "step": {
+    "touchdown": [
+     700,
+     400
+    ]
+   },
+   "events": [
+    {
+     "type": "pointerover",
+     "target": "html",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerenter",
+     "target": "html",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerdown",
+     "target": "html",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "touch"
+    }
+   ],
+   "state": {
+    "active": "#field",
+    "hover": "#field",
+    "focusVisible": "#field",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "cb": {
+      "checked": true
+     },
+     "field": {
+      "value": "text",
+      "selection": [
+       4,
+       4
+      ]
+     }
+    },
+    "open": [],
+    "scrolled": {
+     "#box": [
+      0,
+      55
+     ]
+    }
+   }
+  },
+  {
+   "step": {
+    "touchmove": [
+     700,
+     380
+    ]
+   },
+   "events": [
+    {
+     "type": "gotpointercapture",
+     "target": "html",
+     "button": -1,
+     "buttons": 1,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointermove",
+     "target": "html",
+     "button": -1,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointercancel",
+     "target": "html",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "lostpointercapture",
+     "target": "html",
+     "button": 0,
+     "buttons": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerout",
+     "target": "html",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "pointerleave",
+     "target": "html",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "touch"
+    },
+    {
+     "type": "scroll",
+     "target": "document"
+    }
+   ],
+   "state": {
+    "active": "#field",
+    "hover": "#field",
+    "focusVisible": "#field",
+    "scroll": [
+     0,
+     5
+    ],
+    "controls": {
+     "cb": {
+      "checked": true
+     },
+     "field": {
+      "value": "text",
+      "selection": [
+       4,
+       4
+      ]
+     }
+    },
+    "open": [],
+    "scrolled": {
+     "html": [
+      0,
+      5
+     ],
+     "#box": [
+      0,
+      55
+     ]
+    }
+   }
+  },
+  {
+   "step": {
+    "touchmove": [
+     700,
+     300
+    ]
+   },
+   "events": [
+    {
+     "type": "scroll",
+     "target": "document"
+    }
+   ],
+   "state": {
+    "active": "#field",
+    "hover": "#field",
+    "focusVisible": "#field",
+    "scroll": [
+     0,
+     85
+    ],
+    "controls": {
+     "cb": {
+      "checked": true
+     },
+     "field": {
+      "value": "text",
+      "selection": [
+       4,
+       4
+      ]
+     }
+    },
+    "open": [],
+    "scrolled": {
+     "html": [
+      0,
+      85
+     ],
+     "#box": [
+      0,
+      55
+     ]
+    }
+   }
+  },
+  {
+   "step": {
+    "touchmove": [
+     700,
+     250
+    ]
+   },
+   "events": [
+    {
+     "type": "scroll",
+     "target": "document"
+    }
+   ],
+   "state": {
+    "active": "#field",
+    "hover": "#field",
+    "focusVisible": "#field",
+    "scroll": [
+     0,
+     135
+    ],
+    "controls": {
+     "cb": {
+      "checked": true
+     },
+     "field": {
+      "value": "text",
+      "selection": [
+       4,
+       4
+      ]
+     }
+    },
+    "open": [],
+    "scrolled": {
+     "html": [
+      0,
+      135
+     ],
+     "#box": [
+      0,
+      55
+     ]
+    }
+   }
+  },
+  {
+   "step": {
+    "wait": 300
+   },
+   "events": [],
+   "state": {
+    "active": "#field",
+    "hover": "#field",
+    "focusVisible": "#field",
+    "scroll": [
+     0,
+     135
+    ],
+    "controls": {
+     "cb": {
+      "checked": true
+     },
+     "field": {
+      "value": "text",
+      "selection": [
+       4,
+       4
+      ]
+     }
+    },
+    "open": [],
+    "scrolled": {
+     "html": [
+      0,
+      135
+     ],
+     "#box": [
+      0,
+      55
+     ]
+    }
+   }
+  },
+  {
+   "step": {
+    "touchup": [
+     700,
+     250
+    ]
+   },
+   "events": [
+    {
+     "type": "scrollend",
+     "target": "document"
+    }
+   ],
+   "state": {
+    "active": "#field",
+    "hover": "#field",
+    "focusVisible": "#field",
+    "scroll": [
+     0,
+     135
+    ],
+    "controls": {
+     "cb": {
+      "checked": true
+     },
+     "field": {
+      "value": "text",
+      "selection": [
+       4,
+       4
+      ]
+     }
+    },
+    "open": [],
+    "scrolled": {
+     "html": [
+      0,
+      135
+     ],
+     "#box": [
+      0,
+      55
+     ]
+    }
+   }
+  },
+  {
+   "step": {
+    "wait": 600
+   },
+   "events": [],
+   "state": {
+    "active": "#field",
+    "hover": "#field",
+    "focusVisible": "#field",
+    "scroll": [
+     0,
+     135
+    ],
+    "controls": {
+     "cb": {
+      "checked": true
+     },
+     "field": {
+      "value": "text",
+      "selection": [
+       4,
+       4
+      ]
+     }
+    },
+    "open": [],
+    "scrolled": {
+     "html": [
+      0,
+      135
+     ],
+     "#box": [
+      0,
+      55
+     ]
+    }
+   }
+  }
+ ]
+}

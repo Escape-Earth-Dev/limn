@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-tests.mjs">
+<title>border-bottom-color</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+
+</style>
+</head>
+<body>
+<div class="case"><div class="label">border-bottom-color: red</div>
+<div class="c"><div class="t" style="border: 4px solid #357; border-bottom-color: red">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+<div class="case"><div class="label">border-bottom-color: #0a0</div>
+<div class="c"><div class="t" style="border: 4px solid #357; border-bottom-color: #0a0">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+<div class="case"><div class="label">border-bottom-color: rgb(0 0 255 / 50%)</div>
+<div class="c"><div class="t" style="border: 4px solid #357; border-bottom-color: rgb(0 0 255 / 50%)">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+<div class="case"><div class="label">border-bottom-color: hsl(30 100% 50%)</div>
+<div class="c"><div class="t" style="border: 4px solid #357; border-bottom-color: hsl(30 100% 50%)">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+<div class="case"><div class="label">border-bottom-color: currentcolor</div>
+<div class="c"><div class="t" style="border: 4px solid #357; border-bottom-color: currentcolor">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+<div class="case"><div class="label">border-bottom-color: transparent</div>
+<div class="c"><div class="t" style="border: 4px solid #357; border-bottom-color: transparent">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+<div class="case"><div class="label">border-bottom-color: oklch(0.6 0.15 250)</div>
+<div class="c"><div class="t" style="border: 4px solid #357; border-bottom-color: oklch(0.6 0.15 250)">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+<div class="case"><div class="label">border-bottom-color: color-mix(in srgb, red 30%, blue)</div>
+<div class="c"><div class="t" style="border: 4px solid #357; border-bottom-color: color-mix(in srgb, red 30%, blue)">The quick brown fox jumps over the lazy dog.</div></div>
+</div>
+</body>
+</html>

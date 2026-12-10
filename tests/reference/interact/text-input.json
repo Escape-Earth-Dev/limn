@@ -1,0 +1,3408 @@
+{
+ "width": 800,
+ "height": 600,
+ "steps": [
+  {
+   "step": {
+    "click": [
+     40,
+     22
+    ]
+   },
+   "events": [
+    {
+     "type": "pointerover",
+     "target": "#t1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerenter",
+     "target": "html",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerenter",
+     "target": "html>body:nth-child(2)",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerenter",
+     "target": "#t1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mouseover",
+     "target": "#t1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseenter",
+     "target": "html",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseenter",
+     "target": "html>body:nth-child(2)",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseenter",
+     "target": "#t1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "pointerdown",
+     "target": "#t1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mousedown",
+     "target": "#t1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 1
+    },
+    {
+     "type": "focus",
+     "target": "#t1"
+    },
+    {
+     "type": "focusin",
+     "target": "#t1"
+    },
+    {
+     "type": "pointerup",
+     "target": "#t1",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mouseup",
+     "target": "#t1",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1
+    },
+    {
+     "type": "click",
+     "target": "#t1",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1,
+     "pointerType": "mouse"
+    }
+   ],
+   "state": {
+    "active": "#t1",
+    "hover": "#t1",
+    "focusVisible": "#t1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "hello world",
+      "selection": [
+       4,
+       4
+      ]
+     },
+     "t2": {
+      "value": ""
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": ""
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "type": "XY"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#t1",
+     "key": "X",
+     "code": "KeyX"
+    },
+    {
+     "type": "keypress",
+     "target": "#t1",
+     "key": "X",
+     "code": "KeyX"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#t1",
+     "inputType": "insertText",
+     "data": "X"
+    },
+    {
+     "type": "input",
+     "target": "#t1",
+     "inputType": "insertText",
+     "data": "X"
+    },
+    {
+     "type": "keyup",
+     "target": "#t1",
+     "key": "X",
+     "code": "KeyX"
+    },
+    {
+     "type": "keydown",
+     "target": "#t1",
+     "key": "Y",
+     "code": "KeyY"
+    },
+    {
+     "type": "keypress",
+     "target": "#t1",
+     "key": "Y",
+     "code": "KeyY"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#t1",
+     "inputType": "insertText",
+     "data": "Y"
+    },
+    {
+     "type": "input",
+     "target": "#t1",
+     "inputType": "insertText",
+     "data": "Y"
+    },
+    {
+     "type": "keyup",
+     "target": "#t1",
+     "key": "Y",
+     "code": "KeyY"
+    }
+   ],
+   "state": {
+    "active": "#t1",
+    "hover": "#t1",
+    "focusVisible": "#t1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "hellXYo world",
+      "selection": [
+       6,
+       6
+      ]
+     },
+     "t2": {
+      "value": ""
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": ""
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "key": "ArrowLeft"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#t1",
+     "key": "ArrowLeft",
+     "code": "ArrowLeft"
+    },
+    {
+     "type": "keyup",
+     "target": "#t1",
+     "key": "ArrowLeft",
+     "code": "ArrowLeft"
+    }
+   ],
+   "state": {
+    "active": "#t1",
+    "hover": "#t1",
+    "focusVisible": "#t1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "hellXYo world",
+      "selection": [
+       5,
+       5
+      ]
+     },
+     "t2": {
+      "value": ""
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": ""
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "key": "ArrowLeft",
+    "shift": true
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#t1",
+     "key": "Shift",
+     "code": "ShiftLeft"
+    },
+    {
+     "type": "keydown",
+     "target": "#t1",
+     "key": "ArrowLeft",
+     "code": "ArrowLeft"
+    },
+    {
+     "type": "select",
+     "target": "#t1"
+    },
+    {
+     "type": "keyup",
+     "target": "#t1",
+     "key": "ArrowLeft",
+     "code": "ArrowLeft"
+    },
+    {
+     "type": "keyup",
+     "target": "#t1",
+     "key": "Shift",
+     "code": "ShiftLeft"
+    }
+   ],
+   "state": {
+    "active": "#t1",
+    "hover": "#t1",
+    "focusVisible": "#t1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "hellXYo world",
+      "selection": [
+       4,
+       5
+      ]
+     },
+     "t2": {
+      "value": ""
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": ""
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "type": "z"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#t1",
+     "key": "z",
+     "code": "KeyZ"
+    },
+    {
+     "type": "keypress",
+     "target": "#t1",
+     "key": "z",
+     "code": "KeyZ"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#t1",
+     "inputType": "insertText",
+     "data": "z"
+    },
+    {
+     "type": "input",
+     "target": "#t1",
+     "inputType": "insertText",
+     "data": "z"
+    },
+    {
+     "type": "keyup",
+     "target": "#t1",
+     "key": "z",
+     "code": "KeyZ"
+    }
+   ],
+   "state": {
+    "active": "#t1",
+    "hover": "#t1",
+    "focusVisible": "#t1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "hellzYo world",
+      "selection": [
+       5,
+       5
+      ]
+     },
+     "t2": {
+      "value": ""
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": ""
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "key": "End"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#t1",
+     "key": "End",
+     "code": "End"
+    },
+    {
+     "type": "keyup",
+     "target": "#t1",
+     "key": "End",
+     "code": "End"
+    }
+   ],
+   "state": {
+    "active": "#t1",
+    "hover": "#t1",
+    "focusVisible": "#t1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "hellzYo world",
+      "selection": [
+       13,
+       13
+      ]
+     },
+     "t2": {
+      "value": ""
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": ""
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "key": "Backspace"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#t1",
+     "key": "Backspace",
+     "code": "Backspace"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#t1",
+     "inputType": "deleteContentBackward"
+    },
+    {
+     "type": "input",
+     "target": "#t1",
+     "inputType": "deleteContentBackward"
+    },
+    {
+     "type": "keyup",
+     "target": "#t1",
+     "key": "Backspace",
+     "code": "Backspace"
+    }
+   ],
+   "state": {
+    "active": "#t1",
+    "hover": "#t1",
+    "focusVisible": "#t1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "hellzYo worl",
+      "selection": [
+       12,
+       12
+      ]
+     },
+     "t2": {
+      "value": ""
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": ""
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "key": "Home"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#t1",
+     "key": "Home",
+     "code": "Home"
+    },
+    {
+     "type": "keyup",
+     "target": "#t1",
+     "key": "Home",
+     "code": "Home"
+    }
+   ],
+   "state": {
+    "active": "#t1",
+    "hover": "#t1",
+    "focusVisible": "#t1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "hellzYo worl",
+      "selection": [
+       0,
+       0
+      ]
+     },
+     "t2": {
+      "value": ""
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": ""
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "key": "Delete"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#t1",
+     "key": "Delete",
+     "code": "Delete"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#t1",
+     "inputType": "deleteContentForward"
+    },
+    {
+     "type": "input",
+     "target": "#t1",
+     "inputType": "deleteContentForward"
+    },
+    {
+     "type": "keyup",
+     "target": "#t1",
+     "key": "Delete",
+     "code": "Delete"
+    }
+   ],
+   "state": {
+    "active": "#t1",
+    "hover": "#t1",
+    "focusVisible": "#t1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "ellzYo worl",
+      "selection": [
+       0,
+       0
+      ]
+     },
+     "t2": {
+      "value": ""
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": ""
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "key": "ArrowRight",
+    "ctrl": true
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#t1",
+     "key": "ArrowRight",
+     "code": "ArrowRight"
+    },
+    {
+     "type": "keyup",
+     "target": "#t1",
+     "key": "ArrowRight",
+     "code": "ArrowRight"
+    }
+   ],
+   "state": {
+    "active": "#t1",
+    "hover": "#t1",
+    "focusVisible": "#t1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "ellzYo worl",
+      "selection": [
+       7,
+       7
+      ]
+     },
+     "t2": {
+      "value": ""
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": ""
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "key": "ArrowLeft",
+    "shift": true,
+    "ctrl": true
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#t1",
+     "key": "Shift",
+     "code": "ShiftLeft"
+    },
+    {
+     "type": "keydown",
+     "target": "#t1",
+     "key": "ArrowLeft",
+     "code": "ArrowLeft"
+    },
+    {
+     "type": "select",
+     "target": "#t1"
+    },
+    {
+     "type": "keyup",
+     "target": "#t1",
+     "key": "ArrowLeft",
+     "code": "ArrowLeft"
+    },
+    {
+     "type": "keyup",
+     "target": "#t1",
+     "key": "Shift",
+     "code": "ShiftLeft"
+    }
+   ],
+   "state": {
+    "active": "#t1",
+    "hover": "#t1",
+    "focusVisible": "#t1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "ellzYo worl",
+      "selection": [
+       0,
+       7
+      ]
+     },
+     "t2": {
+      "value": ""
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": ""
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "key": "a",
+    "ctrl": true
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#t1",
+     "key": "a",
+     "code": "KeyA"
+    },
+    {
+     "type": "select",
+     "target": "#t1"
+    },
+    {
+     "type": "keyup",
+     "target": "#t1",
+     "key": "a",
+     "code": "KeyA"
+    }
+   ],
+   "state": {
+    "active": "#t1",
+    "hover": "#t1",
+    "focusVisible": "#t1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "ellzYo worl",
+      "selection": [
+       0,
+       11
+      ]
+     },
+     "t2": {
+      "value": ""
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": ""
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "type": "new"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#t1",
+     "key": "n",
+     "code": "KeyN"
+    },
+    {
+     "type": "keypress",
+     "target": "#t1",
+     "key": "n",
+     "code": "KeyN"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#t1",
+     "inputType": "insertText",
+     "data": "n"
+    },
+    {
+     "type": "input",
+     "target": "#t1",
+     "inputType": "insertText",
+     "data": "n"
+    },
+    {
+     "type": "keyup",
+     "target": "#t1",
+     "key": "n",
+     "code": "KeyN"
+    },
+    {
+     "type": "keydown",
+     "target": "#t1",
+     "key": "e",
+     "code": "KeyE"
+    },
+    {
+     "type": "keypress",
+     "target": "#t1",
+     "key": "e",
+     "code": "KeyE"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#t1",
+     "inputType": "insertText",
+     "data": "e"
+    },
+    {
+     "type": "input",
+     "target": "#t1",
+     "inputType": "insertText",
+     "data": "e"
+    },
+    {
+     "type": "keyup",
+     "target": "#t1",
+     "key": "e",
+     "code": "KeyE"
+    },
+    {
+     "type": "keydown",
+     "target": "#t1",
+     "key": "w",
+     "code": "KeyW"
+    },
+    {
+     "type": "keypress",
+     "target": "#t1",
+     "key": "w",
+     "code": "KeyW"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#t1",
+     "inputType": "insertText",
+     "data": "w"
+    },
+    {
+     "type": "input",
+     "target": "#t1",
+     "inputType": "insertText",
+     "data": "w"
+    },
+    {
+     "type": "keyup",
+     "target": "#t1",
+     "key": "w",
+     "code": "KeyW"
+    }
+   ],
+   "state": {
+    "active": "#t1",
+    "hover": "#t1",
+    "focusVisible": "#t1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "new",
+      "selection": [
+       3,
+       3
+      ]
+     },
+     "t2": {
+      "value": ""
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": ""
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "wait": 600
+   },
+   "events": [],
+   "state": {
+    "active": "#t1",
+    "hover": "#t1",
+    "focusVisible": "#t1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "new",
+      "selection": [
+       3,
+       3
+      ]
+     },
+     "t2": {
+      "value": ""
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": ""
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "click": [
+     25,
+     22
+    ],
+    "count": 1
+   },
+   "events": [
+    {
+     "type": "pointerdown",
+     "target": "#t1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mousedown",
+     "target": "#t1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 1
+    },
+    {
+     "type": "pointerup",
+     "target": "#t1",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mouseup",
+     "target": "#t1",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1
+    },
+    {
+     "type": "click",
+     "target": "#t1",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1,
+     "pointerType": "mouse"
+    }
+   ],
+   "state": {
+    "active": "#t1",
+    "hover": "#t1",
+    "focusVisible": "#t1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "new",
+      "selection": [
+       1,
+       1
+      ]
+     },
+     "t2": {
+      "value": ""
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": ""
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "click": [
+     25,
+     22
+    ],
+    "count": 2
+   },
+   "events": [
+    {
+     "type": "pointerdown",
+     "target": "#t1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mousedown",
+     "target": "#t1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 2
+    },
+    {
+     "type": "pointerup",
+     "target": "#t1",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mouseup",
+     "target": "#t1",
+     "button": 0,
+     "buttons": 0,
+     "detail": 2
+    },
+    {
+     "type": "click",
+     "target": "#t1",
+     "button": 0,
+     "buttons": 0,
+     "detail": 2,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "dblclick",
+     "target": "#t1",
+     "button": 0,
+     "buttons": 0,
+     "detail": 2
+    },
+    {
+     "type": "select",
+     "target": "#t1"
+    }
+   ],
+   "state": {
+    "active": "#t1",
+    "hover": "#t1",
+    "focusVisible": "#t1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "new",
+      "selection": [
+       0,
+       3
+      ]
+     },
+     "t2": {
+      "value": ""
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": ""
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "wait": 600
+   },
+   "events": [],
+   "state": {
+    "active": "#t1",
+    "hover": "#t1",
+    "focusVisible": "#t1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "new",
+      "selection": [
+       0,
+       3
+      ]
+     },
+     "t2": {
+      "value": ""
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": ""
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "down": [
+     14,
+     22
+    ]
+   },
+   "events": [
+    {
+     "type": "pointerdown",
+     "target": "#t1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mousedown",
+     "target": "#t1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 1
+    }
+   ],
+   "state": {
+    "active": "#t1",
+    "hover": "#t1",
+    "focusVisible": "#t1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "new",
+      "selection": [
+       0,
+       3
+      ]
+     },
+     "t2": {
+      "value": ""
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": ""
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "move": [
+     60,
+     22
+    ]
+   },
+   "events": [
+    {
+     "type": "pointermove",
+     "target": "#t1",
+     "button": -1,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mousemove",
+     "target": "#t1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    }
+   ],
+   "state": {
+    "active": "#t1",
+    "hover": "#t1",
+    "focusVisible": "#t1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "new",
+      "selection": [
+       0,
+       3
+      ]
+     },
+     "t2": {
+      "value": ""
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": ""
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "up": [
+     60,
+     22
+    ]
+   },
+   "events": [
+    {
+     "type": "pointerup",
+     "target": "#t1",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mouseup",
+     "target": "#t1",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1
+    },
+    {
+     "type": "click",
+     "target": "#t1",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "select",
+     "target": "#t1"
+    }
+   ],
+   "state": {
+    "active": "#t1",
+    "hover": "#t1",
+    "focusVisible": "#t1",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "new",
+      "selection": [
+       0,
+       3
+      ]
+     },
+     "t2": {
+      "value": ""
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": ""
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "click": [
+     40,
+     62
+    ]
+   },
+   "events": [
+    {
+     "type": "pointerout",
+     "target": "#t1",
+     "related": "#t2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerleave",
+     "target": "#t1",
+     "related": "#t2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerover",
+     "target": "#t2",
+     "related": "#t1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerenter",
+     "target": "#t2",
+     "related": "#t1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mouseout",
+     "target": "#t1",
+     "related": "#t2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseleave",
+     "target": "#t1",
+     "related": "#t2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseover",
+     "target": "#t2",
+     "related": "#t1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseenter",
+     "target": "#t2",
+     "related": "#t1",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "pointerdown",
+     "target": "#t2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mousedown",
+     "target": "#t2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 1
+    },
+    {
+     "type": "change",
+     "target": "#t1"
+    },
+    {
+     "type": "blur",
+     "target": "#t1",
+     "related": "#t2"
+    },
+    {
+     "type": "focusout",
+     "target": "#t1",
+     "related": "#t2"
+    },
+    {
+     "type": "focus",
+     "target": "#t2",
+     "related": "#t1"
+    },
+    {
+     "type": "focusin",
+     "target": "#t2",
+     "related": "#t1"
+    },
+    {
+     "type": "pointerup",
+     "target": "#t2",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mouseup",
+     "target": "#t2",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1
+    },
+    {
+     "type": "click",
+     "target": "#t2",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1,
+     "pointerType": "mouse"
+    }
+   ],
+   "state": {
+    "active": "#t2",
+    "hover": "#t2",
+    "focusVisible": "#t2",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "new"
+     },
+     "t2": {
+      "value": "",
+      "selection": [
+       0,
+       0
+      ]
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": ""
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "type": "abcdefgh"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#t2",
+     "key": "a",
+     "code": "KeyA"
+    },
+    {
+     "type": "keypress",
+     "target": "#t2",
+     "key": "a",
+     "code": "KeyA"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#t2",
+     "inputType": "insertText",
+     "data": "a"
+    },
+    {
+     "type": "input",
+     "target": "#t2",
+     "inputType": "insertText",
+     "data": "a"
+    },
+    {
+     "type": "keyup",
+     "target": "#t2",
+     "key": "a",
+     "code": "KeyA"
+    },
+    {
+     "type": "keydown",
+     "target": "#t2",
+     "key": "b",
+     "code": "KeyB"
+    },
+    {
+     "type": "keypress",
+     "target": "#t2",
+     "key": "b",
+     "code": "KeyB"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#t2",
+     "inputType": "insertText",
+     "data": "b"
+    },
+    {
+     "type": "input",
+     "target": "#t2",
+     "inputType": "insertText",
+     "data": "b"
+    },
+    {
+     "type": "keyup",
+     "target": "#t2",
+     "key": "b",
+     "code": "KeyB"
+    },
+    {
+     "type": "keydown",
+     "target": "#t2",
+     "key": "c",
+     "code": "KeyC"
+    },
+    {
+     "type": "keypress",
+     "target": "#t2",
+     "key": "c",
+     "code": "KeyC"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#t2",
+     "inputType": "insertText",
+     "data": "c"
+    },
+    {
+     "type": "input",
+     "target": "#t2",
+     "inputType": "insertText",
+     "data": "c"
+    },
+    {
+     "type": "keyup",
+     "target": "#t2",
+     "key": "c",
+     "code": "KeyC"
+    },
+    {
+     "type": "keydown",
+     "target": "#t2",
+     "key": "d",
+     "code": "KeyD"
+    },
+    {
+     "type": "keypress",
+     "target": "#t2",
+     "key": "d",
+     "code": "KeyD"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#t2",
+     "inputType": "insertText",
+     "data": "d"
+    },
+    {
+     "type": "input",
+     "target": "#t2",
+     "inputType": "insertText",
+     "data": "d"
+    },
+    {
+     "type": "keyup",
+     "target": "#t2",
+     "key": "d",
+     "code": "KeyD"
+    },
+    {
+     "type": "keydown",
+     "target": "#t2",
+     "key": "e",
+     "code": "KeyE"
+    },
+    {
+     "type": "keypress",
+     "target": "#t2",
+     "key": "e",
+     "code": "KeyE"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#t2",
+     "inputType": "insertText",
+     "data": "e"
+    },
+    {
+     "type": "input",
+     "target": "#t2",
+     "inputType": "insertText",
+     "data": "e"
+    },
+    {
+     "type": "keyup",
+     "target": "#t2",
+     "key": "e",
+     "code": "KeyE"
+    },
+    {
+     "type": "keydown",
+     "target": "#t2",
+     "key": "f",
+     "code": "KeyF"
+    },
+    {
+     "type": "keypress",
+     "target": "#t2",
+     "key": "f",
+     "code": "KeyF"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#t2",
+     "inputType": "insertText",
+     "data": "f"
+    },
+    {
+     "type": "keyup",
+     "target": "#t2",
+     "key": "f",
+     "code": "KeyF"
+    },
+    {
+     "type": "keydown",
+     "target": "#t2",
+     "key": "g",
+     "code": "KeyG"
+    },
+    {
+     "type": "keypress",
+     "target": "#t2",
+     "key": "g",
+     "code": "KeyG"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#t2",
+     "inputType": "insertText",
+     "data": "g"
+    },
+    {
+     "type": "keyup",
+     "target": "#t2",
+     "key": "g",
+     "code": "KeyG"
+    },
+    {
+     "type": "keydown",
+     "target": "#t2",
+     "key": "h",
+     "code": "KeyH"
+    },
+    {
+     "type": "keypress",
+     "target": "#t2",
+     "key": "h",
+     "code": "KeyH"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#t2",
+     "inputType": "insertText",
+     "data": "h"
+    },
+    {
+     "type": "keyup",
+     "target": "#t2",
+     "key": "h",
+     "code": "KeyH"
+    }
+   ],
+   "state": {
+    "active": "#t2",
+    "hover": "#t2",
+    "focusVisible": "#t2",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "new"
+     },
+     "t2": {
+      "value": "abcde",
+      "selection": [
+       5,
+       5
+      ]
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": ""
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "key": "Backspace"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#t2",
+     "key": "Backspace",
+     "code": "Backspace"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#t2",
+     "inputType": "deleteContentBackward"
+    },
+    {
+     "type": "input",
+     "target": "#t2",
+     "inputType": "deleteContentBackward"
+    },
+    {
+     "type": "keyup",
+     "target": "#t2",
+     "key": "Backspace",
+     "code": "Backspace"
+    }
+   ],
+   "state": {
+    "active": "#t2",
+    "hover": "#t2",
+    "focusVisible": "#t2",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "new"
+     },
+     "t2": {
+      "value": "abcd",
+      "selection": [
+       4,
+       4
+      ]
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": ""
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "click": [
+     40,
+     102
+    ]
+   },
+   "events": [
+    {
+     "type": "pointerout",
+     "target": "#t2",
+     "related": "#t3",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerleave",
+     "target": "#t2",
+     "related": "#t3",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerover",
+     "target": "#t3",
+     "related": "#t2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerenter",
+     "target": "#t3",
+     "related": "#t2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mouseout",
+     "target": "#t2",
+     "related": "#t3",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseleave",
+     "target": "#t2",
+     "related": "#t3",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseover",
+     "target": "#t3",
+     "related": "#t2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseenter",
+     "target": "#t3",
+     "related": "#t2",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "pointerdown",
+     "target": "#t3",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mousedown",
+     "target": "#t3",
+     "button": 0,
+     "buttons": 1,
+     "detail": 1
+    },
+    {
+     "type": "change",
+     "target": "#t2"
+    },
+    {
+     "type": "blur",
+     "target": "#t2",
+     "related": "#t3"
+    },
+    {
+     "type": "focusout",
+     "target": "#t2",
+     "related": "#t3"
+    },
+    {
+     "type": "focus",
+     "target": "#t3",
+     "related": "#t2"
+    },
+    {
+     "type": "focusin",
+     "target": "#t3",
+     "related": "#t2"
+    },
+    {
+     "type": "pointerup",
+     "target": "#t3",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mouseup",
+     "target": "#t3",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1
+    },
+    {
+     "type": "click",
+     "target": "#t3",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1,
+     "pointerType": "mouse"
+    }
+   ],
+   "state": {
+    "active": "#t3",
+    "hover": "#t3",
+    "focusVisible": "#t3",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "new"
+     },
+     "t2": {
+      "value": "abcd"
+     },
+     "t3": {
+      "value": "read only",
+      "selection": [
+       3,
+       3
+      ]
+     },
+     "ta": {
+      "value": ""
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "type": "q"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#t3",
+     "key": "q",
+     "code": "KeyQ"
+    },
+    {
+     "type": "keypress",
+     "target": "#t3",
+     "key": "q",
+     "code": "KeyQ"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#t3",
+     "inputType": "insertText",
+     "data": "q"
+    },
+    {
+     "type": "keyup",
+     "target": "#t3",
+     "key": "q",
+     "code": "KeyQ"
+    }
+   ],
+   "state": {
+    "active": "#t3",
+    "hover": "#t3",
+    "focusVisible": "#t3",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "new"
+     },
+     "t2": {
+      "value": "abcd"
+     },
+     "t3": {
+      "value": "read only",
+      "selection": [
+       3,
+       3
+      ]
+     },
+     "ta": {
+      "value": ""
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "key": "Backspace"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#t3",
+     "key": "Backspace",
+     "code": "Backspace"
+    },
+    {
+     "type": "keyup",
+     "target": "#t3",
+     "key": "Backspace",
+     "code": "Backspace"
+    }
+   ],
+   "state": {
+    "active": "#t3",
+    "hover": "#t3",
+    "focusVisible": "#t3",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "new"
+     },
+     "t2": {
+      "value": "abcd"
+     },
+     "t3": {
+      "value": "read only",
+      "selection": [
+       3,
+       3
+      ]
+     },
+     "ta": {
+      "value": ""
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "key": "ArrowRight"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#t3",
+     "key": "ArrowRight",
+     "code": "ArrowRight"
+    },
+    {
+     "type": "keyup",
+     "target": "#t3",
+     "key": "ArrowRight",
+     "code": "ArrowRight"
+    }
+   ],
+   "state": {
+    "active": "#t3",
+    "hover": "#t3",
+    "focusVisible": "#t3",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "new"
+     },
+     "t2": {
+      "value": "abcd"
+     },
+     "t3": {
+      "value": "read only",
+      "selection": [
+       3,
+       3
+      ]
+     },
+     "ta": {
+      "value": ""
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "click": [
+     40,
+     150
+    ]
+   },
+   "events": [
+    {
+     "type": "pointerout",
+     "target": "#t3",
+     "related": "#ta",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerleave",
+     "target": "#t3",
+     "related": "#ta",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerover",
+     "target": "#ta",
+     "related": "#t3",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerenter",
+     "target": "#ta",
+     "related": "#t3",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mouseout",
+     "target": "#t3",
+     "related": "#ta",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseleave",
+     "target": "#t3",
+     "related": "#ta",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseover",
+     "target": "#ta",
+     "related": "#t3",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseenter",
+     "target": "#ta",
+     "related": "#t3",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "pointerdown",
+     "target": "#ta",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mousedown",
+     "target": "#ta",
+     "button": 0,
+     "buttons": 1,
+     "detail": 1
+    },
+    {
+     "type": "blur",
+     "target": "#t3",
+     "related": "#ta"
+    },
+    {
+     "type": "focusout",
+     "target": "#t3",
+     "related": "#ta"
+    },
+    {
+     "type": "focus",
+     "target": "#ta",
+     "related": "#t3"
+    },
+    {
+     "type": "focusin",
+     "target": "#ta",
+     "related": "#t3"
+    },
+    {
+     "type": "pointerup",
+     "target": "#ta",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mouseup",
+     "target": "#ta",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1
+    },
+    {
+     "type": "click",
+     "target": "#ta",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1,
+     "pointerType": "mouse"
+    }
+   ],
+   "state": {
+    "active": "#ta",
+    "hover": "#ta",
+    "focusVisible": "#ta",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "new"
+     },
+     "t2": {
+      "value": "abcd"
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": "",
+      "selection": [
+       0,
+       0
+      ]
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "type": "line1"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#ta",
+     "key": "l",
+     "code": "KeyL"
+    },
+    {
+     "type": "keypress",
+     "target": "#ta",
+     "key": "l",
+     "code": "KeyL"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#ta",
+     "inputType": "insertText",
+     "data": "l"
+    },
+    {
+     "type": "input",
+     "target": "#ta",
+     "inputType": "insertText",
+     "data": "l"
+    },
+    {
+     "type": "keyup",
+     "target": "#ta",
+     "key": "l",
+     "code": "KeyL"
+    },
+    {
+     "type": "keydown",
+     "target": "#ta",
+     "key": "i",
+     "code": "KeyI"
+    },
+    {
+     "type": "keypress",
+     "target": "#ta",
+     "key": "i",
+     "code": "KeyI"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#ta",
+     "inputType": "insertText",
+     "data": "i"
+    },
+    {
+     "type": "input",
+     "target": "#ta",
+     "inputType": "insertText",
+     "data": "i"
+    },
+    {
+     "type": "keyup",
+     "target": "#ta",
+     "key": "i",
+     "code": "KeyI"
+    },
+    {
+     "type": "keydown",
+     "target": "#ta",
+     "key": "n",
+     "code": "KeyN"
+    },
+    {
+     "type": "keypress",
+     "target": "#ta",
+     "key": "n",
+     "code": "KeyN"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#ta",
+     "inputType": "insertText",
+     "data": "n"
+    },
+    {
+     "type": "input",
+     "target": "#ta",
+     "inputType": "insertText",
+     "data": "n"
+    },
+    {
+     "type": "keyup",
+     "target": "#ta",
+     "key": "n",
+     "code": "KeyN"
+    },
+    {
+     "type": "keydown",
+     "target": "#ta",
+     "key": "e",
+     "code": "KeyE"
+    },
+    {
+     "type": "keypress",
+     "target": "#ta",
+     "key": "e",
+     "code": "KeyE"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#ta",
+     "inputType": "insertText",
+     "data": "e"
+    },
+    {
+     "type": "input",
+     "target": "#ta",
+     "inputType": "insertText",
+     "data": "e"
+    },
+    {
+     "type": "keyup",
+     "target": "#ta",
+     "key": "e",
+     "code": "KeyE"
+    },
+    {
+     "type": "keydown",
+     "target": "#ta",
+     "key": "1",
+     "code": "Digit1"
+    },
+    {
+     "type": "keypress",
+     "target": "#ta",
+     "key": "1",
+     "code": "Digit1"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#ta",
+     "inputType": "insertText",
+     "data": "1"
+    },
+    {
+     "type": "input",
+     "target": "#ta",
+     "inputType": "insertText",
+     "data": "1"
+    },
+    {
+     "type": "keyup",
+     "target": "#ta",
+     "key": "1",
+     "code": "Digit1"
+    }
+   ],
+   "state": {
+    "active": "#ta",
+    "hover": "#ta",
+    "focusVisible": "#ta",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "new"
+     },
+     "t2": {
+      "value": "abcd"
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": "line1",
+      "selection": [
+       5,
+       5
+      ]
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "key": "Enter"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#ta",
+     "key": "Enter",
+     "code": "Enter"
+    },
+    {
+     "type": "keypress",
+     "target": "#ta",
+     "key": "Enter",
+     "code": "Enter"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#ta",
+     "inputType": "insertLineBreak"
+    },
+    {
+     "type": "input",
+     "target": "#ta",
+     "inputType": "insertLineBreak"
+    },
+    {
+     "type": "keyup",
+     "target": "#ta",
+     "key": "Enter",
+     "code": "Enter"
+    }
+   ],
+   "state": {
+    "active": "#ta",
+    "hover": "#ta",
+    "focusVisible": "#ta",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "new"
+     },
+     "t2": {
+      "value": "abcd"
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": "line1\n",
+      "selection": [
+       6,
+       6
+      ]
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "type": "line2"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#ta",
+     "key": "l",
+     "code": "KeyL"
+    },
+    {
+     "type": "keypress",
+     "target": "#ta",
+     "key": "l",
+     "code": "KeyL"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#ta",
+     "inputType": "insertText",
+     "data": "l"
+    },
+    {
+     "type": "input",
+     "target": "#ta",
+     "inputType": "insertText",
+     "data": "l"
+    },
+    {
+     "type": "keyup",
+     "target": "#ta",
+     "key": "l",
+     "code": "KeyL"
+    },
+    {
+     "type": "keydown",
+     "target": "#ta",
+     "key": "i",
+     "code": "KeyI"
+    },
+    {
+     "type": "keypress",
+     "target": "#ta",
+     "key": "i",
+     "code": "KeyI"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#ta",
+     "inputType": "insertText",
+     "data": "i"
+    },
+    {
+     "type": "input",
+     "target": "#ta",
+     "inputType": "insertText",
+     "data": "i"
+    },
+    {
+     "type": "keyup",
+     "target": "#ta",
+     "key": "i",
+     "code": "KeyI"
+    },
+    {
+     "type": "keydown",
+     "target": "#ta",
+     "key": "n",
+     "code": "KeyN"
+    },
+    {
+     "type": "keypress",
+     "target": "#ta",
+     "key": "n",
+     "code": "KeyN"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#ta",
+     "inputType": "insertText",
+     "data": "n"
+    },
+    {
+     "type": "input",
+     "target": "#ta",
+     "inputType": "insertText",
+     "data": "n"
+    },
+    {
+     "type": "keyup",
+     "target": "#ta",
+     "key": "n",
+     "code": "KeyN"
+    },
+    {
+     "type": "keydown",
+     "target": "#ta",
+     "key": "e",
+     "code": "KeyE"
+    },
+    {
+     "type": "keypress",
+     "target": "#ta",
+     "key": "e",
+     "code": "KeyE"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#ta",
+     "inputType": "insertText",
+     "data": "e"
+    },
+    {
+     "type": "input",
+     "target": "#ta",
+     "inputType": "insertText",
+     "data": "e"
+    },
+    {
+     "type": "keyup",
+     "target": "#ta",
+     "key": "e",
+     "code": "KeyE"
+    },
+    {
+     "type": "keydown",
+     "target": "#ta",
+     "key": "2",
+     "code": "Digit2"
+    },
+    {
+     "type": "keypress",
+     "target": "#ta",
+     "key": "2",
+     "code": "Digit2"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#ta",
+     "inputType": "insertText",
+     "data": "2"
+    },
+    {
+     "type": "input",
+     "target": "#ta",
+     "inputType": "insertText",
+     "data": "2"
+    },
+    {
+     "type": "keyup",
+     "target": "#ta",
+     "key": "2",
+     "code": "Digit2"
+    }
+   ],
+   "state": {
+    "active": "#ta",
+    "hover": "#ta",
+    "focusVisible": "#ta",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "new"
+     },
+     "t2": {
+      "value": "abcd"
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": "line1\nline2",
+      "selection": [
+       11,
+       11
+      ]
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "key": "ArrowUp"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#ta",
+     "key": "ArrowUp",
+     "code": "ArrowUp"
+    },
+    {
+     "type": "keyup",
+     "target": "#ta",
+     "key": "ArrowUp",
+     "code": "ArrowUp"
+    }
+   ],
+   "state": {
+    "active": "#ta",
+    "hover": "#ta",
+    "focusVisible": "#ta",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "new"
+     },
+     "t2": {
+      "value": "abcd"
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": "line1\nline2",
+      "selection": [
+       5,
+       5
+      ]
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "key": "End"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#ta",
+     "key": "End",
+     "code": "End"
+    },
+    {
+     "type": "keyup",
+     "target": "#ta",
+     "key": "End",
+     "code": "End"
+    }
+   ],
+   "state": {
+    "active": "#ta",
+    "hover": "#ta",
+    "focusVisible": "#ta",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "new"
+     },
+     "t2": {
+      "value": "abcd"
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": "line1\nline2",
+      "selection": [
+       5,
+       5
+      ]
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "key": "Backspace",
+    "ctrl": true
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#ta",
+     "key": "Backspace",
+     "code": "Backspace"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#ta",
+     "inputType": "deleteWordBackward"
+    },
+    {
+     "type": "input",
+     "target": "#ta",
+     "inputType": "deleteWordBackward"
+    },
+    {
+     "type": "keyup",
+     "target": "#ta",
+     "key": "Backspace",
+     "code": "Backspace"
+    }
+   ],
+   "state": {
+    "active": "#ta",
+    "hover": "#ta",
+    "focusVisible": "#ta",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "new"
+     },
+     "t2": {
+      "value": "abcd"
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": "\nline2",
+      "selection": [
+       0,
+       0
+      ]
+     },
+     "t4": {
+      "value": ""
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "click": [
+     40,
+     232
+    ]
+   },
+   "events": [
+    {
+     "type": "pointerout",
+     "target": "#ta",
+     "related": "#t4",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerleave",
+     "target": "#ta",
+     "related": "#t4",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerover",
+     "target": "#t4",
+     "related": "#ta",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerenter",
+     "target": "#t4",
+     "related": "#ta",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mouseout",
+     "target": "#ta",
+     "related": "#t4",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseleave",
+     "target": "#ta",
+     "related": "#t4",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseover",
+     "target": "#t4",
+     "related": "#ta",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseenter",
+     "target": "#t4",
+     "related": "#ta",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "pointerdown",
+     "target": "#t4",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mousedown",
+     "target": "#t4",
+     "button": 0,
+     "buttons": 1,
+     "detail": 1
+    },
+    {
+     "type": "change",
+     "target": "#ta"
+    },
+    {
+     "type": "blur",
+     "target": "#ta",
+     "related": "#t4"
+    },
+    {
+     "type": "focusout",
+     "target": "#ta",
+     "related": "#t4"
+    },
+    {
+     "type": "focus",
+     "target": "#t4",
+     "related": "#ta"
+    },
+    {
+     "type": "focusin",
+     "target": "#t4",
+     "related": "#ta"
+    },
+    {
+     "type": "pointerup",
+     "target": "#t4",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mouseup",
+     "target": "#t4",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1
+    },
+    {
+     "type": "click",
+     "target": "#t4",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1,
+     "pointerType": "mouse"
+    }
+   ],
+   "state": {
+    "active": "#t4",
+    "hover": "#t4",
+    "focusVisible": "#t4",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "new"
+     },
+     "t2": {
+      "value": "abcd"
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": "\nline2"
+     },
+     "t4": {
+      "value": "",
+      "selection": [
+       0,
+       0
+      ]
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "type": "p"
+   },
+   "events": [
+    {
+     "type": "keydown",
+     "target": "#t4",
+     "key": "p",
+     "code": "KeyP"
+    },
+    {
+     "type": "keypress",
+     "target": "#t4",
+     "key": "p",
+     "code": "KeyP"
+    },
+    {
+     "type": "beforeinput",
+     "target": "#t4",
+     "inputType": "insertText",
+     "data": "p"
+    },
+    {
+     "type": "input",
+     "target": "#t4",
+     "inputType": "insertText",
+     "data": "p"
+    },
+    {
+     "type": "keyup",
+     "target": "#t4",
+     "key": "p",
+     "code": "KeyP"
+    }
+   ],
+   "state": {
+    "active": "#t4",
+    "hover": "#t4",
+    "focusVisible": "#t4",
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "new"
+     },
+     "t2": {
+      "value": "abcd"
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": "\nline2"
+     },
+     "t4": {
+      "value": "p",
+      "selection": [
+       1,
+       1
+      ]
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  },
+  {
+   "step": {
+    "click": [
+     600,
+     500
+    ]
+   },
+   "events": [
+    {
+     "type": "pointerout",
+     "target": "#t4",
+     "related": "html",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerleave",
+     "target": "#t4",
+     "related": "html",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerleave",
+     "target": "html>body:nth-child(2)",
+     "related": "html",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "pointerover",
+     "target": "html",
+     "related": "#t4",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mouseout",
+     "target": "#t4",
+     "related": "html",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseleave",
+     "target": "#t4",
+     "related": "html",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseleave",
+     "target": "html>body:nth-child(2)",
+     "related": "html",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "mouseover",
+     "target": "html",
+     "related": "#t4",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0
+    },
+    {
+     "type": "pointerdown",
+     "target": "html",
+     "button": 0,
+     "buttons": 1,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mousedown",
+     "target": "html",
+     "button": 0,
+     "buttons": 1,
+     "detail": 1
+    },
+    {
+     "type": "change",
+     "target": "#t4"
+    },
+    {
+     "type": "blur",
+     "target": "#t4"
+    },
+    {
+     "type": "focusout",
+     "target": "#t4"
+    },
+    {
+     "type": "pointerup",
+     "target": "html",
+     "button": 0,
+     "buttons": 0,
+     "detail": 0,
+     "pointerType": "mouse"
+    },
+    {
+     "type": "mouseup",
+     "target": "html",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1
+    },
+    {
+     "type": "click",
+     "target": "html",
+     "button": 0,
+     "buttons": 0,
+     "detail": 1,
+     "pointerType": "mouse"
+    }
+   ],
+   "state": {
+    "active": "html>body:nth-child(2)",
+    "hover": "html",
+    "focusVisible": null,
+    "scroll": [
+     0,
+     0
+    ],
+    "controls": {
+     "t1": {
+      "value": "new"
+     },
+     "t2": {
+      "value": "abcd"
+     },
+     "t3": {
+      "value": "read only"
+     },
+     "ta": {
+      "value": "\nline2"
+     },
+     "t4": {
+      "value": "p"
+     }
+    },
+    "open": [],
+    "scrolled": {}
+   }
+  }
+ ]
+}

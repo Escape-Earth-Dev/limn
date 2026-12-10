@@ -1,0 +1,116 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "container-type"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+.cq { container-type: inline-size; width: 300px; background: #eee; }
+.cq-small { width: 150px; }
+@container (min-width: 200px) { .cqi { background: #9d9; padding: 10px; } }
+@container named (max-width: 160px) { .cqn { background: #d99; } }
+@container (width < 200px) { .cqi { font-size: 10px; } }
+"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "normal"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="container-type: normal"
+|         <div>
+|           class="cqi"
+|           "item"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "inline-size"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="container-type: inline-size; width: 250px"
+|         <div>
+|           class="cqi"
+|           "wide"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "inline-size narrow"
+|       "
+"
+|       <div>
+|         class="t cq-small"
+|         style="container-type: inline-size"
+|         <div>
+|           class="cqi"
+|           "narrow"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "size"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="container-type: size; width: 220px; height: 40px"
+|         <div>
+|           class="cqi"
+|           "size"
+|       "
+"
+|     "
+
+
+"

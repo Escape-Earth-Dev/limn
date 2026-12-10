@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>at-layer</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+@layer base, theme;
+@layer theme { .l1 { background: #9cf; } }
+@layer base { .l1 { background: #f99; } .l2 { background: #9d9 !important; } }
+.l2 { background: #f99 !important; }
+@layer theme.dark { .l3 { color: #c00; } }
+@layer theme { .l3 { color: #36c; } }
+@layer { .l4 { background: #fc9; } }
+.l5 { background: #9d9; } @layer base { .l5 { background: #f99; } }
+@layer base { .l6 { border-color: #c00 !important; } } @layer theme { .l6 { border-color: #36c !important; } }
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">later layer wins</div>
+<div class="t l1">l1</div>
+</div>
+<div class="case"><div class="label">important in earlier layer wins</div>
+<div class="t l2">l2</div>
+</div>
+<div class="case"><div class="label">sub-layer before its parent</div>
+<div class="t l3">l3</div>
+</div>
+<div class="case"><div class="label">anonymous layer</div>
+<div class="t l4">l4</div>
+</div>
+<div class="case"><div class="label">unlayered beats layered</div>
+<div class="t l5">l5</div>
+</div>
+<div class="case"><div class="label">!important reverses layer order</div>
+<div class="t l6">l6</div>
+</div>
+</body>
+</html>

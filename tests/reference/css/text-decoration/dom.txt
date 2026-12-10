@@ -1,0 +1,206 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "text-decoration"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+
+"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "text-decoration: none"
+|       "
+"
+|       <p>
+|         class="c"
+|         "before "
+|         <span>
+|           style="text-decoration: none"
+|           "styled text span"
+|         " after"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "text-decoration: underline"
+|       "
+"
+|       <p>
+|         class="c"
+|         "before "
+|         <span>
+|           style="text-decoration: underline"
+|           "styled text span"
+|         " after"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "text-decoration: overline"
+|       "
+"
+|       <p>
+|         class="c"
+|         "before "
+|         <span>
+|           style="text-decoration: overline"
+|           "styled text span"
+|         " after"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "text-decoration: line-through"
+|       "
+"
+|       <p>
+|         class="c"
+|         "before "
+|         <span>
+|           style="text-decoration: line-through"
+|           "styled text span"
+|         " after"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "text-decoration: underline dotted red"
+|       "
+"
+|       <p>
+|         class="c"
+|         "before "
+|         <span>
+|           style="text-decoration: underline dotted red"
+|           "styled text span"
+|         " after"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "text-decoration: underline wavy #0a0"
+|       "
+"
+|       <p>
+|         class="c"
+|         "before "
+|         <span>
+|           style="text-decoration: underline wavy #0a0"
+|           "styled text span"
+|         " after"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "text-decoration: underline overline double blue"
+|       "
+"
+|       <p>
+|         class="c"
+|         "before "
+|         <span>
+|           style="text-decoration: underline overline double blue"
+|           "styled text span"
+|         " after"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "text-decoration: line-through 3px"
+|       "
+"
+|       <p>
+|         class="c"
+|         "before "
+|         <span>
+|           style="text-decoration: line-through 3px"
+|           "styled text span"
+|         " after"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "text-decoration: underline dashed"
+|       "
+"
+|       <p>
+|         class="c"
+|         "before "
+|         <span>
+|           style="text-decoration: underline dashed"
+|           "styled text span"
+|         " after"
+|       "
+"
+|     "
+
+
+"

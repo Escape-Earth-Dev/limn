@@ -1,0 +1,69 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "dl"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <dl>
+|       <dt>
+|         "Term"
+|       <dd>
+|         "Definition"
+|     "
+"
+|     <dl>
+|       <dt>
+|         "Term 1"
+|       <dt>
+|         "Term 2"
+|       <dd>
+|         "Shared definition"
+|       <dd>
+|         "Second definition"
+|     "
+"
+|     <dl>
+|       <div>
+|         <dt>
+|           "Grouped term"
+|         <dd>
+|           "Grouped definition"
+|     "
+"
+|     <dl>
+|     "
+"
+|     <dl>
+|       <dt>
+|         "Nested"
+|       <dd>
+|         <dl>
+|           <dt>
+|             "Inner"
+|           <dd>
+|             "Inner def"
+|     "
+"
+|     <dl>
+|       compact=""
+|       <dt>
+|         "compact"
+|       <dd>
+|         "The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a wide sentence keeps going so that it wraps at narrow widths."
+|     "
+
+
+"

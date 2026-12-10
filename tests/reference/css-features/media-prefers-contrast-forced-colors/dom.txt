@@ -1,0 +1,131 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-feature-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "media-prefers-contrast-forced-colors"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+@media (prefers-contrast: no-preference) { .q0 { background: #9d9; } }
+@media (prefers-contrast: more) { .q1 { background: #9d9; } }
+@media (forced-colors: none) { .q2 { background: #9d9; } }
+@media (forced-colors: active) { .q3 { background: #9d9; } }
+@media (prefers-reduced-transparency: no-preference) { .q4 { background: #9d9; } }
+@media (inverted-colors: none) { .q5 { background: #9d9; } }
+"
+|     "
+
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "(prefers-contrast: no-preference)"
+|       "
+"
+|       <div>
+|         class="t q0"
+|         "(prefers-contrast: no-preference)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "(prefers-contrast: more)"
+|       "
+"
+|       <div>
+|         class="t q1"
+|         "(prefers-contrast: more)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "(forced-colors: none)"
+|       "
+"
+|       <div>
+|         class="t q2"
+|         "(forced-colors: none)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "(forced-colors: active)"
+|       "
+"
+|       <div>
+|         class="t q3"
+|         "(forced-colors: active)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "(prefers-reduced-transparency: no-preference)"
+|       "
+"
+|       <div>
+|         class="t q4"
+|         "(prefers-reduced-transparency: no-preference)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "(inverted-colors: none)"
+|       "
+"
+|       <div>
+|         class="t q5"
+|         "(inverted-colors: none)"
+|       "
+"
+|     "
+
+
+"

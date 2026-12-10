@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>fn-counter-counters</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.c { counter-reset: sec; } .c > div { counter-increment: sec; } .c > div::before { content: counter(sec) ". "; }
+.r > div::before { content: counter(sec, upper-roman) " - "; } .s ol { counter-reset: item; list-style: none; } .s li { counter-increment: item; } .s li::before { content: counters(item, ".") " "; }
+.z > div::before { content: counter(sec, decimal-leading-zero) " "; } .g > div::before { content: counter(sec, lower-greek) " "; }
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">counter()</div>
+<div class="c"><div>a</div><div>b</div><div>c</div></div>
+</div>
+<div class="case"><div class="label">counter(x, upper-roman)</div>
+<div class="c r"><div>a</div><div>b</div><div>c</div></div>
+</div>
+<div class="case"><div class="label">counters()</div>
+<div class="s"><ol><li>one<ol><li>sub<li>sub<ol><li>deep</ol></ol><li>two</ol></div>
+</div>
+<div class="case"><div class="label">decimal-leading-zero</div>
+<div class="c z"><div>a</div><div>b</div></div>
+</div>
+<div class="case"><div class="label">lower-greek</div>
+<div class="c g"><div>a</div><div>b</div></div>
+</div>
+</body>
+</html>

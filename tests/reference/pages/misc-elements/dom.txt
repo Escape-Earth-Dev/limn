@@ -1,0 +1,208 @@
+| <!DOCTYPE html>
+| <html>
+|   <head>
+|     <title>
+|       "Misc elements"
+|   "
+"
+|   <body>
+|     "
+"
+|     <details>
+|       <summary>
+|         "Closed"
+|       <p>
+|         "Hidden content"
+|     "
+"
+|     <details>
+|       open=""
+|       <summary>
+|         "Open"
+|       <p>
+|         "Visible content"
+|       <details>
+|         open=""
+|         <summary>
+|           "Nested open"
+|         "Nested text"
+|     "
+"
+|     <details>
+|       open=""
+|       <p>
+|         "Details without a summary element"
+|     "
+"
+|     <details>
+|       <summary>
+|         "First summary"
+|       <summary>
+|         "Second summary is content"
+|     "
+"
+|     <details>
+|       open=""
+|       <summary>
+|         <b>
+|           "Rich"
+|         " "
+|         <i>
+|           "summary"
+|         " with a longer text that may wrap on narrow screens"
+|       "Text"
+|     "
+"
+|     <p>
+|       "Before dialog"
+|     "
+"
+|     <dialog>
+|       "Closed dialog (not rendered)"
+|     "
+"
+|     <dialog>
+|       open=""
+|       "Open dialog with short text"
+|     "
+"
+|     <p>
+|       "After dialog"
+|     "
+"
+|     <p>
+|       "Images: "
+|       <img>
+|         src="assets/ghost.png"
+|       " natural, "
+|       <img>
+|         src="assets/ghost.png"
+|         width="20"
+|       " width only, "
+|       <img>
+|         height="20"
+|         src="assets/ghost.png"
+|       " height only, "
+|       <img>
+|         src="assets/emblem.png"
+|         width="100"
+|       " emblem width only."
+|     "
+"
+|     <p>
+|       "Video: "
+|       <video>
+|       " default and "
+|       <video>
+|         width="100"
+|       " width only."
+|     "
+"
+|     <p>
+|       <canvas>
+|         "Canvas fallback "
+|         <b>
+|           "bold"
+|       " "
+|       <canvas>
+|         height="10"
+|         width="10"
+|         "small canvas fallback"
+|     "
+"
+|     <noscript>
+|       "Inline noscript text"
+|     "
+"
+|     <p>
+|       hidden=""
+|       "hidden"
+|     "
+"
+|     <p>
+|       "Visible "
+|       <span>
+|         hidden=""
+|         "hidden span"
+|       " text."
+|     "
+"
+|     <template>
+|       content
+|         "Template"
+|     "
+"
+|     <p>
+|       <bdi>
+|         "bdi text"
+|       " "
+|       <bdo>
+|         dir="ltr"
+|         "bdo text"
+|     "
+"
+|     <p>
+|       "Line one"
+|       <br>
+|       <br>
+|       <br>
+|       "after three breaks"
+|     "
+"
+|     <p>
+|       <span>
+|       <b>
+|     "
+"
+|     <p>
+|       <wbr>
+|     "
+"
+|     <div>
+|       <br>
+|     "
+"
+|     <div>
+|       <br>
+|       <br>
+|     "
+"
+|     <p>
+|       "Map: "
+|       <map>
+|         name="m"
+|         <area>
+|           coords="0,0,10,10"
+|           href="#"
+|           shape="rect"
+|       " end."
+|     "
+"
+|     <p>
+|       "Output "
+|       <output>
+|         "value"
+|       " and "
+|       <data>
+|         value="5"
+|         "five"
+|       " and "
+|       <time>
+|         datetime="2026-01-01"
+|         "New Year"
+|       "."
+|     "
+"
+|     <address>
+|       "Address "
+|       <a>
+|         href="#"
+|         "link"
+|     "
+"
+|     <p>
+|       "Last."
+|     "
+
+
+"

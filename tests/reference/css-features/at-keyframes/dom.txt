@@ -1,0 +1,99 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-feature-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "at-keyframes"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+@keyframes grow { from { width: 20px; background: #f00; } to { width: 220px; background: #00f; } }
+@keyframes multi { 0%, 100% { margin-left: 0; } 25% { margin-left: 40px; } 50% { margin-left: 80px; } }
+@-webkit-keyframes legacy { from { opacity: 0.2; } to { opacity: 1; } }
+@keyframes "quoted" { to { height: 40px; } }
+.k { height: 20px; background: #9cf; animation-play-state: paused; animation-duration: 4s; animation-timing-function: linear; }
+.k1 { animation-name: grow; animation-delay: -1s; } .k2 { animation-name: multi; animation-delay: -1.5s; } .k3 { animation-name: legacy; animation-delay: -2s; } .k4 { animation-name: quoted; animation-delay: -2s; }
+"
+|     "
+
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "from/to at 25%"
+|       "
+"
+|       <div>
+|         class="k k1"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "multiple selectors per keyframe"
+|       "
+"
+|       <div>
+|         class="k k2"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "@-webkit-keyframes"
+|       "
+"
+|       <div>
+|         class="k k3"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "quoted name"
+|       "
+"
+|       <div>
+|         class="k k4"
+|       "
+"
+|     "
+
+
+"

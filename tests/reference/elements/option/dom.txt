@@ -1,0 +1,53 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "option"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       <select>
+|         <option>
+|           "Plain"
+|         <option>
+|           value="v"
+|           "With value"
+|         <option>
+|           label="Label attr"
+|           "Text ignored"
+|         <option>
+|         <option>
+|           disabled=""
+|           "Disabled"
+|     "
+"
+|     <p>
+|       <select>
+|         size="4"
+|         <option>
+|           "One"
+|         <option>
+|           selected=""
+|           "Two selected"
+|         <option>
+|           "Three"
+|     "
+"
+|     <option>
+|       "Orphan option outside select"
+|     "
+
+
+"

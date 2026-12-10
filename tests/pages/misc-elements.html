@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head><title>Misc elements</title></head>
+<body>
+<details><summary>Closed</summary><p>Hidden content</p></details>
+<details open><summary>Open</summary><p>Visible content</p><details open><summary>Nested open</summary>Nested text</details></details>
+<details open><p>Details without a summary element</p></details>
+<details><summary>First summary</summary><summary>Second summary is content</summary></details>
+<details open><summary><b>Rich</b> <i>summary</i> with a longer text that may wrap on narrow screens</summary>Text</details>
+<p>Before dialog</p>
+<dialog>Closed dialog (not rendered)</dialog>
+<dialog open>Open dialog with short text</dialog>
+<p>After dialog</p>
+<p>Images: <img src="assets/ghost.png"> natural, <img src="assets/ghost.png" width="20"> width only, <img src="assets/ghost.png" height="20"> height only, <img src="assets/emblem.png" width="100"> emblem width only.</p>
+<p>Video: <video></video> default and <video width="100"></video> width only.</p>
+<p><canvas>Canvas fallback <b>bold</b></canvas> <canvas width="10" height="10">small canvas fallback</canvas></p>
+<noscript>Inline noscript text</noscript>
+<p hidden>hidden</p>
+<p>Visible <span hidden>hidden span</span> text.</p>
+<template>Template</template>
+<p><bdi>bdi text</bdi> <bdo dir="ltr">bdo text</bdo></p>
+<p>Line one<br><br><br>after three breaks</p>
+<p><span></span><b></b></p>
+<p><wbr></p>
+<div><br></div>
+<div><br><br></div>
+<p>Map: <map name="m"><area shape="rect" coords="0,0,10,10" href="#"></map> end.</p>
+<p>Output <output>value</output> and <data value="5">five</data> and <time datetime="2026-01-01">New Year</time>.</p>
+<address>Address <a href="#">link</a></address>
+<p>Last.</p>
+</body>
+</html>

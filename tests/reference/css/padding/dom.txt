@@ -1,0 +1,91 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "padding"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.2 Arial, sans-serif; }
+.b { background: #cde; border: 2px solid #357; margin: 4px 0; }
+.p1 { padding: 10px; }
+.p2 { padding: 5px 30px; }
+.p3 { padding: 2px 10% 8px; }
+.p4 { padding: 1px 2px 3px 4px; }
+.em { padding: 0.5em 2em; }
+.calc { padding-left: calc(5% + 10px); }
+.inline { padding: 10px 20px; background: #fd9; border: 1px solid #a60; }
+.logical { padding-block: 4px 16px; padding-inline: 30px 6px; }
+.logical2 { padding-inline-start: 50px; padding-block-start: 10px; }
+.w { width: 100px; padding: 0 50px; }
+"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="b p1"
+|       "padding: 10px"
+|     "
+"
+|     <div>
+|       class="b p2"
+|       "padding: 5px 30px"
+|     "
+"
+|     <div>
+|       class="b p3"
+|       "padding: 2px 10% 8px"
+|     "
+"
+|     <div>
+|       class="b p4"
+|       "four values"
+|     "
+"
+|     <div>
+|       class="b em"
+|       "em padding"
+|     "
+"
+|     <div>
+|       class="b calc"
+|       "calc padding"
+|     "
+"
+|     <p>
+|       "before "
+|       <span>
+|         class="inline"
+|         "inline padding does not affect line height"
+|       " after, and the line continues on so that it wraps around onto another line at narrow widths"
+|     "
+"
+|     <div>
+|       class="b logical"
+|       "padding-block / padding-inline"
+|     "
+"
+|     <div>
+|       class="b logical2"
+|       "inline-start / block-start"
+|     "
+"
+|     <div>
+|       class="b w"
+|       "width plus padding"
+|     "
+
+
+"

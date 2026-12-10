@@ -1,0 +1,124 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "overflow"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.3 Arial, sans-serif; }
+.box { width: 150px; height: 50px; border: 2px solid #357; margin: 8px 0; padding: 4px; background: #eef; }
+.big { width: 220px; height: 30px; background: rgba(255, 0, 0, 0.5); }
+.visible { overflow: visible; }
+.hidden { overflow: hidden; }
+.clip { overflow: clip; }
+.scroll { overflow: scroll; }
+.auto { overflow: auto; }
+.xy { overflow-x: hidden; overflow-y: visible; }
+.two { overflow: hidden visible; }
+.cm { overflow: clip; overflow-clip-margin: 10px; }
+.cmbox { overflow: clip; overflow-clip-margin: content-box; }
+.radius { overflow: hidden; border-radius: 20px; }
+.abs-parent { position: relative; overflow: hidden; }
+.abs { position: absolute; left: 100px; top: 30px; width: 100px; height: 40px; background: #6c6; }
+.after { background: #ccc; }
+"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="box visible"
+|       <div>
+|         class="big"
+|       "visible overflows the box and the text keeps going too"
+|     "
+"
+|     <div>
+|       class="after"
+|       "after visible"
+|     "
+"
+|     <div>
+|       class="box hidden"
+|       <div>
+|         class="big"
+|       "hidden clips content and the text keeps going too"
+|     "
+"
+|     <div>
+|       class="box clip"
+|       <div>
+|         class="big"
+|       "clip"
+|     "
+"
+|     <div>
+|       class="box scroll"
+|       <div>
+|         class="big"
+|       "scroll"
+|     "
+"
+|     <div>
+|       class="box auto"
+|       <div>
+|         class="big"
+|       "auto"
+|     "
+"
+|     <div>
+|       class="box xy"
+|       <div>
+|         class="big"
+|       "x hidden y visible"
+|     "
+"
+|     <div>
+|       class="box two"
+|       <div>
+|         class="big"
+|       "two values"
+|     "
+"
+|     <div>
+|       class="box cm"
+|       <div>
+|         class="big"
+|       "clip margin 10px"
+|     "
+"
+|     <div>
+|       class="box cmbox"
+|       <div>
+|         class="big"
+|       "clip margin content-box"
+|     "
+"
+|     <div>
+|       class="box radius"
+|       <div>
+|         class="big"
+|       "rounded clip"
+|     "
+"
+|     <div>
+|       class="box abs-parent"
+|       <div>
+|         class="abs"
+|       "clips absolute child"
+|     "
+
+
+"

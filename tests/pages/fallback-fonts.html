@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fallback fonts</title>
+</head>
+<body>
+<h1>Fallback fonts &#x2605; &#x2209;</h1>
+<h2>Heading two &#x4E2D;&#x6587;</h2>
+<h3>Heading three &#x2200;x &#x2208; &#x211D;</h3>
+<h4>Heading four &#x2713; done</h4>
+<h5>Heading five &#xFFFD;</h5>
+<h6>Heading six &#x2192; next</h6>
+
+<p>Latin only, no fallback at all.</p>
+<p>Replacement character: a&#xFFFD;b &#xFFFD;&#xFFFD; end.</p>
+<p>Math: &#x2200;&#x2202;&#x2203;&#x2205;&#x2207;&#x2208;&#x2209;&#x220B;&#x220F;&#x2211;&#x2212;&#x221A;&#x221E;&#x2227;&#x2228;&#x2229;&#x222A;&#x222B;&#x2248;&#x2260;&#x2261;&#x2264;&#x2265;&#x2282;&#x2283;&#x2286;&#x2295;&#x22A5;&#x22C5; and &#x27C2; &#x2A00; &#x29BF;.</p>
+<p>Symbols: &#x2605;&#x2606;&#x2713;&#x2717;&#x2660;&#x2663;&#x2665;&#x2666;&#x263A;&#x2602;&#x2618;&#x269B;&#x26A0;&#x26A1;&#x2699;&#x267B;</p>
+<p>Arrows: &#x2190; &#x2191; &#x2192; &#x2193; &#x2194; &#x21D2; &#x21D4; &#x21BA; &#x27A4; &#x2B06;</p>
+<p>Shapes: &#x25A0;&#x25A1;&#x25B2;&#x25B6;&#x25BC;&#x25C0;&#x25CF;&#x25CB;&#x25C6;&#x2B1B;&#x2B50; boxes &#x2500;&#x2502;&#x250C;&#x2510;&#x2514;&#x2518;&#x2588;&#x2591;&#x2592;&#x2593;</p>
+<p>Chinese: &#x4F60;&#x597D;&#xFF0C;&#x4E16;&#x754C;&#x3002;&#x8FD9;&#x662F;&#x4E00;&#x4E2A;&#x6D4B;&#x8BD5;&#x3002;</p>
+<p>Japanese: &#x3053;&#x3093;&#x306B;&#x3061;&#x306F;&#x3001;&#x30AB;&#x30BF;&#x30AB;&#x30CA;&#x3068;&#x6F22;&#x5B57;&#x3002;</p>
+<p>Korean: &#xD55C;&#xAD6D;&#xC5B4; &#xD14C;&#xC2A4;&#xD2B8;</p>
+<p>Fullwidth: &#xFF21;&#xFF22;&#xFF23;&#xFF11;&#xFF12;&#xFF13;&#xFF01;</p>
+<p>Emoji: &#x1F600; &#x1F3AE; &#x1F680; &#x1F525; &#x1F44D; done.</p>
+<p>Greek &#x3B1;&#x3B2;&#x3B3;&#x3B4; Cyrillic &#x416;&#x418;&#x412; Latin ext &#x0141;&#x0151;&#x0219; dashes &#x2013;&#x2014; quotes &#x201C;&#x201D; euro &#x20AC;</p>
+
+<p>Mixed <b>bold &#x2605;</b>, <i>italic &#x2209;</i>, <small>small &#x4E2D;&#x6587;</small>, <sub>sub &#x2713;</sub>, <sup>sup &#xFFFD;</sup> and <code>code &#x2192; &#x2500;&#x2502; &#x4E2D;</code> text.</p>
+<p><code>&#x2554;&#x2550;&#x2550;&#x2557; Consolas has box drawing</code> <kbd>&#x2318; &#x21E7; &#x2325;</kbd></p>
+<pre>
+Preformatted &#x2605; &#x2209;
+&#x250C;&#x2500;&#x2500;&#x2500;&#x2510;
+&#x2502; &#x4E2D; &#x2502;
+&#x2514;&#x2500;&#x2500;&#x2500;&#x2518;
+</pre>
+
+<p>Wrapping CJK: &#x6211;&#x4EEC;&#x5728;&#x8FD9;&#x91CC;&#x6D4B;&#x8BD5;&#x6C49;&#x5B57;&#x7684;&#x6362;&#x884C;&#x89C4;&#x5219;&#xFF0C;&#x4E2D;&#x6587;&#x5B57;&#x7B26;&#x4E4B;&#x95F4;&#x53EF;&#x4EE5;&#x968F;&#x610F;&#x6362;&#x884C;&#xFF0C;&#x4F46;&#x662F;&#x6807;&#x70B9;&#x7B26;&#x53F7;&#x4E0D;&#x80FD;&#x51FA;&#x73B0;&#x5728;&#x884C;&#x9996;&#x3002;&#x8FD9;&#x662F;&#x4E00;&#x4E2A;&#x6BD4;&#x8F83;&#x957F;&#x7684;&#x6BB5;&#x843D;&#xFF0C;&#x7528;&#x6765;&#x68C0;&#x67E5;&#x591A;&#x884C;&#x7684;&#x5E03;&#x5C40;&#x3002;</p>
+<p>Mixed wrap: The word &#x6F22;&#x5B57; appears among English words, then &#x2605;&#x2605;&#x2605; stars and &#x2209; symbols repeat across several lines of text so that wrapping happens at different widths &#x2192; and the fallback fonts land on different lines.</p>
+
+<ul>
+  <li>List item &#x2713;</li>
+  <li>&#x4E2D;&#x6587; item</li>
+  <li>&#xFFFD;</li>
+</ul>
+<table border="1">
+  <tr><th>&#x2605; Head</th><th>&#x6587;</th></tr>
+  <tr><td>&#x2209;</td><td>plain</td></tr>
+</table>
+<p><button>Button &#x2713;</button> <button>&#x4E2D;&#x6587;</button> <select><option>&#x2605; star</option></select></p>
+</body>
+</html>

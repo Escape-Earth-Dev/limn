@@ -1,0 +1,431 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-feature-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "selector-attribute"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.a1 [title] { background: #9d9; }
+.a2 [title="EN"] { background: #9d9; }
+.a3 [title~="world"] { background: #9d9; }
+.a4 [title|="en"] { background: #9d9; }
+.a5 [title^="pre"] { background: #9d9; }
+.a6 [title$="fix"] { background: #9d9; }
+.a7 [title*="d-d"] { background: #9d9; }
+.a8 [title="en" i], .a8 [title|="EN" i] { background: #9d9; }
+.a9 [title="EN" s] { background: #9d9; }
+.a10 [title=""] { background: #9d9; }
+"
+|     "
+
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "[title]"
+|       "
+"
+|       <div>
+|         class="a1"
+|         <div>
+|           class="row"
+|           <a>
+|             "none"
+|           <a>
+|             title=""
+|             "empty"
+|           <a>
+|             title="hello world"
+|             "hello world"
+|           <a>
+|             title="en-US"
+|             "en-US"
+|           <a>
+|             title="EN"
+|             "EN"
+|           <a>
+|             title="prefix-x"
+|             "prefix-x"
+|           <a>
+|             title="x-suffix"
+|             "x-suffix"
+|           <a>
+|             title="mid-dle"
+|             "mid-dle"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "[title="EN"]"
+|       "
+"
+|       <div>
+|         class="a2"
+|         <div>
+|           class="row"
+|           <a>
+|             "none"
+|           <a>
+|             title=""
+|             "empty"
+|           <a>
+|             title="hello world"
+|             "hello world"
+|           <a>
+|             title="en-US"
+|             "en-US"
+|           <a>
+|             title="EN"
+|             "EN"
+|           <a>
+|             title="prefix-x"
+|             "prefix-x"
+|           <a>
+|             title="x-suffix"
+|             "x-suffix"
+|           <a>
+|             title="mid-dle"
+|             "mid-dle"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "[title~="world"]"
+|       "
+"
+|       <div>
+|         class="a3"
+|         <div>
+|           class="row"
+|           <a>
+|             "none"
+|           <a>
+|             title=""
+|             "empty"
+|           <a>
+|             title="hello world"
+|             "hello world"
+|           <a>
+|             title="en-US"
+|             "en-US"
+|           <a>
+|             title="EN"
+|             "EN"
+|           <a>
+|             title="prefix-x"
+|             "prefix-x"
+|           <a>
+|             title="x-suffix"
+|             "x-suffix"
+|           <a>
+|             title="mid-dle"
+|             "mid-dle"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "[title|="en"]"
+|       "
+"
+|       <div>
+|         class="a4"
+|         <div>
+|           class="row"
+|           <a>
+|             "none"
+|           <a>
+|             title=""
+|             "empty"
+|           <a>
+|             title="hello world"
+|             "hello world"
+|           <a>
+|             title="en-US"
+|             "en-US"
+|           <a>
+|             title="EN"
+|             "EN"
+|           <a>
+|             title="prefix-x"
+|             "prefix-x"
+|           <a>
+|             title="x-suffix"
+|             "x-suffix"
+|           <a>
+|             title="mid-dle"
+|             "mid-dle"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "[title^="pre"]"
+|       "
+"
+|       <div>
+|         class="a5"
+|         <div>
+|           class="row"
+|           <a>
+|             "none"
+|           <a>
+|             title=""
+|             "empty"
+|           <a>
+|             title="hello world"
+|             "hello world"
+|           <a>
+|             title="en-US"
+|             "en-US"
+|           <a>
+|             title="EN"
+|             "EN"
+|           <a>
+|             title="prefix-x"
+|             "prefix-x"
+|           <a>
+|             title="x-suffix"
+|             "x-suffix"
+|           <a>
+|             title="mid-dle"
+|             "mid-dle"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "[title$="fix"]"
+|       "
+"
+|       <div>
+|         class="a6"
+|         <div>
+|           class="row"
+|           <a>
+|             "none"
+|           <a>
+|             title=""
+|             "empty"
+|           <a>
+|             title="hello world"
+|             "hello world"
+|           <a>
+|             title="en-US"
+|             "en-US"
+|           <a>
+|             title="EN"
+|             "EN"
+|           <a>
+|             title="prefix-x"
+|             "prefix-x"
+|           <a>
+|             title="x-suffix"
+|             "x-suffix"
+|           <a>
+|             title="mid-dle"
+|             "mid-dle"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "[title*="d-d"]"
+|       "
+"
+|       <div>
+|         class="a7"
+|         <div>
+|           class="row"
+|           <a>
+|             "none"
+|           <a>
+|             title=""
+|             "empty"
+|           <a>
+|             title="hello world"
+|             "hello world"
+|           <a>
+|             title="en-US"
+|             "en-US"
+|           <a>
+|             title="EN"
+|             "EN"
+|           <a>
+|             title="prefix-x"
+|             "prefix-x"
+|           <a>
+|             title="x-suffix"
+|             "x-suffix"
+|           <a>
+|             title="mid-dle"
+|             "mid-dle"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "i flag"
+|       "
+"
+|       <div>
+|         class="a8"
+|         <div>
+|           class="row"
+|           <a>
+|             "none"
+|           <a>
+|             title=""
+|             "empty"
+|           <a>
+|             title="hello world"
+|             "hello world"
+|           <a>
+|             title="en-US"
+|             "en-US"
+|           <a>
+|             title="EN"
+|             "EN"
+|           <a>
+|             title="prefix-x"
+|             "prefix-x"
+|           <a>
+|             title="x-suffix"
+|             "x-suffix"
+|           <a>
+|             title="mid-dle"
+|             "mid-dle"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "s flag"
+|       "
+"
+|       <div>
+|         class="a9"
+|         <div>
+|           class="row"
+|           <a>
+|             "none"
+|           <a>
+|             title=""
+|             "empty"
+|           <a>
+|             title="hello world"
+|             "hello world"
+|           <a>
+|             title="en-US"
+|             "en-US"
+|           <a>
+|             title="EN"
+|             "EN"
+|           <a>
+|             title="prefix-x"
+|             "prefix-x"
+|           <a>
+|             title="x-suffix"
+|             "x-suffix"
+|           <a>
+|             title="mid-dle"
+|             "mid-dle"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "[title=""]"
+|       "
+"
+|       <div>
+|         class="a10"
+|         <div>
+|           class="row"
+|           <a>
+|             "none"
+|           <a>
+|             title=""
+|             "empty"
+|           <a>
+|             title="hello world"
+|             "hello world"
+|           <a>
+|             title="en-US"
+|             "en-US"
+|           <a>
+|             title="EN"
+|             "EN"
+|           <a>
+|             title="prefix-x"
+|             "prefix-x"
+|           <a>
+|             title="x-suffix"
+|             "x-suffix"
+|           <a>
+|             title="mid-dle"
+|             "mid-dle"
+|       "
+"
+|     "
+
+
+"

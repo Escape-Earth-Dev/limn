@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-tests.mjs">
+<title>justify-items</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+
+</style>
+</head>
+<body>
+<div class="case"><div class="label">justify-items: normal</div>
+<div class="gr" style="grid-template-columns: 1fr 1fr 1fr; justify-items: normal"><div class="gi">1</div><div class="gi">2</div><div class="gi">3</div><div class="gi">4</div><div class="gi">5</div></div>
+</div>
+<div class="case"><div class="label">justify-items: stretch</div>
+<div class="gr" style="grid-template-columns: 1fr 1fr 1fr; justify-items: stretch"><div class="gi">1</div><div class="gi">2</div><div class="gi">3</div><div class="gi">4</div><div class="gi">5</div></div>
+</div>
+<div class="case"><div class="label">justify-items: start</div>
+<div class="gr" style="grid-template-columns: 1fr 1fr 1fr; justify-items: start"><div class="gi">1</div><div class="gi">2</div><div class="gi">3</div><div class="gi">4</div><div class="gi">5</div></div>
+</div>
+<div class="case"><div class="label">justify-items: end</div>
+<div class="gr" style="grid-template-columns: 1fr 1fr 1fr; justify-items: end"><div class="gi">1</div><div class="gi">2</div><div class="gi">3</div><div class="gi">4</div><div class="gi">5</div></div>
+</div>
+<div class="case"><div class="label">justify-items: center</div>
+<div class="gr" style="grid-template-columns: 1fr 1fr 1fr; justify-items: center"><div class="gi">1</div><div class="gi">2</div><div class="gi">3</div><div class="gi">4</div><div class="gi">5</div></div>
+</div>
+<div class="case"><div class="label">justify-items: left</div>
+<div class="gr" style="grid-template-columns: 1fr 1fr 1fr; justify-items: left"><div class="gi">1</div><div class="gi">2</div><div class="gi">3</div><div class="gi">4</div><div class="gi">5</div></div>
+</div>
+<div class="case"><div class="label">justify-items: right</div>
+<div class="gr" style="grid-template-columns: 1fr 1fr 1fr; justify-items: right"><div class="gi">1</div><div class="gi">2</div><div class="gi">3</div><div class="gi">4</div><div class="gi">5</div></div>
+</div>
+<div class="case"><div class="label">justify-items: legacy center</div>
+<div class="gr" style="grid-template-columns: 1fr 1fr 1fr; justify-items: legacy center"><div class="gi">1</div><div class="gi">2</div><div class="gi">3</div><div class="gi">4</div><div class="gi">5</div></div>
+</div>
+<div class="case"><div class="label">justify-items: baseline</div>
+<div class="gr" style="grid-template-columns: 1fr 1fr 1fr; justify-items: baseline"><div class="gi">1</div><div class="gi">2</div><div class="gi">3</div><div class="gi">4</div><div class="gi">5</div></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,33 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "selectedcontent"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       <select>
+|         <button>
+|           <selectedcontent>
+|             "Second"
+|         <option>
+|           "First"
+|         <option>
+|           selected=""
+|           "Second"
+|     "
+
+
+"

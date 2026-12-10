@@ -1,0 +1,87 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "bdi"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "Plain "
+|       <bdi>
+|         "bdi text"
+|       " plain."
+|     "
+"
+|     <p>
+|       <bdi>
+|         "The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a wide sentence keeps going so that it wraps at narrow widths."
+|     "
+"
+|     <p>
+|       "Nested "
+|       <bdi>
+|         "outer "
+|         <bdi>
+|           "inner"
+|         " outer"
+|       " end."
+|     "
+"
+|     <p>
+|       "Empty "
+|       <bdi>
+|       " element."
+|     "
+"
+|     <p>
+|       <b>
+|         "Bold "
+|         <bdi>
+|           "bdi"
+|       " "
+|       <i>
+|         "italic "
+|         <bdi>
+|           "bdi"
+|       " "
+|       <small>
+|         <bdi>
+|           "small bdi"
+|     "
+"
+|     <h2>
+|       "Heading with "
+|       <bdi>
+|         "bdi"
+|     "
+"
+|     <p>
+|       <bdi>
+|         "bdi with "
+|     <div>
+|       "a block inside"
+|     " continues"
+|     <p>
+|     "
+"
+|     <p>
+|       "User "
+|       <bdi>
+|         "jcranmer"
+|       ": 12 posts."
+|     "
+
+
+"

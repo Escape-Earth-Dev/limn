@@ -1,0 +1,180 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "background-size"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+
+"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "background-size: auto"
+|       "
+"
+|       <div>
+|         class="c"
+|         <div>
+|           class="t"
+|           style="height: 50px; background: url(../pages/assets/emblem.png) no-repeat #eef; background-size: auto"
+|           "The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "background-size: contain"
+|       "
+"
+|       <div>
+|         class="c"
+|         <div>
+|           class="t"
+|           style="height: 50px; background: url(../pages/assets/emblem.png) no-repeat #eef; background-size: contain"
+|           "The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "background-size: cover"
+|       "
+"
+|       <div>
+|         class="c"
+|         <div>
+|           class="t"
+|           style="height: 50px; background: url(../pages/assets/emblem.png) no-repeat #eef; background-size: cover"
+|           "The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "background-size: 20px"
+|       "
+"
+|       <div>
+|         class="c"
+|         <div>
+|           class="t"
+|           style="height: 50px; background: url(../pages/assets/emblem.png) no-repeat #eef; background-size: 20px"
+|           "The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "background-size: 50% auto"
+|       "
+"
+|       <div>
+|         class="c"
+|         <div>
+|           class="t"
+|           style="height: 50px; background: url(../pages/assets/emblem.png) no-repeat #eef; background-size: 50% auto"
+|           "The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "background-size: auto 30px"
+|       "
+"
+|       <div>
+|         class="c"
+|         <div>
+|           class="t"
+|           style="height: 50px; background: url(../pages/assets/emblem.png) no-repeat #eef; background-size: auto 30px"
+|           "The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "background-size: 100% 100%"
+|       "
+"
+|       <div>
+|         class="c"
+|         <div>
+|           class="t"
+|           style="height: 50px; background: url(../pages/assets/emblem.png) no-repeat #eef; background-size: 100% 100%"
+|           "The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "background-size: 10px 40px"
+|       "
+"
+|       <div>
+|         class="c"
+|         <div>
+|           class="t"
+|           style="height: 50px; background: url(../pages/assets/emblem.png) no-repeat #eef; background-size: 10px 40px"
+|           "The quick brown fox jumps over the lazy dog."
+|       "
+"
+|     "
+
+
+"

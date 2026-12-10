@@ -1,0 +1,151 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "border, border-width, border-style, border-color"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.2 Arial, sans-serif; }
+div { margin: 6px 0; padding: 4px; background: #f4f4f4; }
+.a { border: 3px solid #357; }
+.b { border-width: 1px 4px 8px 12px; border-style: solid; border-color: red green blue orange; }
+.c { border: thin dashed #a60; }
+.d { border: medium dotted #070; }
+.e { border: thick double #333; }
+.f { border: 6px groove #999; }
+.g { border: 6px ridge #999; }
+.h { border: 6px inset #8ab; }
+.i { border: 6px outset #8ab; }
+.j { border: 5px solid; color: purple; }
+.k { border-top: 4px solid red; border-bottom: 2px dashed blue; }
+.l { border: 2px solid #357; border-left: none; border-right-style: hidden; }
+.m { border: 0.5px solid black; }
+.n { border: 2.7px solid black; }
+.o { border-style: solid; }
+.p { border-block: 3px solid #c33; border-inline: 6px solid #33c; }
+.q { border-inline-start: 10px solid #3a3; border-block-end-color: red; border-block-end-style: solid; }
+.r { border: 3px solid rgba(0, 0, 255, 0.4); }
+.s { border-color: currentcolor; border-style: solid; color: #c60; }
+span.inl { border: 2px solid #357; padding: 2px; background: #fd9; }
+"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="a"
+|       "solid 3px"
+|     "
+"
+|     <div>
+|       class="b"
+|       "per-side widths and colors"
+|     "
+"
+|     <div>
+|       class="c"
+|       "thin dashed"
+|     "
+"
+|     <div>
+|       class="d"
+|       "medium dotted"
+|     "
+"
+|     <div>
+|       class="e"
+|       "thick double"
+|     "
+"
+|     <div>
+|       class="f"
+|       "groove"
+|     "
+"
+|     <div>
+|       class="g"
+|       "ridge"
+|     "
+"
+|     <div>
+|       class="h"
+|       "inset"
+|     "
+"
+|     <div>
+|       class="i"
+|       "outset"
+|     "
+"
+|     <div>
+|       class="j"
+|       "color from currentColor"
+|     "
+"
+|     <div>
+|       class="k"
+|       "top and bottom only"
+|     "
+"
+|     <div>
+|       class="l"
+|       "left none, right hidden"
+|     "
+"
+|     <div>
+|       class="m"
+|       "0.5px rounds up to 1px"
+|     "
+"
+|     <div>
+|       class="n"
+|       "2.7px floors to 2px"
+|     "
+"
+|     <div>
+|       class="o"
+|       "style only (medium width)"
+|     "
+"
+|     <div>
+|       class="p"
+|       "border-block / border-inline"
+|     "
+"
+|     <div>
+|       class="q"
+|       "logical longhands"
+|     "
+"
+|     <div>
+|       class="r"
+|       "translucent border"
+|     "
+"
+|     <div>
+|       class="s"
+|       "currentcolor"
+|     "
+"
+|     <p>
+|       "inline "
+|       <span>
+|         class="inl"
+|         "bordered span that wraps across lines when the viewport is narrow enough"
+|       " after"
+|     "
+
+
+"

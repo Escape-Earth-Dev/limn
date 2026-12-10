@@ -1,0 +1,89 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-feature-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "cascade-specificity"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+#i { background: #9d9; } .c.c.c { background: #f99; } div.c { color: #36c; } .c { color: #c00; } div div { border-color: #c0c; } .w div { border-color: #0cc; } :where(#i) { outline: 3px solid red; } :is(#i, .q) { outline: 2px solid #36c; } [id="i"] { padding: 10px; } #i { padding: 4px; }
+"
+|     "
+
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "id beats classes"
+|       "
+"
+|       <div>
+|         class="w"
+|         <div>
+|           class="c t"
+|           id="i"
+|           "id"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "type+class beats class"
+|       "
+"
+|       <div>
+|         class="c t"
+|         "class"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "equal specificity: later wins"
+|       "
+"
+|       <div>
+|         class="w"
+|         <div>
+|           class="t"
+|           "later"
+|       "
+"
+|     "
+
+
+"

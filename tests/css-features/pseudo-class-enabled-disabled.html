@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>pseudo-class-enabled-disabled</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+:enabled { outline: 2px solid #3a3; } :disabled { outline: 2px solid #c33; background: #fdd; } input, button, select, textarea { margin: 2px; }
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">:enabled / :disabled</div>
+<input> <input disabled> <button>b</button> <button disabled>b</button> <select><option>o</select> <select disabled><option>o</select> <textarea rows="1"></textarea> <textarea rows="1" disabled></textarea>
+</div>
+<div class="case"><div class="label">fieldset[disabled]</div>
+<fieldset disabled><legend><input value="in legend"></legend><input value="inside"></fieldset>
+</div>
+<div class="case"><div class="label">optgroup/option</div>
+<select size="4"><optgroup label="g" disabled><option>a</optgroup><option disabled>b<option>c</select>
+</div>
+</body>
+</html>

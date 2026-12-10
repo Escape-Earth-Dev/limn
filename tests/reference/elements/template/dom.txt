@@ -1,0 +1,53 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "template"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "Template contents are inert and never render."
+|     "
+"
+|     <template>
+|       content
+|         <p>
+|           "Hidden template paragraph"
+|         <img>
+|           src="../pages/assets/ghost.png"
+|     "
+"
+|     <div>
+|       "Visible "
+|       <template>
+|         content
+|           "hidden"
+|       " text."
+|     "
+"
+|     <table>
+|       <template>
+|         content
+|           <tr>
+|             <td>
+|               "row in template"
+|       <tbody>
+|         <tr>
+|           <td>
+|             "real cell"
+|     "
+
+
+"

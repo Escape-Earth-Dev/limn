@@ -1,0 +1,194 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "font-variant-numeric"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+
+"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "font-variant-numeric: normal"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="width: 260px; font-variant-numeric: normal"
+|         "0123456789 1/2 1st 10.01"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "font-variant-numeric: lining-nums"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="width: 260px; font-variant-numeric: lining-nums"
+|         "0123456789 1/2 1st 10.01"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "font-variant-numeric: oldstyle-nums"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="width: 260px; font-variant-numeric: oldstyle-nums"
+|         "0123456789 1/2 1st 10.01"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "font-variant-numeric: proportional-nums"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="width: 260px; font-variant-numeric: proportional-nums"
+|         "0123456789 1/2 1st 10.01"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "font-variant-numeric: tabular-nums"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="width: 260px; font-variant-numeric: tabular-nums"
+|         "0123456789 1/2 1st 10.01"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "font-variant-numeric: diagonal-fractions"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="width: 260px; font-variant-numeric: diagonal-fractions"
+|         "0123456789 1/2 1st 10.01"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "font-variant-numeric: stacked-fractions"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="width: 260px; font-variant-numeric: stacked-fractions"
+|         "0123456789 1/2 1st 10.01"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "font-variant-numeric: ordinal"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="width: 260px; font-variant-numeric: ordinal"
+|         "0123456789 1/2 1st 10.01"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "font-variant-numeric: slashed-zero"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="width: 260px; font-variant-numeric: slashed-zero"
+|         "0123456789 1/2 1st 10.01"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "font-variant-numeric: tabular-nums slashed-zero"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="width: 260px; font-variant-numeric: tabular-nums slashed-zero"
+|         "0123456789 1/2 1st 10.01"
+|       "
+"
+|     "
+
+
+"

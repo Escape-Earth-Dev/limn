@@ -1,0 +1,42 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "optgroup"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       <select>
+|         size="6"
+|         <optgroup>
+|           label="Fruits"
+|           <option>
+|             "Apple"
+|           <option>
+|             "Banana"
+|         <optgroup>
+|           label="Veg"
+|           <option>
+|             "Carrot"
+|     "
+"
+|     <p>
+|       <select>
+|         <optgroup>
+|           label="Only group"
+|     "
+
+
+"

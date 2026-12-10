@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-tests.mjs">
+<title>flex-basis</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+
+</style>
+</head>
+<body>
+<div class="case"><div class="label">flex-basis: auto</div>
+<div class="fx" style=""><div class="fi" style="width:40px">a</div><div class="fi" style="flex-basis: auto">item</div><div class="fi" style="width:30px">c</div></div>
+</div>
+<div class="case"><div class="label">flex-basis: 0</div>
+<div class="fx" style=""><div class="fi" style="width:40px">a</div><div class="fi" style="flex-basis: 0">item</div><div class="fi" style="width:30px">c</div></div>
+</div>
+<div class="case"><div class="label">flex-basis: 100px</div>
+<div class="fx" style=""><div class="fi" style="width:40px">a</div><div class="fi" style="flex-basis: 100px">item</div><div class="fi" style="width:30px">c</div></div>
+</div>
+<div class="case"><div class="label">flex-basis: 50%</div>
+<div class="fx" style=""><div class="fi" style="width:40px">a</div><div class="fi" style="flex-basis: 50%">item</div><div class="fi" style="width:30px">c</div></div>
+</div>
+<div class="case"><div class="label">flex-basis: content</div>
+<div class="fx" style=""><div class="fi" style="width:40px">a</div><div class="fi" style="flex-basis: content">item</div><div class="fi" style="width:30px">c</div></div>
+</div>
+<div class="case"><div class="label">flex-basis: min-content</div>
+<div class="fx" style=""><div class="fi" style="width:40px">a</div><div class="fi" style="flex-basis: min-content">item</div><div class="fi" style="width:30px">c</div></div>
+</div>
+<div class="case"><div class="label">flex-basis: max-content</div>
+<div class="fx" style=""><div class="fi" style="width:40px">a</div><div class="fi" style="flex-basis: max-content">item</div><div class="fi" style="width:30px">c</div></div>
+</div>
+<div class="case"><div class="label">flex-basis: fit-content</div>
+<div class="fx" style=""><div class="fi" style="width:40px">a</div><div class="fi" style="flex-basis: fit-content">item</div><div class="fi" style="width:30px">c</div></div>
+</div>
+</body>
+</html>

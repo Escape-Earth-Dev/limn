@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>cascade-specificity</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+#i { background: #9d9; } .c.c.c { background: #f99; } div.c { color: #36c; } .c { color: #c00; } div div { border-color: #c0c; } .w div { border-color: #0cc; } :where(#i) { outline: 3px solid red; } :is(#i, .q) { outline: 2px solid #36c; } [id="i"] { padding: 10px; } #i { padding: 4px; }
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">id beats classes</div>
+<div class="w"><div id="i" class="c t">id</div></div>
+</div>
+<div class="case"><div class="label">type+class beats class</div>
+<div class="c t">class</div>
+</div>
+<div class="case"><div class="label">equal specificity: later wins</div>
+<div class="w"><div class="t">later</div></div>
+</div>
+</body>
+</html>

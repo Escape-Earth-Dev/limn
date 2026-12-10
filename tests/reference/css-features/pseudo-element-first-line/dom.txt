@@ -1,0 +1,88 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-feature-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "pseudo-element-first-line"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.f { width: 220px; } .f::first-line { color: #c00; font-weight: bold; letter-spacing: 1px; }
+.g::first-line { font-size: 20px; } .h::first-line { text-transform: uppercase; background: #ffd; } .w::first-line { word-spacing: 6px; color: #36c; }
+"
+|     "
+
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "::first-line"
+|       "
+"
+|       <p>
+|         class="t f"
+|         "The first formatted line of this paragraph is red and bold; the rest is normal text."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "font-size on the first line"
+|       "
+"
+|       <p>
+|         class="t f g"
+|         "Bigger first line then normal lines after it wrap."
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "first line of the first child block"
+|       "
+"
+|       <div>
+|         class="t f w"
+|         <p>
+|           "Nested paragraph first line inherits the pseudo element styles."
+|         <p>
+|           "Second paragraph."
+|       "
+"
+|     "
+
+
+"

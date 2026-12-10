@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><title>Popover</title><style>
+body { margin: 0; font: 16px Arial, sans-serif }
+button { position: absolute; width: 120px; height: 30px; font: 14px Arial }
+[popover] { width: 200px; height: 100px; margin: 0; padding: 0 }
+#p1 { left: 10px; top: 100px }
+#p2 { left: 300px; top: 100px }
+#p3 { left: 10px; top: 300px }
+[popover] button { position: absolute }
+</style></head><body>
+<button id="t1" popovertarget="p1" style="left: 10px; top: 10px">One</button>
+<button id="t2" popovertarget="p2" popovertargetaction="show" style="left: 150px; top: 10px">Two</button>
+<button id="t3" type="button" commandfor="p3" command="toggle-popover" style="left: 290px; top: 10px">Three</button>
+<button id="t4" type="button" style="left: 430px; top: 10px">Plain</button>
+<div id="p1" popover><button id="in1" style="left: 10px; top: 10px">Inside</button><button id="hide1" popovertarget="p1" popovertargetaction="hide" style="left: 10px; top: 50px">Hide</button></div>
+<div id="p2" popover>Two</div>
+<div id="p3" popover="manual">Manual</div>
+<script type="application/json" id="limn-input">[
+ {"click": [60, 25]},
+ {"click": [60, 125]},
+ {"click": [60, 25]},
+ {"click": [60, 25]},
+ {"click": [210, 25]},
+ {"click": [60, 25]},
+ {"click": [500, 500]},
+ {"click": [350, 25]},
+ {"click": [500, 500]},
+ {"key": "Escape"},
+ {"click": [350, 25]},
+ {"click": [60, 25]},
+ {"click": [60, 165]},
+ {"click": [60, 25]},
+ {"key": "Escape"},
+ {"move": [480, 25]}
+]</script>
+</body></html>

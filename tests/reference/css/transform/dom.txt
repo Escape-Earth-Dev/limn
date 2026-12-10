@@ -1,0 +1,248 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "transform"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+
+"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "transform: none"
+|       "
+"
+|       <div>
+|         class="c"
+|         style="height: 70px; padding: 10px 40px"
+|         <div>
+|           class="t"
+|           style="width: 80px; height: 30px; transform: none"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "transform: translate(10px, 5px)"
+|       "
+"
+|       <div>
+|         class="c"
+|         style="height: 70px; padding: 10px 40px"
+|         <div>
+|           class="t"
+|           style="width: 80px; height: 30px; transform: translate(10px, 5px)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "transform: rotate(15deg)"
+|       "
+"
+|       <div>
+|         class="c"
+|         style="height: 70px; padding: 10px 40px"
+|         <div>
+|           class="t"
+|           style="width: 80px; height: 30px; transform: rotate(15deg)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "transform: scale(1.2, 0.8)"
+|       "
+"
+|       <div>
+|         class="c"
+|         style="height: 70px; padding: 10px 40px"
+|         <div>
+|           class="t"
+|           style="width: 80px; height: 30px; transform: scale(1.2, 0.8)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "transform: skew(10deg, 5deg)"
+|       "
+"
+|       <div>
+|         class="c"
+|         style="height: 70px; padding: 10px 40px"
+|         <div>
+|           class="t"
+|           style="width: 80px; height: 30px; transform: skew(10deg, 5deg)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "transform: matrix(1, 0.2, -0.2, 1, 5, 0)"
+|       "
+"
+|       <div>
+|         class="c"
+|         style="height: 70px; padding: 10px 40px"
+|         <div>
+|           class="t"
+|           style="width: 80px; height: 30px; transform: matrix(1, 0.2, -0.2, 1, 5, 0)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "transform: rotate(45deg) translateX(10px)"
+|       "
+"
+|       <div>
+|         class="c"
+|         style="height: 70px; padding: 10px 40px"
+|         <div>
+|           class="t"
+|           style="width: 80px; height: 30px; transform: rotate(45deg) translateX(10px)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "transform: translate(-50%, 10%)"
+|       "
+"
+|       <div>
+|         class="c"
+|         style="height: 70px; padding: 10px 40px"
+|         <div>
+|           class="t"
+|           style="width: 80px; height: 30px; transform: translate(-50%, 10%)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "transform: perspective(100px) rotateY(30deg)"
+|       "
+"
+|       <div>
+|         class="c"
+|         style="height: 70px; padding: 10px 40px"
+|         <div>
+|           class="t"
+|           style="width: 80px; height: 30px; transform: perspective(100px) rotateY(30deg)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "transform: rotateX(40deg)"
+|       "
+"
+|       <div>
+|         class="c"
+|         style="height: 70px; padding: 10px 40px"
+|         <div>
+|           class="t"
+|           style="width: 80px; height: 30px; transform: rotateX(40deg)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "transform: scale3d(0.8, 0.8, 1) translateZ(10px)"
+|       "
+"
+|       <div>
+|         class="c"
+|         style="height: 70px; padding: 10px 40px"
+|         <div>
+|           class="t"
+|           style="width: 80px; height: 30px; transform: scale3d(0.8, 0.8, 1) translateZ(10px)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "transform: matrix3d(1,0,0,0, 0,1,0,0, 0,0,1,0, 10,5,0,1)"
+|       "
+"
+|       <div>
+|         class="c"
+|         style="height: 70px; padding: 10px 40px"
+|         <div>
+|           class="t"
+|           style="width: 80px; height: 30px; transform: matrix3d(1,0,0,0, 0,1,0,0, 0,0,1,0, 10,5,0,1)"
+|       "
+"
+|     "
+
+
+"

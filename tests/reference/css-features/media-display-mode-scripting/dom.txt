@@ -1,0 +1,146 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-feature-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "media-display-mode-scripting"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+@media (display-mode: browser) { .q0 { background: #9d9; } }
+@media (display-mode: standalone) { .q1 { background: #9d9; } }
+@media (scripting: none) { .q2 { background: #9d9; } }
+@media (scripting: enabled) { .q3 { background: #9d9; } }
+@media (update: fast) { .q4 { background: #9d9; } }
+@media (overflow-block: scroll) { .q5 { background: #9d9; } }
+@media (grid: 0) { .q6 { background: #9d9; } }
+"
+|     "
+
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "(display-mode: browser)"
+|       "
+"
+|       <div>
+|         class="t q0"
+|         "(display-mode: browser)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "(display-mode: standalone)"
+|       "
+"
+|       <div>
+|         class="t q1"
+|         "(display-mode: standalone)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "(scripting: none)"
+|       "
+"
+|       <div>
+|         class="t q2"
+|         "(scripting: none)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "(scripting: enabled)"
+|       "
+"
+|       <div>
+|         class="t q3"
+|         "(scripting: enabled)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "(update: fast)"
+|       "
+"
+|       <div>
+|         class="t q4"
+|         "(update: fast)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "(overflow-block: scroll)"
+|       "
+"
+|       <div>
+|         class="t q5"
+|         "(overflow-block: scroll)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "(grid: 0)"
+|       "
+"
+|       <div>
+|         class="t q6"
+|         "(grid: 0)"
+|       "
+"
+|     "
+
+
+"

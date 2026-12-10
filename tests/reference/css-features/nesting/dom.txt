@@ -1,0 +1,245 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-feature-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "nesting"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.n1 { color: #036; & .x { background: #9d9; } & > .row > em { color: #c00; } }
+.n2 { .x { background: #9cf; } span { border-color: #c00; } }
+.n3 { b { &.y { background: #fc9; } } }
+.n4 { & + .n4b { background: #ddf; } }
+.n5 { @media (min-width: 1px) { & .x { outline: 2px solid #c0c; } } }
+.n6 { em { .n6 & { text-decoration: underline; } } }
+.n7 { &:hover .x { color: red; } &:not(.never) span { font-style: italic; } }
+"
+|     "
+
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "& descendant and child"
+|       "
+"
+|       <div>
+|         class="n1"
+|         <div>
+|           class="row"
+|           <span>
+|             "a"
+|           <span>
+|             class="x"
+|             "b"
+|           <em>
+|             "c"
+|           <span>
+|             id="d"
+|             "d"
+|           <b>
+|             class="x y"
+|             "e"
+|           <span>
+|             "f"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "implicit & (relative selectors)"
+|       "
+"
+|       <div>
+|         class="n2"
+|         <div>
+|           class="row"
+|           <span>
+|             "a"
+|           <span>
+|             class="x"
+|             "b"
+|           <em>
+|             "c"
+|           <span>
+|             id="d"
+|             "d"
+|           <b>
+|             class="x y"
+|             "e"
+|           <span>
+|             "f"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "&.y compound"
+|       "
+"
+|       <div>
+|         class="n3"
+|         <div>
+|           class="row"
+|           <span>
+|             "a"
+|           <span>
+|             class="x"
+|             "b"
+|           <em>
+|             "c"
+|           <span>
+|             id="d"
+|             "d"
+|           <b>
+|             class="x y"
+|             "e"
+|           <span>
+|             "f"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "& + sibling"
+|       "
+"
+|       <div>
+|         class="n4"
+|         "a"
+|       <div>
+|         class="n4b"
+|         "sibling"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "nested @media"
+|       "
+"
+|       <div>
+|         class="n5"
+|         <div>
+|           class="row"
+|           <span>
+|             "a"
+|           <span>
+|             class="x"
+|             "b"
+|           <em>
+|             "c"
+|           <span>
+|             id="d"
+|             "d"
+|           <b>
+|             class="x y"
+|             "e"
+|           <span>
+|             "f"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "& in a later position"
+|       "
+"
+|       <div>
+|         class="n6"
+|         <div>
+|           class="row"
+|           <span>
+|             "a"
+|           <span>
+|             class="x"
+|             "b"
+|           <em>
+|             "c"
+|           <span>
+|             id="d"
+|             "d"
+|           <b>
+|             class="x y"
+|             "e"
+|           <span>
+|             "f"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "& with pseudo-classes"
+|       "
+"
+|       <div>
+|         class="n7"
+|         <div>
+|           class="row"
+|           <span>
+|             "a"
+|           <span>
+|             class="x"
+|             "b"
+|           <em>
+|             "c"
+|           <span>
+|             id="d"
+|             "d"
+|           <b>
+|             class="x y"
+|             "e"
+|           <span>
+|             "f"
+|       "
+"
+|     "
+
+
+"

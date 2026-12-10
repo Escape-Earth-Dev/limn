@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>at-import</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+
+</style>
+<style>@import url("assets/import-a.css");
+@import "assets/import-b.css" screen;
+@import url("assets/import-print.css") print;
+@import url("assets/import-layer.css") layer(imported);
+@import url("assets/import-supports.css") supports(display: grid);
+@import url("assets/import-supports-no.css") supports(display: nonsense);
+.i5 { background: #ddd; }</style>
+</head>
+<body>
+<div class="case"><div class="label">@import url()</div>
+<div class="t i1">a</div>
+</div>
+<div class="case"><div class="label">@import string with media</div>
+<div class="t i2">b</div>
+</div>
+<div class="case"><div class="label">@import print (not applied)</div>
+<div class="t i3">print</div>
+</div>
+<div class="case"><div class="label">@import layer() loses to unlayered</div>
+<div class="t i5">layer</div>
+</div>
+<div class="case"><div class="label">@import supports()</div>
+<div class="t i6">supports</div><div class="t i7">unsupported</div>
+</div>
+</body>
+</html>

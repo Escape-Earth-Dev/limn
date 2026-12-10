@@ -1,0 +1,41 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "hgroup"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <hgroup>
+|       <h1>
+|         "Main title"
+|       <p>
+|         "Subtitle paragraph in hgroup"
+|     "
+"
+|     <hgroup>
+|       <p>
+|         "Before"
+|       <h2>
+|         "Second"
+|       <p>
+|         "After"
+|     "
+"
+|     <hgroup>
+|       "Text only"
+|     "
+
+
+"

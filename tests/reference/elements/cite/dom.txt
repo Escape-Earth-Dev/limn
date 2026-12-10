@@ -1,0 +1,80 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "cite"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "Plain "
+|       <cite>
+|         "cite text"
+|       " plain."
+|     "
+"
+|     <p>
+|       <cite>
+|         "The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a wide sentence keeps going so that it wraps at narrow widths."
+|     "
+"
+|     <p>
+|       "Nested "
+|       <cite>
+|         "outer "
+|         <cite>
+|           "inner"
+|         " outer"
+|       " end."
+|     "
+"
+|     <p>
+|       "Empty "
+|       <cite>
+|       " element."
+|     "
+"
+|     <p>
+|       <b>
+|         "Bold "
+|         <cite>
+|           "cite"
+|       " "
+|       <i>
+|         "italic "
+|         <cite>
+|           "cite"
+|       " "
+|       <small>
+|         <cite>
+|           "small cite"
+|     "
+"
+|     <h2>
+|       "Heading with "
+|       <cite>
+|         "cite"
+|     "
+"
+|     <p>
+|       <cite>
+|         "cite with "
+|     <div>
+|       "a block inside"
+|     " continues"
+|     <p>
+|     "
+
+
+"

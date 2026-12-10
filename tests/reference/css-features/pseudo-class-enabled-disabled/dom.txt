@@ -1,0 +1,121 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-feature-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "pseudo-class-enabled-disabled"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+:enabled { outline: 2px solid #3a3; } :disabled { outline: 2px solid #c33; background: #fdd; } input, button, select, textarea { margin: 2px; }
+"
+|     "
+
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         ":enabled / :disabled"
+|       "
+"
+|       <input>
+|       " "
+|       <input>
+|         disabled=""
+|       " "
+|       <button>
+|         "b"
+|       " "
+|       <button>
+|         disabled=""
+|         "b"
+|       " "
+|       <select>
+|         <option>
+|           "o"
+|       " "
+|       <select>
+|         disabled=""
+|         <option>
+|           "o"
+|       " "
+|       <textarea>
+|         rows="1"
+|       " "
+|       <textarea>
+|         disabled=""
+|         rows="1"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "fieldset[disabled]"
+|       "
+"
+|       <fieldset>
+|         disabled=""
+|         <legend>
+|           <input>
+|             value="in legend"
+|         <input>
+|           value="inside"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "optgroup/option"
+|       "
+"
+|       <select>
+|         size="4"
+|         <optgroup>
+|           disabled=""
+|           label="g"
+|           <option>
+|             "a"
+|         <option>
+|           disabled=""
+|           "b"
+|         <option>
+|           "c"
+|       "
+"
+|     "
+
+
+"

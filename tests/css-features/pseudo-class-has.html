@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>pseudo-class-has</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.card { display: inline-block; width: 90px; margin: 2px; padding: 4px; border: 1px solid #999; }
+.card:has(img) { background: #9d9; }
+.card:has(> b) { border-color: #c00; border-width: 3px; }
+.card:has(+ .card em) { outline: 2px solid #33c; }
+h4:has(~ p) { color: #c00; }
+.card:not(:has(*)) { background: #fdd; }
+.wrap:has(.card:hover) { color: red; }
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">has(img), has(&gt; b), has(+ ...)</div>
+<div class="wrap"><div class="card">text</div><div class="card"><img src="../pages/assets/ghost.png" width="16" height="16"></div><div class="card"><b>bold</b></div><div class="card"><em>em</em></div><div class="card"><span><b>deep b</b></span></div></div>
+</div>
+<div class="case"><div class="label">h4:has(~ p)</div>
+<div><h4>heading</h4><p>para</p></div><div><h4>alone</h4></div>
+</div>
+</body>
+</html>

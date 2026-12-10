@@ -1,0 +1,84 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "h5"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <h5>
+|       "Heading level 5"
+|     "
+"
+|     <h5>
+|       "Heading 5 with "
+|       <b>
+|         "bold"
+|       ", "
+|       <i>
+|         "italic"
+|       ", "
+|       <small>
+|         "small"
+|       " and "
+|       <code>
+|         "code"
+|     "
+"
+|     <h5>
+|       "The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a wide sentence keeps going so that it wraps at narrow widths."
+|     "
+"
+|     <h5>
+|     "
+"
+|     <section>
+|       <h5>
+|         "h5 in section"
+|     "
+"
+|     <article>
+|       <section>
+|         <h5>
+|           "h5 in article section"
+|     "
+"
+|     <aside>
+|       <nav>
+|         <h5>
+|           "h5 in aside nav"
+|     "
+"
+|     <section>
+|       <section>
+|         <section>
+|           <h5>
+|             "h5 three sections deep"
+|     "
+"
+|     <h5>
+|       align="center"
+|       "Centered h5"
+|     "
+"
+|     <p>
+|       "text "
+|     <h5>
+|       "h5 closes p"
+|     " after"
+|     <p>
+|     "
+
+
+"

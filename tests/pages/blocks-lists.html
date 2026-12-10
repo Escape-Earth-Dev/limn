@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head><title>Blocks and lists</title></head>
+<body>
+<div><p>Paragraph whose top margin collapses through the div.</p></div>
+<div><div><div><h2>Deeply nested heading</h2></div></div></div>
+<p>Before empty blocks</p>
+<div></div>
+<p></p>
+<div><p></p></div>
+<blockquote><blockquote><p>Nested blockquotes</p></blockquote></blockquote>
+<figure><figure><figcaption>Nested figures</figcaption></figure></figure>
+<address>Address block<br>second line</address>
+<hr>
+<div><hr><hr></div>
+<section><article><aside><nav><header><footer><main><search><p>Many nested sectioning elements</p></search></main></footer></header></nav></aside></article></section>
+<dl>
+  <dt>Term</dt><dd>Definition</dd>
+  <dt>Term 2<dt>Term 3<dd>Def A<dd>Def B
+  <dd><dl><dt>Nested term<dd>Nested definition</dl>
+</dl>
+<h1>H1</h1><h2>H2</h2><h3>H3</h3><h4>H4</h4><h5>H5</h5><h6>H6</h6>
+<article><h1>H1 inside article</h1><section><h1>H1 inside section</h1></section></article>
+<ul>
+  <li>Disc item
+  <li>Second item with a long text that wraps onto several lines when the viewport is narrow enough to do so.
+  <li>Third item
+    <ul>
+      <li>Circle item
+        <ul>
+          <li>Square item
+            <ul><li>Square again (deeper)</ul>
+        </ul>
+      <li>Circle item 2
+    </ul>
+  <li><p>Item whose first child is a paragraph</p>
+  <li><div>Item whose first child is a div</div><div>and a second div</div>
+  <li>
+  <li><img src="assets/ghost.png" alt="" width="40" height="40"> item starting with an image
+</ul>
+<ol>
+  <li>One<li>Two<li>Three<li>Four<li>Five<li>Six<li>Seven<li>Eight<li>Nine<li>Ten<li>Eleven
+</ol>
+<ol start="99"><li>Ninety-nine<li>One hundred<li>One hundred one</ol>
+<ol reversed><li>Three<li>Two<li>One</ol>
+<ol reversed start="10"><li>Ten<li>Nine</ol>
+<ol start="-2"><li>Minus two<li>Minus one<li>Zero<li>One</ol>
+<ol><li>One<li value="10">Ten<li>Eleven<li value="3">Three<li>Four</ol>
+<ol type="a"><li>a<li>b<li>c</ol>
+<ol type="A" start="26"><li>Z<li>AA<li>AB</ol>
+<ol type="i" start="4"><li>iv<li>v<li>vi<li>vii<li>viii<li>ix</ol>
+<ol type="I" start="1999"><li>MCMXCIX<li>MM</ol>
+<ul type="square"><li>Square list</ul>
+<ul type="circle"><li>Circle list</ul>
+<ul><li type="square">Square item<li type="circle">Circle item<li>Default</ul>
+<menu><li>Menu item<li>Another menu item</menu>
+<ol><li>Ordered<ul><li>Nested unordered<ol><li>Nested ordered</ol></ul></ol>
+<ul><li>Item with<br>line breaks<br>inside</ul>
+<ol><li><h3>Heading in list item</h3><p>Paragraph</p></ol>
+<div>Text before list<ul><li>List item</ul>Text after list</div>
+<p>Last paragraph.</p>
+</body>
+</html>

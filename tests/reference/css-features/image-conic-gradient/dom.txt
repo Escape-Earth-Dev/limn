@@ -1,0 +1,112 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-feature-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "image-conic-gradient"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.im { width: 200px; height: 80px; margin: 2px 0; border: 1px solid #000; }
+"
+|     "
+
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "conic-gradient(red, yellow, green, blue, red)"
+|       "
+"
+|       <div>
+|         class="im"
+|         style="background-image: conic-gradient(red, yellow, green, blue, red)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "conic-gradient(from 90deg, red, blue)"
+|       "
+"
+|       <div>
+|         class="im"
+|         style="background-image: conic-gradient(from 90deg, red, blue)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "conic-gradient(at 25% 50%, #36c, #fc9)"
+|       "
+"
+|       <div>
+|         class="im"
+|         style="background-image: conic-gradient(at 25% 50%, #36c, #fc9)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "conic-gradient(red 0 25%, blue 25% 50%, green 50%)"
+|       "
+"
+|       <div>
+|         class="im"
+|         style="background-image: conic-gradient(red 0 25%, blue 25% 50%, green 50%)"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "conic-gradient(in oklch, red, blue)"
+|       "
+"
+|       <div>
+|         class="im"
+|         style="background-image: conic-gradient(in oklch, red, blue)"
+|       "
+"
+|     "
+
+
+"

@@ -1,0 +1,254 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "cursor"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+
+"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "cursor: auto"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="cursor: auto"
+|         "text"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "cursor: default"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="cursor: default"
+|         "text"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "cursor: pointer"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="cursor: pointer"
+|         "text"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "cursor: text"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="cursor: text"
+|         "text"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "cursor: move"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="cursor: move"
+|         "text"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "cursor: not-allowed"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="cursor: not-allowed"
+|         "text"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "cursor: grab"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="cursor: grab"
+|         "text"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "cursor: crosshair"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="cursor: crosshair"
+|         "text"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "cursor: wait"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="cursor: wait"
+|         "text"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "cursor: help"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="cursor: help"
+|         "text"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "cursor: zoom-in"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="cursor: zoom-in"
+|         "text"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "cursor: col-resize"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="cursor: col-resize"
+|         "text"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "cursor: none"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="cursor: none"
+|         "text"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "cursor: url(../pages/assets/element-arc.png) 4 4, pointer"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="cursor: url(../pages/assets/element-arc.png) 4 4, pointer"
+|         "text"
+|       "
+"
+|     "
+
+
+"

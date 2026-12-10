@@ -1,0 +1,24 @@
+<!doctype html>
+<html><head><title>Forms</title><style>
+body { margin: 0; font: 16px Arial, sans-serif }
+.f { position: absolute; left: 10px; width: 200px; height: 24px }
+</style></head><body>
+<form id="f1" action="#done">
+<input class="f" id="i1" name="q" value="start" style="top: 10px">
+<input class="f" type="checkbox" id="c1" name="c" style="top: 40px; width: 16px; height: 16px">
+<button class="f" id="sub" style="top: 70px">Submit</button>
+<button class="f" type="reset" id="res" style="top: 100px">Reset</button>
+<button class="f" type="button" id="plain" style="top: 130px">Plain</button>
+</form>
+<form id="f2" action="#f2"><input class="f" id="i2" style="top: 200px"></form>
+<script type="application/json" id="limn-input">[
+ {"click": [14, 52]},
+ {"click": [50, 142]},
+ {"click": [50, 112]},
+ {"click": [50, 82]},
+ {"click": [50, 22]},
+ {"key": "Enter"},
+ {"click": [50, 212]},
+ {"key": "Enter"}
+]</script>
+</body></html>

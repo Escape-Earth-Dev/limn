@@ -1,0 +1,53 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "footer"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <footer>
+|       "
+  "
+|       <h1>
+|         "Heading inside footer"
+|       "
+  "
+|       <p>
+|         "Paragraph inside footer. The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a wide sentence keeps going so that it wraps at narrow widths."
+|       "
+"
+|     "
+"
+|     <footer>
+|       "Bare text in footer"
+|     "
+"
+|     <footer>
+|     "
+"
+|     <footer>
+|       <footer>
+|         <h2>
+|           "Nested footer"
+|         <p>
+|           "Deeper text."
+|     "
+"
+|     <p>
+|       "After footer."
+|     "
+
+
+"

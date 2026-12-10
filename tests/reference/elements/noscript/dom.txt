@@ -1,0 +1,38 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "noscript"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "Scripting is disabled, so noscript content renders:"
+|     "
+"
+|     <noscript>
+|       <p>
+|         "This paragraph is inside noscript."
+|     "
+"
+|     <p>
+|       "Inline "
+|       <noscript>
+|         <b>
+|           "bold noscript"
+|       " text."
+|     "
+
+
+"

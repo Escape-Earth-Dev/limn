@@ -1,0 +1,148 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-feature-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "pseudo-element-before-after"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.g::before { content: "[" attr(data-x) "] "; color: #c00; }
+.g::after { content: " \2192  end"; background: #ffd; }
+.b::before { content: ""; display: block; height: 6px; background: #36c; }
+.i::after { content: url(../pages/assets/ghost.png); }
+.n::before { content: none; } .n::after { content: normal; }
+.q::before { content: open-quote; } .q::after { content: close-quote; }
+.f::before { content: "float"; float: right; background: #9cf; }
+.p::before { content: "abs"; position: absolute; right: 0; top: 0; background: #fc9; } .p { position: relative; }
+"
+|     "
+
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "strings, attr()"
+|       "
+"
+|       <div>
+|         class="t g"
+|         data-x="42"
+|         "generated"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "block ::before"
+|       "
+"
+|       <div>
+|         class="t b"
+|         "block"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "url() content"
+|       "
+"
+|       <div>
+|         class="t i"
+|         "image after"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "none / normal"
+|       "
+"
+|       <div>
+|         class="t n"
+|         "none"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "quotes"
+|       "
+"
+|       <div>
+|         class="t q"
+|         "quoted"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "floated"
+|       "
+"
+|       <div>
+|         class="t f"
+|         "floated before"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "positioned"
+|       "
+"
+|       <div>
+|         class="t p"
+|         "positioned before"
+|       "
+"
+|     "
+
+
+"

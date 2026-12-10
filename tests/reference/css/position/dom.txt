@@ -1,0 +1,124 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "position"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.2 Arial, sans-serif; }
+.c { position: relative; background: #eee; border: 1px solid #888; margin: 10px 0; padding: 10px; min-height: 60px; }
+.b { background: #cde; border: 2px solid #357; }
+.rel { position: relative; top: 10px; left: 20px; }
+.rel2 { position: relative; bottom: 5px; right: 10px; display: inline-block; }
+.relpct { position: relative; left: 10%; }
+.abs { position: absolute; top: 5px; right: 5px; width: 80px; }
+.abs2 { position: absolute; bottom: 0; left: 0; right: 0; height: 15px; background: #fd9; }
+.abs3 { position: absolute; left: 50%; top: 50%; width: 60px; height: 20px; margin-left: -30px; margin-top: -10px; background: #9c6; }
+.absstatic { position: absolute; background: #f9c; }
+.absauto { position: absolute; top: 10px; left: 10px; right: 10px; bottom: 10px; background: rgba(0,0,255,0.2); }
+.absmargin { position: absolute; left: 0; right: 0; width: 100px; margin: 0 auto; top: 30px; background: #c9f; }
+.nested { position: relative; margin-left: 40px; background: #fff; height: 40px; }
+.inner { position: absolute; left: 5px; top: 5px; width: 30px; height: 30px; background: #357; }
+.fixed { position: fixed; right: 10px; bottom: 10px; width: 50px; height: 50px; background: #c33; }
+.inline-cb { position: relative; background: #ffd; }
+.inline-cb .abs4 { position: absolute; left: 0; top: 20px; background: #6cf; white-space: nowrap; }
+"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="c"
+|       <div>
+|         class="b rel"
+|         "relative top 10 left 20"
+|       <span>
+|         class="b rel2"
+|         "relative inline-block"
+|     "
+"
+|     <div>
+|       class="c"
+|       <div>
+|         class="b relpct"
+|         "relative left 10%"
+|     "
+"
+|     <div>
+|       class="c"
+|       <div>
+|         class="b abs"
+|         "absolute top right"
+|       <div>
+|         class="abs2"
+|       "content"
+|     "
+"
+|     <div>
+|       class="c"
+|       <div>
+|         class="abs3"
+|       "centered with negative margins"
+|     "
+"
+|     <div>
+|       class="c"
+|       "text before "
+|       <span>
+|         class="absstatic"
+|         "absolute at its static position"
+|       " text after"
+|     "
+"
+|     <div>
+|       class="c"
+|       style="height: 60px"
+|       <div>
+|         class="absauto"
+|       "stretched by insets"
+|     "
+"
+|     <div>
+|       class="c"
+|       <div>
+|         class="absmargin"
+|         "auto margins center"
+|     "
+"
+|     <div>
+|       class="c"
+|       <div>
+|         class="nested"
+|         <div>
+|           class="inner"
+|     "
+"
+|     <p>
+|       "Some text "
+|       <span>
+|         class="inline-cb"
+|         "relatively positioned inline "
+|         <span>
+|           class="abs4"
+|           "abs inside inline"
+|       " continues here."
+|     "
+"
+|     <div>
+|       class="fixed"
+|     "
+
+
+"

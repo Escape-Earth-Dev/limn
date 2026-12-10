@@ -1,0 +1,89 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "abbr"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "Plain "
+|       <abbr>
+|         "abbr text"
+|       " plain."
+|     "
+"
+|     <p>
+|       <abbr>
+|         "The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a wide sentence keeps going so that it wraps at narrow widths."
+|     "
+"
+|     <p>
+|       "Nested "
+|       <abbr>
+|         "outer "
+|         <abbr>
+|           "inner"
+|         " outer"
+|       " end."
+|     "
+"
+|     <p>
+|       "Empty "
+|       <abbr>
+|       " element."
+|     "
+"
+|     <p>
+|       <b>
+|         "Bold "
+|         <abbr>
+|           "abbr"
+|       " "
+|       <i>
+|         "italic "
+|         <abbr>
+|           "abbr"
+|       " "
+|       <small>
+|         <abbr>
+|           "small abbr"
+|     "
+"
+|     <h2>
+|       "Heading with "
+|       <abbr>
+|         "abbr"
+|     "
+"
+|     <p>
+|       <abbr>
+|         "abbr with "
+|     <div>
+|       "a block inside"
+|     " continues"
+|     <p>
+|     "
+"
+|     <p>
+|       <abbr>
+|         title="HyperText Markup Language"
+|         "HTML"
+|       " and "
+|       <abbr>
+|         "no title"
+|     "
+
+
+"

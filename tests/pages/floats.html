@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Floats (legacy align attributes)</title>
+</head>
+<body>
+<h2>Left float with wrapping text</h2>
+<p><img src="assets/ghost.png" width="64" height="64" align="left" alt="">The ghost floats to the left and this paragraph flows around it. The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly. Once the text passes the bottom of the image the lines use the full width again, which is easy to see at narrow widths.</p>
+
+<h2>Right float</h2>
+<p><img src="assets/ship.png" width="80" height="48" align="right" alt="">A ship on the right. Lines are shortened on the right side while the float is beside them. Sphinx of black quartz, judge my vow; pack my box with five dozen liquor jugs.</p>
+
+<h2>Two floats side by side</h2>
+<p><img src="assets/helmet.png" width="40" height="40" align="left" alt=""><img src="assets/gauntlets.png" width="40" height="40" align="left" alt=""><img src="assets/legs.png" width="40" height="40" align="right" alt="">Three floats: two on the left stacked side by side, one on the right. Text fills the remaining space between them and continues below.</p>
+
+<h2>Clearing</h2>
+<p><img src="assets/chest.png" width="48" height="72" align="left" alt="">Short text.<br clear="all">This line starts below the float because of br clear=all.</p>
+<p><img src="assets/cloak.png" width="48" height="48" align="right" alt="">Right float.<br clear="left">clear=left does not move below a right float.<br clear="right">clear=right does.</p>
+
+<h2>Float followed by blocks</h2>
+<img src="assets/sparrow.png" width="72" height="90" align="left" alt="">
+<p>A paragraph after a float that was a sibling of the paragraphs. Its lines are shortened.</p>
+<p>A second paragraph, still beside the float for a while.</p>
+<ul><li>List item beside a float</li><li>Another item</li></ul>
+<p>Paragraph that may extend past the float at wide widths and wraps at narrow widths so we can check the transition below the float bottom.</p>
+
+<h2>Float in a list item</h2>
+<ul>
+  <li><img src="assets/emblem.png" width="32" height="32" align="left" alt="">Item with a floated emblem and some text that wraps beside it at narrow widths.</li>
+  <li>Next item</li>
+</ul>
+
+<h2>Floated tables</h2>
+<table align="left" border="1"><tr><td>Left table</td></tr><tr><td>row 2</td></tr></table>
+<p>Text beside a left-floated table. The table has two rows so it is taller than one line of text.</p>
+<table align="right" border="1" width="120"><tr><td>Right table 120</td></tr></table>
+<table border="1"><tr><td>Normal table beside the right float</td></tr></table>
+<p>After the tables.</p>
+
+<h2>Float inside a table cell</h2>
+<table border="1" width="100%"><tr><td><img src="assets/ghost.png" width="30" height="50" align="right" alt="">Cell text next to a float; the cell grows to contain the float.</td><td>Other cell</td></tr></table>
+
+<h2>Mid-line float</h2>
+<p>Text before <img src="assets/ship.png" width="40" height="40" align="left" alt=""> the float and text after it continuing for a while so that it wraps.</p>
+
+<h2>Wide float moves down</h2>
+<p><img src="assets/helmet.png" width="200" height="30" align="left" alt=""><img src="assets/legs.png" width="200" height="30" align="left" alt="">Two wide floats: at narrow widths the second one moves below the first.</p>
+
+<div align="center"><img src="assets/ghost.png" width="40" height="40" align="right" alt="">Centered text with a right float.</div>
+<hr>
+<p>The end.</p>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>media-aspect-ratio-orientation</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+@media (orientation: portrait) { .q0 { background: #9d9; } }
+@media (orientation: landscape) { .q1 { background: #9d9; } }
+@media (min-aspect-ratio: 1/1) { .q2 { background: #9d9; } }
+@media (max-aspect-ratio: 1/2) { .q3 { background: #9d9; } }
+@media (aspect-ratio > 0.5) { .q4 { background: #9d9; } }
+@media (aspect-ratio: 16/9) { .q5 { background: #9d9; } }
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">(orientation: portrait)</div>
+<div class="t q0">(orientation: portrait)</div>
+</div>
+<div class="case"><div class="label">(orientation: landscape)</div>
+<div class="t q1">(orientation: landscape)</div>
+</div>
+<div class="case"><div class="label">(min-aspect-ratio: 1/1)</div>
+<div class="t q2">(min-aspect-ratio: 1/1)</div>
+</div>
+<div class="case"><div class="label">(max-aspect-ratio: 1/2)</div>
+<div class="t q3">(max-aspect-ratio: 1/2)</div>
+</div>
+<div class="case"><div class="label">(aspect-ratio &gt; 0.5)</div>
+<div class="t q4">(aspect-ratio &gt; 0.5)</div>
+</div>
+<div class="case"><div class="label">(aspect-ratio: 16/9)</div>
+<div class="t q5">(aspect-ratio: 16/9)</div>
+</div>
+</body>
+</html>

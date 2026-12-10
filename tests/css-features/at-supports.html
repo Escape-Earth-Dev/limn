@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>at-supports</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+@supports (display: grid) { .s1 { background: #9d9; } }
+@supports (display: nonsense) { .s2 { background: #f99; } }
+@supports not (display: nonsense) { .s3 { background: #9d9; } }
+@supports (display: flex) and (gap: 1px) { .s4 { background: #9d9; } }
+@supports (display: nonsense) or (color: red) { .s5 { background: #9d9; } }
+@supports selector(:has(a)) { .s6 { background: #9d9; } }
+@supports selector(:nonsense) { .s7 { background: #f99; } }
+@supports (--custom: anything) { .s8 { background: #9d9; } }
+@supports font-tech(color-COLRv1) { .s9 { outline: 2px solid #36c; } }
+@supports (accent-color: red) { .s10 { background: #9d9; } }
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">s1 grid</div>
+<div class="t s1">s1 grid</div>
+</div>
+<div class="case"><div class="label">s2 nonsense</div>
+<div class="t s2">s2 nonsense</div>
+</div>
+<div class="case"><div class="label">s3 not</div>
+<div class="t s3">s3 not</div>
+</div>
+<div class="case"><div class="label">s4 and</div>
+<div class="t s4">s4 and</div>
+</div>
+<div class="case"><div class="label">s5 or</div>
+<div class="t s5">s5 or</div>
+</div>
+<div class="case"><div class="label">s6 selector(:has)</div>
+<div class="t s6">s6 selector(:has)</div>
+</div>
+<div class="case"><div class="label">s7 selector(:nonsense)</div>
+<div class="t s7">s7 selector(:nonsense)</div>
+</div>
+<div class="case"><div class="label">s8 custom property</div>
+<div class="t s8">s8 custom property</div>
+</div>
+<div class="case"><div class="label">s9 font-tech()</div>
+<div class="t s9">s9 font-tech()</div>
+</div>
+<div class="case"><div class="label">s10 accent-color</div>
+<div class="t s10">s10 accent-color</div>
+</div>
+</body>
+</html>

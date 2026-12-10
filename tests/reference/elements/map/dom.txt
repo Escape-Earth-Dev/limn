@@ -1,0 +1,47 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "map"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <map>
+|       name="nav"
+|       <area>
+|         coords="0,0,10,10"
+|         href="#"
+|         shape="rect"
+|     "
+"
+|     <p>
+|       "Map with text "
+|       <map>
+|         name="t"
+|         "map text "
+|         <b>
+|           "bold"
+|       " after."
+|     "
+"
+|     <img>
+|       alt=""
+|       height="32"
+|       src="../pages/assets/ghost.png"
+|       usemap="#nav"
+|       width="32"
+|     "
+
+
+"

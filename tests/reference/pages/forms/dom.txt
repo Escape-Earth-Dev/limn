@@ -1,0 +1,374 @@
+| <!DOCTYPE html>
+| <html>
+|   <head>
+|     <title>
+|       "Forms"
+|   "
+"
+|   <body>
+|     "
+"
+|     <form>
+|       "
+"
+|       <p>
+|         "Text: "
+|         <input>
+|         " "
+|         <input>
+|           type="text"
+|           value="value"
+|         " "
+|         <input>
+|           size="5"
+|         " "
+|         <input>
+|           size="60"
+|         " "
+|         <input>
+|           placeholder="Placeholder text"
+|       "
+"
+|       <p>
+|         "Types: "
+|         <input>
+|           type="password"
+|           value="secret"
+|         " "
+|         <input>
+|           type="email"
+|         " "
+|         <input>
+|           type="url"
+|         " "
+|         <input>
+|           type="tel"
+|         " "
+|         <input>
+|           type="search"
+|       "
+"
+|       <p>
+|         "Number: "
+|         <input>
+|           type="number"
+|           value="42"
+|         " Date: "
+|         <input>
+|           type="date"
+|         " Time: "
+|         <input>
+|           type="time"
+|       "
+"
+|       <p>
+|         "Range: "
+|         <input>
+|           type="range"
+|         " Color: "
+|         <input>
+|           type="color"
+|         " File: "
+|         <input>
+|           type="file"
+|       "
+"
+|       <p>
+|         "Checkboxes: "
+|         <input>
+|           type="checkbox"
+|         " "
+|         <input>
+|           checked=""
+|           type="checkbox"
+|         " "
+|         <input>
+|           disabled=""
+|           type="checkbox"
+|         " "
+|         <input>
+|           checked=""
+|           disabled=""
+|           type="checkbox"
+|       "
+"
+|       <p>
+|         "Radios: "
+|         <input>
+|           name="r"
+|           type="radio"
+|         " "
+|         <input>
+|           checked=""
+|           name="r"
+|           type="radio"
+|         " "
+|         <input>
+|           disabled=""
+|           type="radio"
+|       "
+"
+|       <p>
+|         "Buttons: "
+|         <input>
+|           type="submit"
+|         " "
+|         <input>
+|           type="reset"
+|         " "
+|         <input>
+|           type="button"
+|         " "
+|         <input>
+|           type="button"
+|           value="Labelled"
+|         " "
+|         <button>
+|           "Button"
+|         " "
+|         <button>
+|           disabled=""
+|           "Disabled"
+|         " "
+|         <button>
+|           <b>
+|             "Bold"
+|           " "
+|           <i>
+|             "markup"
+|       "
+"
+|       <p>
+|         "Button with block content: "
+|         <button>
+|           <div>
+|             "Div inside"
+|           <div>
+|             "two lines"
+|         " and "
+|         <button>
+|           <img>
+|             alt=""
+|             height="24"
+|             src="assets/ghost.png"
+|             width="24"
+|       "
+"
+|       <p>
+|         "Empty button "
+|         <button>
+|         " and empty value "
+|         <input>
+|           type="button"
+|           value=""
+|         " end."
+|       "
+"
+|       <p>
+|         "Select: "
+|         <select>
+|           <option>
+|             "Short"
+|           <option>
+|             "A much longer option label"
+|         "
+  "
+|         <select>
+|           <option>
+|             label="Label attr"
+|             "Text ignored"
+|         "
+  "
+|         <select>
+|           <optgroup>
+|             label="Group"
+|             <option>
+|               "In group"
+|           <option>
+|             selected=""
+|             "Selected option"
+|         "
+  "
+|         <select>
+|           disabled=""
+|           <option>
+|             "Disabled select"
+|         "
+  "
+|         <select>
+|           <option>
+|             "   Spaces   collapse   "
+|         "
+  "
+|         <select>
+|       "
+"
+|       <p>
+|         "List boxes: "
+|         <select>
+|           multiple=""
+|           <option>
+|             "One"
+|           <option>
+|             "Two"
+|           <option>
+|             "Three"
+|           <option>
+|             "Four"
+|           <option>
+|             "Five"
+|         "
+  "
+|         <select>
+|           size="3"
+|           <option>
+|             "A"
+|           <option>
+|             "B"
+|           <option>
+|             "C"
+|           <option>
+|             "D"
+|         "
+  "
+|         <select>
+|           multiple=""
+|           size="2"
+|           <option>
+|             selected=""
+|             "X"
+|           <option>
+|             selected=""
+|             "Y"
+|       "
+"
+|       <p>
+|         "Textareas: "
+|         <textarea>
+|         " "
+|         <textarea>
+|           cols="10"
+|           rows="1"
+|           "One row"
+|         " "
+|         <textarea>
+|           cols="30"
+|           rows="5"
+|           "Five rows
+second line
+third line"
+|         " "
+|         <textarea>
+|           disabled=""
+|           "Disabled"
+|       "
+"
+|       <p>
+|         "Meters: "
+|         <meter>
+|           value="0.2"
+|         " "
+|         <meter>
+|           value="0.8"
+|         " "
+|         <meter>
+|           high="70"
+|           low="30"
+|           max="100"
+|           min="0"
+|           optimum="90"
+|           value="20"
+|         " "
+|         <meter>
+|           high="70"
+|           low="30"
+|           max="100"
+|           min="0"
+|           optimum="90"
+|           value="50"
+|       "
+"
+|       <p>
+|         "Progress: "
+|         <progress>
+|         " "
+|         <progress>
+|           max="100"
+|           value="25"
+|         " "
+|         <progress>
+|           value="1"
+|       "
+"
+|       <p>
+|         "Output: "
+|         <output>
+|           "42"
+|         " and label "
+|         <label>
+|           "Labelled "
+|           <input>
+|         " "
+|         <label>
+|           for="x"
+|           "For"
+|         " "
+|         <input>
+|           id="x"
+|       "
+"
+|       <fieldset>
+|         "
+  "
+|         <legend>
+|           "Legend"
+|         "
+  Fieldset content directly in the fieldset.
+  "
+|         <fieldset>
+|           <legend>
+|             "Nested legend with a much longer text than usual so it might wrap"
+|           "Nested fieldset"
+|         "
+"
+|       "
+"
+|       <fieldset>
+|         <p>
+|           "Fieldset without legend"
+|       "
+"
+|       <fieldset>
+|         <legend>
+|         "Empty legend"
+|       "
+"
+|       <fieldset>
+|         <legend>
+|           <b>
+|             "Bold"
+|           " legend"
+|         <legend>
+|           "Second legend is normal content"
+|       "
+"
+|       <p>
+|         <input>
+|           alt="Image input"
+|           height="32"
+|           src="assets/ghost.png"
+|           type="image"
+|           width="32"
+|         " image input"
+|       "
+"
+|       <p>
+|         "Long text input in a narrow viewport: "
+|         <input>
+|           size="80"
+|       "
+"
+|     "
+
+
+"

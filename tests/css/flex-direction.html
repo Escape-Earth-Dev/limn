@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-tests.mjs">
+<title>flex-direction</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+
+</style>
+</head>
+<body>
+<div class="case"><div class="label">flex-direction: row</div>
+<div class="fx" style="flex-direction: row"><div class="fi" style="width:40px">a</div><div class="fi" style="width:70px;height:30px">bb</div><div class="fi">ccc</div><div class="fi" style="width:50px">dddd</div></div>
+</div>
+<div class="case"><div class="label">flex-direction: row-reverse</div>
+<div class="fx" style="flex-direction: row-reverse"><div class="fi" style="width:40px">a</div><div class="fi" style="width:70px;height:30px">bb</div><div class="fi">ccc</div><div class="fi" style="width:50px">dddd</div></div>
+</div>
+<div class="case"><div class="label">flex-direction: column</div>
+<div class="fx" style="flex-direction: column"><div class="fi" style="width:40px">a</div><div class="fi" style="width:70px;height:30px">bb</div><div class="fi">ccc</div><div class="fi" style="width:50px">dddd</div></div>
+</div>
+<div class="case"><div class="label">flex-direction: column-reverse</div>
+<div class="fx" style="flex-direction: column-reverse"><div class="fi" style="width:40px">a</div><div class="fi" style="width:70px;height:30px">bb</div><div class="fi">ccc</div><div class="fi" style="width:50px">dddd</div></div>
+</div>
+</body>
+</html>

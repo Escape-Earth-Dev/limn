@@ -1,0 +1,72 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "div"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       "Simple div"
+|     "
+"
+|     <div>
+|       "The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a wide sentence keeps going so that it wraps at narrow widths."
+|     "
+"
+|     <div>
+|     "
+"
+|     <div>
+|       <div>
+|         <div>
+|           "Nested divs"
+|     "
+"
+|     <div>
+|       "Text "
+|       <div>
+|         "block in block"
+|       " more text"
+|     "
+"
+|     <div>
+|       align="center"
+|       "Centered div"
+|       <div>
+|         "child inherits"
+|     "
+"
+|     <div>
+|       align="right"
+|       "Right div"
+|     "
+"
+|     <div>
+|       hidden=""
+|       "Hidden div"
+|     "
+"
+|     <div>
+|       "Inline "
+|       <span>
+|         "span "
+|         <div>
+|           "div inside span"
+|         " span end"
+|       " end"
+|     "
+
+
+"

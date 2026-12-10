@@ -1,0 +1,182 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-feature-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "unit-viewport-variants"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.L { height: 10px; background: #36c; margin: 2px 0; } 
+"
+|     "
+
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "width: 10svw"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: 10svw"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "width: 10lvw"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: 10lvw"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "width: 10dvw"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: 10dvw"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "width: 10svh"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: 10svh"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "width: 10lvh"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: 10lvh"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "width: 10dvh"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: 10dvh"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "width: 10vi"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: 10vi"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "width: 10vb"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: 10vb"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "width: 10svmin"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: 10svmin"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "width: 10dvmax"
+|       "
+"
+|       <div>
+|         class="L"
+|         style="width: 10dvmax"
+|       "
+"
+|     "
+
+
+"

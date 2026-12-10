@@ -1,0 +1,129 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "transform-box"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+
+"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "transform-box: view-box"
+|       "
+"
+|       <div>
+|         class="c"
+|         style="height: 70px; padding: 10px 40px"
+|         <div>
+|           class="t"
+|           style="width: 80px; height: 30px; transform: rotate(10deg); transform-origin: 0 0; padding: 10px; transform-box: view-box"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "transform-box: content-box"
+|       "
+"
+|       <div>
+|         class="c"
+|         style="height: 70px; padding: 10px 40px"
+|         <div>
+|           class="t"
+|           style="width: 80px; height: 30px; transform: rotate(10deg); transform-origin: 0 0; padding: 10px; transform-box: content-box"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "transform-box: border-box"
+|       "
+"
+|       <div>
+|         class="c"
+|         style="height: 70px; padding: 10px 40px"
+|         <div>
+|           class="t"
+|           style="width: 80px; height: 30px; transform: rotate(10deg); transform-origin: 0 0; padding: 10px; transform-box: border-box"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "transform-box: fill-box"
+|       "
+"
+|       <div>
+|         class="c"
+|         style="height: 70px; padding: 10px 40px"
+|         <div>
+|           class="t"
+|           style="width: 80px; height: 30px; transform: rotate(10deg); transform-origin: 0 0; padding: 10px; transform-box: fill-box"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "transform-box: stroke-box"
+|       "
+"
+|       <div>
+|         class="c"
+|         style="height: 70px; padding: 10px 40px"
+|         <div>
+|           class="t"
+|           style="width: 80px; height: 30px; transform: rotate(10deg); transform-origin: 0 0; padding: 10px; transform-box: stroke-box"
+|       "
+"
+|     "
+
+
+"

@@ -1,0 +1,156 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "white-space"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+
+"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "white-space: normal"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="width: 260px; white-space: normal"
+|         "  leading   spaces
+ and a newline  and   tabs	here  that run on beyond the width of the box "
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "white-space: pre"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="width: 260px; white-space: pre"
+|         "  leading   spaces
+ and a newline  and   tabs	here  that run on beyond the width of the box "
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "white-space: nowrap"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="width: 260px; white-space: nowrap"
+|         "  leading   spaces
+ and a newline  and   tabs	here  that run on beyond the width of the box "
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "white-space: pre-wrap"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="width: 260px; white-space: pre-wrap"
+|         "  leading   spaces
+ and a newline  and   tabs	here  that run on beyond the width of the box "
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "white-space: pre-line"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="width: 260px; white-space: pre-line"
+|         "  leading   spaces
+ and a newline  and   tabs	here  that run on beyond the width of the box "
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "white-space: break-spaces"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="width: 260px; white-space: break-spaces"
+|         "  leading   spaces
+ and a newline  and   tabs	here  that run on beyond the width of the box "
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "white-space: preserve nowrap"
+|       "
+"
+|       <div>
+|         class="t"
+|         style="width: 260px; white-space: preserve nowrap"
+|         "  leading   spaces
+ and a newline  and   tabs	here  that run on beyond the width of the box "
+|       "
+"
+|     "
+
+
+"

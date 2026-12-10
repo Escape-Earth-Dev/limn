@@ -1,0 +1,39 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "embed"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <embed>
+|     "
+"
+|     <p>
+|       "Inline "
+|       <embed>
+|         height="50"
+|         width="100"
+|       " embed."
+|     "
+"
+|     <embed>
+|       height="60"
+|       src="x.swf"
+|       type="application/x-shockwave-flash"
+|       width="120"
+|     "
+
+
+"

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>color-rgb-hsl</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.sw { display: inline-block; width: 60px; height: 24px; margin: 2px; border: 1px solid #000; vertical-align: top; }
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">rgb(255, 0, 0)</div>
+<span class="sw" style="background-color: rgb(255, 0, 0)"></span><span class="sw" style="color: rgb(255, 0, 0); border-color: currentcolor; border-width: 4px"></span>
+</div>
+<div class="case"><div class="label">rgba(0, 128, 0, 0.5)</div>
+<span class="sw" style="background-color: rgba(0, 128, 0, 0.5)"></span><span class="sw" style="color: rgba(0, 128, 0, 0.5); border-color: currentcolor; border-width: 4px"></span>
+</div>
+<div class="case"><div class="label">rgb(0 0 255 / 50%)</div>
+<span class="sw" style="background-color: rgb(0 0 255 / 50%)"></span><span class="sw" style="color: rgb(0 0 255 / 50%); border-color: currentcolor; border-width: 4px"></span>
+</div>
+<div class="case"><div class="label">rgb(10% 50% 90%)</div>
+<span class="sw" style="background-color: rgb(10% 50% 90%)"></span><span class="sw" style="color: rgb(10% 50% 90%); border-color: currentcolor; border-width: 4px"></span>
+</div>
+<div class="case"><div class="label">rgb(300 -20 128)</div>
+<span class="sw" style="background-color: rgb(300 -20 128)"></span><span class="sw" style="color: rgb(300 -20 128); border-color: currentcolor; border-width: 4px"></span>
+</div>
+<div class="case"><div class="label">hsl(120, 100%, 25%)</div>
+<span class="sw" style="background-color: hsl(120, 100%, 25%)"></span><span class="sw" style="color: hsl(120, 100%, 25%); border-color: currentcolor; border-width: 4px"></span>
+</div>
+<div class="case"><div class="label">hsla(240 100% 50% / 0.3)</div>
+<span class="sw" style="background-color: hsla(240 100% 50% / 0.3)"></span><span class="sw" style="color: hsla(240 100% 50% / 0.3); border-color: currentcolor; border-width: 4px"></span>
+</div>
+<div class="case"><div class="label">hsl(30deg 80% 60%)</div>
+<span class="sw" style="background-color: hsl(30deg 80% 60%)"></span><span class="sw" style="color: hsl(30deg 80% 60%); border-color: currentcolor; border-width: 4px"></span>
+</div>
+<div class="case"><div class="label">hsl(0.5turn 50% 50%)</div>
+<span class="sw" style="background-color: hsl(0.5turn 50% 50%)"></span><span class="sw" style="color: hsl(0.5turn 50% 50%); border-color: currentcolor; border-width: 4px"></span>
+</div>
+<div class="case"><div class="label">rgb(none 128 255)</div>
+<span class="sw" style="background-color: rgb(none 128 255)"></span><span class="sw" style="color: rgb(none 128 255); border-color: currentcolor; border-width: 4px"></span>
+</div>
+</body>
+</html>

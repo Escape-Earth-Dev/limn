@@ -1,0 +1,172 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-feature-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "at-counter-style"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+@counter-style thumbs { system: cyclic; symbols: "\1F44D"; suffix: " "; }
+@counter-style abc { system: alphabetic; symbols: a b c; suffix: ") "; }
+@counter-style roman-paren { system: extends upper-roman; prefix: "("; suffix: ") "; }
+@counter-style fixed3 { system: fixed 3; symbols: x y z; }
+@counter-style addi { system: additive; additive-symbols: 10 X, 5 V, 1 I; }
+.c1 { list-style: thumbs; } .c2 { list-style: abc; } .c3 { list-style: roman-paren; } .c4 { list-style: fixed3; } .c5 { list-style: addi; }
+"
+|     "
+
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "c1 cyclic"
+|       "
+"
+|       <ol>
+|         class="c1"
+|         <li>
+|           "one"
+|         <li>
+|           "two"
+|         <li>
+|           "three"
+|         <li>
+|           "four"
+|         <li>
+|           "five"
+|         <li>
+|           "six"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "c2 alphabetic"
+|       "
+"
+|       <ol>
+|         class="c2"
+|         <li>
+|           "one"
+|         <li>
+|           "two"
+|         <li>
+|           "three"
+|         <li>
+|           "four"
+|         <li>
+|           "five"
+|         <li>
+|           "six"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "c3 extends"
+|       "
+"
+|       <ol>
+|         class="c3"
+|         <li>
+|           "one"
+|         <li>
+|           "two"
+|         <li>
+|           "three"
+|         <li>
+|           "four"
+|         <li>
+|           "five"
+|         <li>
+|           "six"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "c4 fixed"
+|       "
+"
+|       <ol>
+|         class="c4"
+|         <li>
+|           "one"
+|         <li>
+|           "two"
+|         <li>
+|           "three"
+|         <li>
+|           "four"
+|         <li>
+|           "five"
+|         <li>
+|           "six"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "c5 additive"
+|       "
+"
+|       <ol>
+|         class="c5"
+|         <li>
+|           "one"
+|         <li>
+|           "two"
+|         <li>
+|           "three"
+|         <li>
+|           "four"
+|         <li>
+|           "five"
+|         <li>
+|           "six"
+|       "
+"
+|     "
+
+
+"

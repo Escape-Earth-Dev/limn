@@ -1,0 +1,63 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "th"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <table>
+|       border="1"
+|       <tbody>
+|         <tr>
+|           <th>
+|             "Header"
+|           <th>
+|             "Header 2"
+|         <tr>
+|           <td>
+|             "cell xxxxxxxxxxx"
+|           <td>
+|             "cell"
+|     "
+"
+|     <table>
+|       border="1"
+|       <tbody>
+|         <tr>
+|           <th>
+|             align="left"
+|             "left th xxxxxxxxx"
+|         <tr>
+|           <td>
+|             "xxxxxxxxxxxxxxxxxxxxxxxx"
+|     "
+"
+|     <table>
+|       border="1"
+|       <tbody>
+|         <tr>
+|           <th>
+|             scope="row"
+|             "Row header"
+|           <td>
+|             "value"
+|         <tr>
+|           <th>
+|           <td>
+|             "empty th"
+|     "
+
+
+"

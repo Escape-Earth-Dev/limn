@@ -1,0 +1,2 @@
+/* Only applies to print media; never matches the screen run. */
+body { display: none; }

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>fn-filter</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.f { width: 80px; height: 30px; display: inline-block; margin: 6px; background: linear-gradient(90deg, #c33, #36c); }
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">blur(2px)</div>
+<div class="f" style="filter: blur(2px)"></div>
+</div>
+<div class="case"><div class="label">brightness(1.5)</div>
+<div class="f" style="filter: brightness(1.5)"></div>
+</div>
+<div class="case"><div class="label">contrast(0.4)</div>
+<div class="f" style="filter: contrast(0.4)"></div>
+</div>
+<div class="case"><div class="label">drop-shadow(3px 3px 2px #000)</div>
+<div class="f" style="filter: drop-shadow(3px 3px 2px #000)"></div>
+</div>
+<div class="case"><div class="label">grayscale(1)</div>
+<div class="f" style="filter: grayscale(1)"></div>
+</div>
+<div class="case"><div class="label">hue-rotate(90deg)</div>
+<div class="f" style="filter: hue-rotate(90deg)"></div>
+</div>
+<div class="case"><div class="label">invert(0.8)</div>
+<div class="f" style="filter: invert(0.8)"></div>
+</div>
+<div class="case"><div class="label">opacity(0.4)</div>
+<div class="f" style="filter: opacity(0.4)"></div>
+</div>
+<div class="case"><div class="label">saturate(3)</div>
+<div class="f" style="filter: saturate(3)"></div>
+</div>
+<div class="case"><div class="label">sepia(1)</div>
+<div class="f" style="filter: sepia(1)"></div>
+</div>
+<div class="case"><div class="label">grayscale(0.5) blur(1px)</div>
+<div class="f" style="filter: grayscale(0.5) blur(1px)"></div>
+</div>
+</body>
+</html>

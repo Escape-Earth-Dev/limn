@@ -1,0 +1,87 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "output"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "Plain "
+|       <output>
+|         "output text"
+|       " plain."
+|     "
+"
+|     <p>
+|       <output>
+|         "The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a wide sentence keeps going so that it wraps at narrow widths."
+|     "
+"
+|     <p>
+|       "Nested "
+|       <output>
+|         "outer "
+|         <output>
+|           "inner"
+|         " outer"
+|       " end."
+|     "
+"
+|     <p>
+|       "Empty "
+|       <output>
+|       " element."
+|     "
+"
+|     <p>
+|       <b>
+|         "Bold "
+|         <output>
+|           "output"
+|       " "
+|       <i>
+|         "italic "
+|         <output>
+|           "output"
+|       " "
+|       <small>
+|         <output>
+|           "small output"
+|     "
+"
+|     <h2>
+|       "Heading with "
+|       <output>
+|         "output"
+|     "
+"
+|     <p>
+|       <output>
+|         "output with "
+|     <div>
+|       "a block inside"
+|     " continues"
+|     <p>
+|     "
+"
+|     <form>
+|       <output>
+|         for="a b"
+|         name="r"
+|         "60"
+|     "
+
+
+"

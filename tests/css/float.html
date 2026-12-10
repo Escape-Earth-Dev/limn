@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>float and clear</title>
+<style>
+body { font: 14px/1.3 Arial, sans-serif; }
+.c { border: 1px solid #888; margin: 8px 0; background: #fafafa; }
+.l { float: left; width: 80px; height: 50px; background: #9c6; margin: 4px; }
+.r { float: right; width: 60px; height: 70px; background: #69c; margin: 4px; }
+.is { float: inline-start; width: 40px; height: 30px; background: #c96; }
+.ie { float: inline-end; width: 40px; height: 30px; background: #c69; }
+.both { clear: both; background: #fd9; }
+.cl { clear: left; background: #fd9; }
+.cr { clear: right; background: #fd9; }
+.bfc { overflow: hidden; background: #cde; }
+.fr { display: flow-root; }
+.tall { height: 120px; }
+.pct { float: left; width: 30%; height: 30px; background: #c9c; }
+.span-float { float: right; background: #ffc; border: 1px solid #aa0; }
+</style>
+</head>
+<body>
+<div class="c"><div class="l"></div><div class="r"></div>Text flows around a left and a right float. Text flows around a left and a right float. Text flows around a left and a right float.</div>
+<div class="c"><div class="l"></div><div class="r"></div><div class="both">clear: both</div></div>
+<div class="c"><div class="l"></div><div class="r tall"></div><div class="cl">clear: left</div><div class="cr">clear: right</div></div>
+<div class="c"><div class="is"></div><div class="ie"></div>inline-start and inline-end</div>
+<div class="c fr"><div class="l"></div>flow-root contains the float</div>
+<div class="c"><div class="l"></div><div class="bfc">overflow hidden box beside a float does not overlap it</div></div>
+<div class="c"><div class="pct"></div><div class="pct"></div><div class="pct"></div><div class="pct"></div>percent floats wrap</div>
+<div class="c">inline text <span class="span-float">floated span</span> continues around it and wraps when the viewport is narrow.</div>
+</body>
+</html>

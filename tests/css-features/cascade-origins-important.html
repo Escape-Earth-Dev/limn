@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-feature-tests.mjs">
+<title>cascade-origins-important</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+p { color: #c00 !important; } p.x { color: #36c; } .y { font-weight: bold !important; } .ua-override { display: inline; } b { font-weight: normal; }
+</style>
+
+</head>
+<body>
+<div class="case"><div class="label">author !important beats more specific normal</div>
+<p class="t x">red wins</p>
+</div>
+<div class="case"><div class="label">inline style vs !important</div>
+<p class="t" style="color: green">still red</p>
+</div>
+<div class="case"><div class="label">inline !important</div>
+<p class="t" style="color: green !important">green</p>
+</div>
+<div class="case"><div class="label">author beats UA</div>
+<div class="ua-override t">inline div</div> <b>normal b</b>
+</div>
+<div class="case"><div class="label">important in a later rule</div>
+<div class="t y" style="font-weight: 100">bold</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="tools/gen-css-tests.mjs">
+<title>transition-timing-function</title>
+<style>
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.fx { display: flex; background: #eee; border: 1px solid #888; width: 300px; min-height: 40px; }
+.fi { background: #cde; border: 1px solid #357; padding: 2px; }
+.gr { display: grid; background: #eee; border: 1px solid #888; width: 300px; }
+.gi { background: #cde; border: 1px solid #357; padding: 2px; }
+.mc { width: 300px; background: #eee; border: 1px solid #888; column-count: 2; }
+table { border: 2px solid #357; } td, th { border: 1px solid #888; padding: 3px; }
+
+</style>
+</head>
+<body>
+<div class="case"><div class="label">transition-timing-function: ease</div>
+<div class="t" style="transition-timing-function: ease">text</div>
+</div>
+<div class="case"><div class="label">transition-timing-function: linear</div>
+<div class="t" style="transition-timing-function: linear">text</div>
+</div>
+<div class="case"><div class="label">transition-timing-function: ease-in</div>
+<div class="t" style="transition-timing-function: ease-in">text</div>
+</div>
+<div class="case"><div class="label">transition-timing-function: ease-out</div>
+<div class="t" style="transition-timing-function: ease-out">text</div>
+</div>
+<div class="case"><div class="label">transition-timing-function: ease-in-out</div>
+<div class="t" style="transition-timing-function: ease-in-out">text</div>
+</div>
+<div class="case"><div class="label">transition-timing-function: step-start</div>
+<div class="t" style="transition-timing-function: step-start">text</div>
+</div>
+<div class="case"><div class="label">transition-timing-function: step-end</div>
+<div class="t" style="transition-timing-function: step-end">text</div>
+</div>
+<div class="case"><div class="label">transition-timing-function: steps(4, jump-both)</div>
+<div class="t" style="transition-timing-function: steps(4, jump-both)">text</div>
+</div>
+<div class="case"><div class="label">transition-timing-function: cubic-bezier(0.1, 0.7, 1, 0.1)</div>
+<div class="t" style="transition-timing-function: cubic-bezier(0.1, 0.7, 1, 0.1)">text</div>
+</div>
+<div class="case"><div class="label">transition-timing-function: linear(0, 0.25 75%, 1)</div>
+<div class="t" style="transition-timing-function: linear(0, 0.25 75%, 1)">text</div>
+</div>
+</body>
+</html>

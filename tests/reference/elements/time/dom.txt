@@ -1,0 +1,86 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "time"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "Plain "
+|       <time>
+|         "time text"
+|       " plain."
+|     "
+"
+|     <p>
+|       <time>
+|         "The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a wide sentence keeps going so that it wraps at narrow widths."
+|     "
+"
+|     <p>
+|       "Nested "
+|       <time>
+|         "outer "
+|         <time>
+|           "inner"
+|         " outer"
+|       " end."
+|     "
+"
+|     <p>
+|       "Empty "
+|       <time>
+|       " element."
+|     "
+"
+|     <p>
+|       <b>
+|         "Bold "
+|         <time>
+|           "time"
+|       " "
+|       <i>
+|         "italic "
+|         <time>
+|           "time"
+|       " "
+|       <small>
+|         <time>
+|           "small time"
+|     "
+"
+|     <h2>
+|       "Heading with "
+|       <time>
+|         "time"
+|     "
+"
+|     <p>
+|       <time>
+|         "time with "
+|     <div>
+|       "a block inside"
+|     " continues"
+|     <p>
+|     "
+"
+|     <p>
+|       <time>
+|         datetime="2026-10-15"
+|         "October 15"
+|     "
+
+
+"

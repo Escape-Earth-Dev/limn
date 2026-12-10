@@ -1,0 +1,110 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <meta>
+|       content="tools/gen-css-feature-tests.mjs"
+|       name="generator"
+|     "
+"
+|     <title>
+|       "cascade-global-keywords"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.25 Arial, sans-serif; margin: 8px; }
+.case { margin: 0 0 6px; }
+.label { font-size: 11px; color: #555; }
+.t { background: #cde; border: 2px solid #357; padding: 4px; }
+.box { background: #fd9; border: 1px solid #a60; width: 40px; height: 20px; }
+.c { background: #eee; border: 1px dashed #999; }
+.hit { background: #9d9 !important; outline: 2px solid #363; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; }
+.row > * { min-width: 24px; min-height: 18px; padding: 2px 4px; background: #eee; border: 1px solid #999; }
+.par { color: #c00; border: 3px solid #36c; font-style: italic; } .k { border: 2px solid #999; padding: 2px; margin: 2px; }
+"
+|     "
+
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "initial"
+|       "
+"
+|       <div>
+|         class="par"
+|         <div>
+|           class="k"
+|           style="color: initial; border-color: initial; font-style: initial; display: initial"
+|           "initial"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "inherit"
+|       "
+"
+|       <div>
+|         class="par"
+|         <div>
+|           class="k"
+|           style="color: inherit; border-color: inherit; font-style: inherit; display: block"
+|           "inherit"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "unset"
+|       "
+"
+|       <div>
+|         class="par"
+|         <div>
+|           class="k"
+|           style="color: unset; border-color: unset; font-style: unset; display: unset"
+|           "unset"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="case"
+|       <div>
+|         class="label"
+|         "revert"
+|       "
+"
+|       <div>
+|         class="par"
+|         <div>
+|           class="k"
+|           style="color: revert; border-color: revert; font-style: revert; display: revert"
+|           "revert"
+|       "
+"
+|     "
+
+
+"

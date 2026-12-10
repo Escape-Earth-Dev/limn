@@ -1,0 +1,24 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     <meta>
+|       charset="utf-8"
+|     <title>
+|       "html"
+|   "
+"
+|   <body>
+|     "
+"
+|     <p>
+|       "The root element. Text directly in body follows."
+|     "
+Stray body text.
+"
+|     <div>
+|       "Block after stray text."
+|     "
+
+
+"

@@ -1,0 +1,121 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "float and clear"
+|     "
+"
+|     <style>
+|       "
+body { font: 14px/1.3 Arial, sans-serif; }
+.c { border: 1px solid #888; margin: 8px 0; background: #fafafa; }
+.l { float: left; width: 80px; height: 50px; background: #9c6; margin: 4px; }
+.r { float: right; width: 60px; height: 70px; background: #69c; margin: 4px; }
+.is { float: inline-start; width: 40px; height: 30px; background: #c96; }
+.ie { float: inline-end; width: 40px; height: 30px; background: #c69; }
+.both { clear: both; background: #fd9; }
+.cl { clear: left; background: #fd9; }
+.cr { clear: right; background: #fd9; }
+.bfc { overflow: hidden; background: #cde; }
+.fr { display: flow-root; }
+.tall { height: 120px; }
+.pct { float: left; width: 30%; height: 30px; background: #c9c; }
+.span-float { float: right; background: #ffc; border: 1px solid #aa0; }
+"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="c"
+|       <div>
+|         class="l"
+|       <div>
+|         class="r"
+|       "Text flows around a left and a right float. Text flows around a left and a right float. Text flows around a left and a right float."
+|     "
+"
+|     <div>
+|       class="c"
+|       <div>
+|         class="l"
+|       <div>
+|         class="r"
+|       <div>
+|         class="both"
+|         "clear: both"
+|     "
+"
+|     <div>
+|       class="c"
+|       <div>
+|         class="l"
+|       <div>
+|         class="r tall"
+|       <div>
+|         class="cl"
+|         "clear: left"
+|       <div>
+|         class="cr"
+|         "clear: right"
+|     "
+"
+|     <div>
+|       class="c"
+|       <div>
+|         class="is"
+|       <div>
+|         class="ie"
+|       "inline-start and inline-end"
+|     "
+"
+|     <div>
+|       class="c fr"
+|       <div>
+|         class="l"
+|       "flow-root contains the float"
+|     "
+"
+|     <div>
+|       class="c"
+|       <div>
+|         class="l"
+|       <div>
+|         class="bfc"
+|         "overflow hidden box beside a float does not overlap it"
+|     "
+"
+|     <div>
+|       class="c"
+|       <div>
+|         class="pct"
+|       <div>
+|         class="pct"
+|       <div>
+|         class="pct"
+|       <div>
+|         class="pct"
+|       "percent floats wrap"
+|     "
+"
+|     <div>
+|       class="c"
+|       "inline text "
+|       <span>
+|         class="span-float"
+|         "floated span"
+|       " continues around it and wraps when the viewport is narrow."
+|     "
+
+
+"

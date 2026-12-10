@@ -1,0 +1,53 @@
+| <!DOCTYPE html>
+| <html>
+|   lang="en"
+|   <head>
+|     "
+"
+|     <meta>
+|       charset="utf-8"
+|     "
+"
+|     <title>
+|       "nav"
+|     "
+"
+|   "
+"
+|   <body>
+|     "
+"
+|     <nav>
+|       "
+  "
+|       <h1>
+|         "Heading inside nav"
+|       "
+  "
+|       <p>
+|         "Paragraph inside nav. The quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and a wide sentence keeps going so that it wraps at narrow widths."
+|       "
+"
+|     "
+"
+|     <nav>
+|       "Bare text in nav"
+|     "
+"
+|     <nav>
+|     "
+"
+|     <nav>
+|       <nav>
+|         <h2>
+|           "Nested nav"
+|         <p>
+|           "Deeper text."
+|     "
+"
+|     <p>
+|       "After nav."
+|     "
+
+
+"
