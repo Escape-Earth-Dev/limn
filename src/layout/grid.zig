@@ -304,6 +304,8 @@ const Occupancy = struct {
 fn placeItems(a: Allocator, items: []Item, b: *const Box, n_cols_explicit: usize, n_rows_explicit: usize) !void {
     const flow = b.style.grid_auto_flow;
     var occ: Occupancy = .{};
+    // (Room for items of one cell: no copies left behind as it grows.)
+    try occ.cells.ensureTotalCapacity(a, @intCast(items.len));
     // Major axis = rows for row flow.
     const col_flow = flow.column;
     var n_minor: i32 = @intCast(if (col_flow) n_rows_explicit else n_cols_explicit);
@@ -679,8 +681,14 @@ const Prepared = struct {
 };
 
 /// Builds the grid (explicit + implicit tracks) and places the items.
+/// The items, tracks and placement data are in the layout's temporary
+/// memory (Ctx.temp): only this layout of the container reads them (as
+/// Blink's GridLayoutAlgorithm keeps its GridItems and track collections
+/// for the layout pass); the line names kept for serialization are in
+/// the arena.
 fn prepare(ctx: *Ctx, b: *Box, content_w: ?LU, def_h: ?LU) !Prepared {
     const a = ctx.arena;
+    const tmp = ctx.temp;
     const s = b.style;
     // (A calc() can come out negative: gaps aren't.)
     const col_gap = if (s.column_gap) |g| @max(0, unit.fromPx(g.resolve(unit.toPx(content_w orelse 0)))) else 0;
@@ -700,17 +708,23 @@ fn prepare(ctx: *Ctx, b: *Box, content_w: ?LU, def_h: ?LU) !Prepared {
             try ex_rows.names.append(a, .empty);
         }
     }
-    const al_cols = try areaLines(a, s.rare.grid_template_areas, true);
-    const al_rows = try areaLines(a, s.rare.grid_template_areas, false);
+    const al_cols = try areaLines(tmp, s.rare.grid_template_areas, true);
+    const al_rows = try areaLines(tmp, s.rare.grid_template_areas, false);
 
     var items: std.ArrayList(Item) = .empty;
+    {
+        var n: usize = 0;
+        var c = b.first_child;
+        while (c) |ch| : (c = ch.next_sibling) n += 1;
+        try items.ensureTotalCapacityPrecise(tmp, n);
+    }
     var c = b.first_child;
     while (c) |ch| : (c = ch.next_sibling) {
         if (ch.isOutOfFlow() or ch.hidden_content) continue;
         const st = ch.style;
         var it: Item = .{ .box = ch };
-        const cr = try resolveLines(st.grid_column_start, st.grid_column_end, &ex_cols, al_cols, a);
-        const rr = try resolveLines(st.grid_row_start, st.grid_row_end, &ex_rows, al_rows, a);
+        const cr = try resolveLines(st.grid_column_start, st.grid_column_end, &ex_cols, al_cols, tmp);
+        const rr = try resolveLines(st.grid_row_start, st.grid_row_end, &ex_rows, al_rows, tmp);
         it.col_span = cr.span;
         it.row_span = rr.span;
         if (cr.start) |x| {
@@ -721,7 +735,7 @@ fn prepare(ctx: *Ctx, b: *Box, content_w: ?LU, def_h: ?LU) !Prepared {
             it.row = x;
             it.row_set = true;
         }
-        try items.append(a, it);
+        items.appendAssumeCapacity(it);
     }
     // Implicit tracks before line 1 (negative positions).
     var min_col: i32 = 0;
@@ -736,15 +750,15 @@ fn prepare(ctx: *Ctx, b: *Box, content_w: ?LU, def_h: ?LU) !Prepared {
     }
     const before_cols: usize = @intCast(-min_col);
     const before_rows: usize = @intCast(-min_row);
-    try placeItems(a, items.items, b, ex_cols.sizes.items.len + before_cols, ex_rows.sizes.items.len + before_rows);
+    try placeItems(tmp, items.items, b, ex_cols.sizes.items.len + before_cols, ex_rows.sizes.items.len + before_rows);
     var n_cols: usize = ex_cols.sizes.items.len + before_cols;
     var n_rows: usize = ex_rows.sizes.items.len + before_rows;
     for (items.items) |it| {
         n_cols = @max(n_cols, @as(usize, @intCast(it.col)) + it.col_span);
         n_rows = @max(n_rows, @as(usize, @intCast(it.row)) + it.row_span);
     }
-    const cols = try buildTracks(a, &ex_cols, s.rare.grid_auto_columns, before_cols, n_cols);
-    const rows = try buildTracks(a, &ex_rows, s.rare.grid_auto_rows, before_rows, n_rows);
+    const cols = try buildTracks(tmp, &ex_cols, s.rare.grid_auto_columns, before_cols, n_cols);
+    const rows = try buildTracks(tmp, &ex_rows, s.rare.grid_auto_rows, before_rows, n_rows);
     // auto-fit: empty repeated tracks collapse.
     for ([_][]Track{ cols, rows }, 0..) |tracks, axis| {
         for (tracks, 0..) |*t, i| {
@@ -883,7 +897,7 @@ pub fn layoutGrid(ctx: *Ctx, b: *Box, def_h: ?LU, cb_h: ?LU) Allocator.Error!LU 
     for (p.items) |*it| {
         const as = selfAlign(s.align_items, it.box.style.align_self);
         if (as == .baseline and it.row_span == 1) {
-            const gop = try row_baseline.getOrPut(ctx.arena, it.row);
+            const gop = try row_baseline.getOrPut(ctx.temp, it.row);
             if (!gop.found_existing) gop.value_ptr.* = 0;
             gop.value_ptr.* = @max(gop.value_ptr.*, it.baseline);
         }
@@ -1069,8 +1083,13 @@ fn finalItem(ctx: *Ctx, b: *Box, p: *const Prepared, row_baseline: *const std.Au
 /// Runs `job.run(ctx, item)` for each item: in order on this thread, or,
 /// at the top level of a parallel layout, on forked contexts on the thread
 /// pool (items are independent formatting contexts), joined in item order.
+/// A forked context lays out a run of consecutive items in order (a
+/// context per item would make a large one per item).
 /// Boxes in the grid items below which they are laid out on one thread.
 const min_parallel_boxes = 256;
+
+/// Runs of items per thread in a parallel layout (see forEachItem).
+const runs_per_thread = 8;
 
 /// Boxes in the subtree of `b` (`b` included), counting no further than `limit`.
 fn countBoxes(b: *const Box, limit: usize) usize {
@@ -1119,8 +1138,13 @@ fn forEachItem(ctx: *Ctx, items: []Item, job: anytype) Allocator.Error!void {
     }
     var text: text_mod.LockedText = .{ .inner = ctx.text };
     var images: ?text_mod.LockedImages = if (ctx.images) |ib| .{ .inner = ib } else null;
-    const forks = try ctx.arena.alloc(Ctx, items.len);
-    const errs = try ctx.arena.alloc(?Allocator.Error, items.len);
+    const threads = @min(std.Thread.getCpuCount() catch 1, items.len);
+    // (Runs of about the same number of items, several per thread to
+    // even out the work.)
+    const n_runs = @min(items.len, threads * runs_per_thread);
+    // (Only this function reads them: the layout's temporary memory.)
+    const forks = try ctx.temp.alloc(Ctx, n_runs);
+    const errs = try ctx.temp.alloc(?Allocator.Error, n_runs);
     var arena_lock: std.atomic.Value(bool) = .init(false);
     for (forks, errs) |*w, *e| {
         w.* = ctx.fork(text.backend(), if (images) |*im| im.backend() else null);
@@ -1137,18 +1161,22 @@ fn forEachItem(ctx: *Ctx, items: []Item, job: anytype) Allocator.Error!void {
         fn work(sh: *@This()) void {
             // (One allocator per thread: chunks of the layout's arena.)
             var fa: layout.ForkAllocator = .{ .parent = sh.parent, .lock = sh.lock };
+            const n = sh.forks.len;
             while (true) {
-                const i = sh.next.fetchAdd(1, .monotonic);
-                if (i >= sh.items.len) return;
-                sh.forks[i].arena = fa.allocator();
-                sh.job.run(&sh.forks[i], &sh.items[i]) catch |e| {
-                    sh.errs[i] = e;
-                };
+                const r = sh.next.fetchAdd(1, .monotonic);
+                if (r >= n) return;
+                const w = &sh.forks[r];
+                w.arena = fa.allocator();
+                for (sh.items[r * sh.items.len / n .. (r + 1) * sh.items.len / n]) |*it| {
+                    sh.job.run(w, it) catch |e| {
+                        sh.errs[r] = e;
+                        break;
+                    };
+                }
             }
         }
     };
     var sh: Shared = .{ .items = items, .forks = forks, .errs = errs, .job = job, .parent = ctx.arena, .lock = &arena_lock };
-    const threads = @min(std.Thread.getCpuCount() catch 1, items.len);
     var g: std.Io.Group = .init;
     var k: usize = 1;
     while (k < threads) : (k += 1) g.async(io, Shared.work, .{&sh});

@@ -1213,7 +1213,7 @@ fn memStat(init: std.process.Init, args: []const [:0]const u8) !void {
         var renderer: raster.Renderer = .{ .gpa = ra, .fonts = &fonts, .images = &images, .io = if (profile_alloc) null else io };
         defer renderer.deinit();
         try renderer.render(&canvas, list);
-        std.debug.print("raster: process +{d:.1} MB (canvas {d:.1} MB)\n", .{ privateWorkingSetMb() - ws5, mb(canvas.pixels.len * 4) });
+        std.debug.print("raster: process +{d:.1} MB (canvas {d:.1} MB)\n", .{ privateWorkingSetMb() - ws5, mb(canvas.pixels.len) });
         if (profile_alloc) rprof.report();
     }
 }

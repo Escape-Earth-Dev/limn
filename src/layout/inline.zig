@@ -436,6 +436,28 @@ const AsciiFirst = struct {
     }
 };
 
+/// The layout of a container with no inline content at all: no lines, no
+/// fragments, no baseline, zero height. One object shared by all of them
+/// (an empty block in Blink has no inline formatting context either:
+/// LayoutBlockFlow::ChildrenInline() with no InlineNode data). Never
+/// written: its bounds are set.
+var empty_layout: InlineLayout = .{
+    .fragments = &.{},
+    .lines = &.{},
+    .first_baseline = null,
+    .last_baseline = null,
+    .content_height = 0,
+    .hit_bounds = .{ std.math.maxInt(LU), std.math.maxInt(LU), std.math.minInt(LU), std.math.minInt(LU) },
+};
+
+/// Whether `container` has no inline content: no children, no list
+/// marker of its own or waiting for a first line, no ::first-line (whose
+/// styles are derived while preparing the content). Its layout is
+/// `empty_layout`, as runPrepared() would make it.
+fn isEmptyContent(ctx: *const Ctx, container: *Box) bool {
+    return container.first_child == null and container.marker == null and ctx.markers.count() == 0 and firstLineStyleFor(container) == null;
+}
+
 pub fn layoutInline(ctx: *Ctx, container: *Box, avail_width: LU, content_x: LU, content_y: LU, collapse_top: bool) !*InlineLayout {
     return layoutInlineIn(ctx, container, avail_width, content_x, content_y, collapse_top, true);
 }
@@ -443,6 +465,7 @@ pub fn layoutInline(ctx: *Ctx, container: *Box, avail_width: LU, content_x: LU, 
 /// layoutInline() with the result in scratch memory when not `persist`
 /// (for measuring: valid until the caller's Ctx.scratchEnd()).
 pub fn layoutInlineIn(ctx: *Ctx, container: *Box, avail_width: LU, content_x: LU, content_y: LU, collapse_top: bool, persist: bool) !*InlineLayout {
+    if (isEmptyContent(ctx, container)) return &empty_layout;
     // Everything but the result is made in scratch memory (the result is
     // copied out at the end).
     const scratch = try ctx.scratchBegin();
@@ -513,6 +536,7 @@ fn keepable(container: *Box) bool {
 /// collect, shape and find the break opportunities of the content once
 /// (they don't depend on the width).
 pub fn layoutInlineMinMax(ctx: *Ctx, container: *Box, max_width: LU, content_x: LU) ![2]*InlineLayout {
+    if (isEmptyContent(ctx, container)) return .{ &empty_layout, &empty_layout };
     const scratch = try ctx.scratchBegin();
     defer ctx.scratchEnd();
     // (Text and fonts stay as they are when measuring: no bidi

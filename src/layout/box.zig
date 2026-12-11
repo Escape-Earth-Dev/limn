@@ -687,6 +687,10 @@ pub const Builder = struct {
     /// the measuring layout would leave them out whole (layout.zig
     /// dropUnmeasured(), which must then have).
     skipped_blocks: std.ArrayList(*Box) = .empty,
+    /// Boxes made by this build and left out of the tree (white space
+    /// between blocks or items), chained by next_sibling: the next boxes
+    /// made take their memory.
+    spare: ?*Box = null,
 
     fn record(bld: *Builder, ev: CounterEvent) void {
         bld.counter_ops += 1;
@@ -785,7 +789,10 @@ pub const Builder = struct {
     }
 
     pub fn newBox(bld: *Builder, kind: Kind, node: ?*Node, style: *const ComputedStyle) !*Box {
-        const b = try bld.arena.create(Box);
+        const b = if (bld.spare) |sb| blk: {
+            bld.spare = sb.next_sibling;
+            break :blk sb;
+        } else try bld.arena.create(Box);
         b.* = .{ .kind = kind, .node = node, .style = style, .gen = bld.gen };
         if (style.position == .sticky) bld.saw_sticky = true;
         return b;
@@ -2045,6 +2052,7 @@ pub const Builder = struct {
                         if (isBlockLevelChild(x)) break;
                         const next = x.next_sibling;
                         x.remove();
+                        bld.discardSpace(x);
                         d = next;
                     }
                     cur = d;
@@ -2093,6 +2101,7 @@ pub const Builder = struct {
                 while (r != run_end) {
                     const next = r.?.next_sibling;
                     r.?.remove();
+                    bld.discardSpace(r.?);
                     r = next;
                 }
                 cur = run_end;
@@ -2147,15 +2156,20 @@ pub const Builder = struct {
     /// Whether text node `n` (of `box`'s element) is collapsible white
     /// space that fixBlockContainer would leave out: its run of
     /// inline-level boxes starts at the start or after a block-level box
-    /// and only white space follows before the next block-level box.
+    /// and only white space follows before the next block-level box. (Flex
+    /// and grid containers, fixFlexContainer: its run of inline content
+    /// starts at the start or after an item and only white space follows
+    /// before the next item. Tables, row groups and rows: white space
+    /// text, which fixTable() and the like remove.)
     fn droppedSpace(bld: *const Builder, box: *Box, n: *Node) bool {
         switch (box.kind) {
-            .block_flow => if (box.isFlexOrGridContainer()) return false,
-            .table_cell, .table_caption => {},
+            .block_flow, .table_cell, .table_caption => {},
+            .table, .table_section, .table_row => return allSpace(n.textData()),
             else => return false,
         }
+        const items = box.kind == .block_flow and box.isFlexOrGridContainer();
         if (!box.style.white_space.collapsesSpaces() or !allSpace(n.textData())) return false;
-        if (box.last_child) |l| if (!isBlockLevelChild(l)) return false;
+        if (box.last_child) |l| if (if (items) isInlineContent(l) else !isBlockLevelChild(l)) return false;
         var x = n.next_sibling;
         while (x) |sib| : (x = sib.next_sibling) switch (sib.data) {
             .text => if (!allSpace(sib.textData())) return false,
@@ -2163,6 +2177,12 @@ pub const Builder = struct {
                 const cs = bld.styles.get(sib) orelse continue;
                 if (cs.display == .none) continue;
                 if (cs.display == .contents or e.namespace != .html or e.tag == .embed or e.tag == .object) return false;
+                if (items) {
+                    // (Children are blockified: an item, unless a line
+                    // break or laid out in the top layer.)
+                    if (e.tag == .br or e.tag == .wbr or sib.document.topLayerKind(sib) != null) return false;
+                    return !cs.display.isInlineLevel() or cs.isOutOfFlowPositioned();
+                }
                 return !cs.display.isInlineLevel() and cs.float == .none and !cs.isOutOfFlowPositioned();
             },
             else => {},
@@ -2172,6 +2192,17 @@ pub const Builder = struct {
 
     fn allSpace(t: []const u8) bool {
         return std.mem.indexOfNone(u8, t, " \t\n\r\x0C") == null;
+    }
+
+    /// A collapsible white space text box taken out of the tree (see
+    /// fixBlockContainer): one made by this build is nowhere else (the
+    /// box index is made from the tree after layout), and its memory goes
+    /// to the next box made. (White space between blocks or items would
+    /// otherwise take as much memory as the blocks.)
+    fn discardSpace(bld: *Builder, t: *Box) void {
+        if (t.gen != bld.gen or t.kind != .text or t.first_child != null or t.extra != null) return;
+        t.next_sibling = bld.spare;
+        bld.spare = t;
     }
 
     fn isCollapsibleSpace(t: *Box) bool {
