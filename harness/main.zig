@@ -745,6 +745,8 @@ fn phaseHook(k: usize) void {
 var dbg_ph_g: [6]i96 = .{ 0, 0, 0, 0, 0, 0 };
 /// mutbench --stats: boxes per relayout (total, new, laid out, positioned).
 var stats_g: ?*[4]usize = null;
+var arena_used_g: usize = 0;
+var arena_cap_g: usize = 0;
 
 fn boxStats(b: *lib.layout.Box, g: u32, acc: *[4]usize) void {
     acc[0] += 1;
@@ -865,7 +867,7 @@ fn mutBench(init: std.process.Init, args: []const [:0]const u8) !void {
     for (args[3..]) |a| if (std.mem.eql(u8, a, "--count-allocs")) {
         count_allocs = true;
     };
-    var cprof: @import("sampler.zig").AllocProfile = .{ .child = gpa, .gpa = gpa, .count_calls = true, .active = false };
+    var cprof: @import("sampler.zig").AllocProfile = .{ .child = gpa, .gpa = gpa, .count_calls = std.c.getenv("LIMN_ALLOC_BYTES") == null, .active = false };
     defer if (count_allocs) cprof.report();
     count_prof_g = if (count_allocs) &cprof else null;
     var t_style: f64 = 0;
@@ -919,6 +921,10 @@ fn mutBench(init: std.process.Init, args: []const [:0]const u8) !void {
             tl.* += msSince(i_o, &mark);
             if (sp) |x| x.pause();
             if (stats_g) |acc| if (l.root) |r| boxStats(r, l.gen, acc);
+            if (stats_g != null) {
+                arena_used_g += ar.items[ar.items.len - 1].queryUsed();
+                arena_cap_g += ar.items[ar.items.len - 1].queryCapacity();
+            }
         }
     }.run;
     var per: std.ArrayList(struct { f64, *lib.dom.Node, [6]i96, f64, usize }) = .empty;
@@ -976,6 +982,7 @@ fn mutBench(init: std.process.Init, args: []const [:0]const u8) !void {
         const ph = dbg_ph_g;
         std.debug.print("phases (ms per mutation): path {d:.4}, build {d:.4}, ctx {d:.4}, layout {d:.4}, positions {d:.4}, index {d:.4}\n", .{ @as(f64, @floatFromInt(ph[0])) / 1e6 / n, @as(f64, @floatFromInt(ph[1])) / 1e6 / n, @as(f64, @floatFromInt(ph[2])) / 1e6 / n, @as(f64, @floatFromInt(ph[3])) / 1e6 / n, @as(f64, @floatFromInt(ph[4])) / 1e6 / n, @as(f64, @floatFromInt(ph[5])) / 1e6 / n });
     }
+    if (stats_g != null) std.debug.print("arena per relayout: used {d:.0} B, capacity {d:.0} B\n", .{ @as(f64, @floatFromInt(arena_used_g)) / n, @as(f64, @floatFromInt(arena_cap_g)) / n });
     if (stats_g) |acc| std.debug.print("boxes per relayout: {d:.0} total, {d:.1} new, {d:.1} not kept, {d:.1} positioned\n", .{ @as(f64, @floatFromInt(acc[0])) / n, @as(f64, @floatFromInt(acc[1])) / n, @as(f64, @floatFromInt(acc[2])) / n, @as(f64, @floatFromInt(acc[3])) / n });
     std.debug.print("{d} mutations ({s}): styles {d:.4} ms, layout {d:.4} ms, total {d:.4} ms per mutation\n", .{ count, kind, t_style / n, t_layout / n, (t_style + t_layout) / n });
 }

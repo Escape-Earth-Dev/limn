@@ -546,9 +546,22 @@ pub const Track = struct {
     sticky_moved: bool = false,
     /// The relayout reused the previous layout's boxes and filled this in.
     tracked: bool = false,
+    /// The relayout kept the box tree (text changes, layout.textChains()):
+    /// the boxes laid out again, each with a copy of itself from before
+    /// (they stand in their own places)...
+    in_place: bool = false,
+    chain: std.ArrayList(Snap) = .empty,
+    /// ... the inline boxes beside them in their inline content (painted
+    /// again with it, as built anew)...
+    inline_boxes: std.ArrayList(*Box) = .empty,
+    /// ... and whether a box there is one a relayout building it anew
+    /// would leave no list update for (generated content, inside
+    /// markers, table columns).
+    in_place_lost: bool = false,
 
     pub const Kept = struct { box: *Box, abs_x: LU, abs_y: LU, width: LU, height: LU, laid_out: bool };
     pub const Anon = struct { old: *Box, new: *Box };
+    pub const Snap = struct { box: *Box, old: Box };
 
     pub fn reset(t: *Track) void {
         t.tracked = false;
@@ -558,12 +571,43 @@ pub const Track = struct {
         t.lost_wrappers = false;
         t.oof_changed = false;
         t.sticky_moved = false;
+        t.in_place = false;
+        t.chain.clearRetainingCapacity();
+        t.inline_boxes.clearRetainingCapacity();
+        t.in_place_lost = false;
     }
 
     pub fn deinit(t: *Track) void {
         t.kept.deinit(t.gpa);
         t.anon.deinit(t.gpa);
         t.ordinals.deinit(t.gpa);
+        t.chain.deinit(t.gpa);
+        t.inline_boxes.deinit(t.gpa);
+    }
+
+    /// In-place relayouts: notes the children of `b` (a box of the chain,
+    /// see layout.textChains()) beside the chain (`gen`: the chain's
+    /// generation) as a relayout building `b` anew would: reused subtrees
+    /// as kept (where and as large as they were), inline boxes as built
+    /// anew.
+    pub fn besideChain(t: *Track, b: *Box, gen: u32) Allocator.Error!void {
+        var c = b.first_child;
+        while (c) |ch| : (c = ch.next_sibling) {
+            if (ch.gen == gen) continue;
+            if (ch.anonymous and (ch.node != null or ch.kind != .block_flow)) {
+                t.in_place_lost = true;
+                return;
+            }
+            switch (ch.kind) {
+                .text, .line_break, .word_break => {},
+                .inline_box => {
+                    try t.inline_boxes.append(t.gpa, ch);
+                    try t.besideChain(ch, gen);
+                },
+                .marker, .table_column, .table_column_group => t.in_place_lost = true,
+                else => try t.keep(ch),
+            }
+        }
     }
 
     /// The position of the next wrapper of `box` among its wrappers.

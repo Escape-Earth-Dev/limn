@@ -713,10 +713,19 @@ fn layoutWith(arena: Allocator, doc: *dom.Document, styles: *const cascade.Style
     var bld: box_mod.Builder = .{ .arena = arena, .styles = styles, .gen = next_gen.fetchAdd(1, .monotonic) };
     // Relayouts: the changed elements and their ancestors are built anew.
     var path: std.AutoHashMapUnmanaged(*Node, void) = .empty;
-    if (re) |rl| if (viewport.measure_containers == rl.prev.viewport.measure_containers) {
+    // Relayouts after changes of text only: the previous box tree, laid
+    // out again along the changed texts' container chains (textChains()).
+    var in_place = false;
+    if (re) |rl| if (viewport.measure_containers == rl.prev.viewport.measure_containers) reuse: {
         var dirty: std.ArrayList(*Node) = .empty;
         try styles.map.changedNodes(&rl.prev_styles.map, arena, &dirty);
         try styles.pseudo.changedNodes(&rl.prev_styles.pseudo, arena, &dirty);
+        if (dirty.items.len == 0 and !viewport.measure_containers and !rl.prev.trimmed and try textChains(rl, styles, bld.gen)) {
+            in_place = true;
+            bld.anon_by_parent = rl.prev.anon_styles;
+            bld.track = rl.track;
+            break :reuse;
+        }
         try dirty.appendSlice(arena, rl.touched);
         for (dirty.items) |d| {
             var x: ?*Node = d;
@@ -736,7 +745,7 @@ fn layoutWith(arena: Allocator, doc: *dom.Document, styles: *const cascade.Style
     };
     bld.skip = viewport.measure_containers;
     dbgPhase(viewport.io, 1);
-    var root = try bld.build(doc);
+    var root = if (in_place) re.?.prev.root else try bld.build(doc);
     if (bld.track) |t| {
         // (As many wrappers as the previous box had, each in its place.)
         var wit = bld.old_wrappers.iterator();
@@ -833,7 +842,7 @@ fn layoutWith(arena: Allocator, doc: *dom.Document, styles: *const cascade.Style
         .gen = bld.gen,
     };
     defer ctx.deinitScratch();
-    if (re) |rl| if (bld.reuse != null) {
+    if (re) |rl| if (bld.reuse != null or in_place) {
         ctx.reuse_gen = bld.gen;
         // Intrinsic widths of reused boxes stay valid.
         ctx.prev_intrinsic = &rl.prev.intrinsic_cache;
@@ -896,7 +905,7 @@ fn layoutWith(arena: Allocator, doc: *dom.Document, styles: *const cascade.Style
     } else result.document_height = @max(result.document_height, scrollableBottom(r));
     dbgPhase(viewport.io, 5);
     if (re) |rl| if (g != null) {
-        try indexChanged(arena, r, &result, rl, bld.visited.items, styles, bld.gen, &bld.adopted);
+        if (in_place) try indexKept(arena, &result, rl, bld.gen) else try indexChanged(arena, r, &result, rl, bld.visited.items, styles, bld.gen, &bld.adopted);
         dbgPhase(viewport.io, 6);
         result.intrinsic_cache = ctx.intrinsic_cache;
         return result;
@@ -1232,6 +1241,100 @@ fn indexBoxes(arena: Allocator, b: *Box, res: *LayoutResult, inherited: ?*Node, 
     var c = b.first_child;
     while (c) |ch| : (c = ch.next_sibling) try indexBoxes(arena, ch, res, source, first_line, first_line_boxes);
     if (b.marker) |m| try indexBoxes(arena, m, res, source, first_line, first_line_boxes);
+}
+
+/// Relayouts after changes of text only (no style changed; `rl.touched`
+/// all text nodes): marks the boxes from each text's box up to the root
+/// as built anew (markBuilt()), keeping the box tree, and returns true;
+/// or false (nothing marked) when a build could make a different tree.
+/// As Blink, whose LayoutText::SetTextWithOffset() keeps the layout
+/// objects (and the inline node's data where it can) and marks the
+/// containing block chain for layout (LayoutObject::SetNeedsLayout(),
+/// MarkContainerChainForLayout(), stopping at an ancestor already
+/// marked); the layout that follows lays out the chain again, the
+/// subtrees beside it keeping their layouts (LayCache, as Blink's layout
+/// result cache).
+/// Not when: the text isn't one text box in the tree (none, or split by
+/// ::first-letter); a build could leave its box out or wrap it
+/// differently (empty or white space only: fixBlockContainer() and the
+/// other fix-ups only drop white space); ::first-letter, ::first-line or
+/// vertical writing modes along the chain (relayouts build those
+/// subtrees anew, see Builder.buildChildren()).
+fn textChains(rl: Relayout, styles: *const cascade.Styles, gen: u32) !bool {
+    const root = rl.prev.root orelse return false;
+    if (rl.touched.len == 0) return false;
+    for (rl.touched) |t| {
+        if (t.nodeType() != .text) return false;
+        const data = t.textData();
+        if (std.mem.indexOfNone(u8, data, " \t\n\r\x0C") == null) return false;
+        const tb = rl.prev.boxes.get(t) orelse return false;
+        if (tb.kind != .text or tb.node != t or tb.generated_text != null or tb.text_start != 0 or tb.text_end != std.math.maxInt(u32)) return false;
+        var x: *Box = tb;
+        while (true) {
+            if (x.is_first_letter or x.first_line_style != null or x.wm_root != .horizontal_tb or x.style.writing_mode != .horizontal_tb or x.contents_skipped) return false;
+            if (x.node) |n| if (n.isElement()) if (styles.pseudo.get(n)) |ps| if (ps.first_letter != null or ps.first_line != null) return false;
+            x = x.parent orelse break;
+        }
+        if (x != root) return false;
+    }
+    // (Updating the display list in place: the boxes laid out again
+    // and what is beside them, see paint.updateRelayout().)
+    const track = rl.track;
+    if (track) |t| {
+        t.reset();
+        t.tracked = true;
+        t.in_place = true;
+    }
+    for (rl.touched) |t| {
+        var x: ?*Box = rl.prev.boxes.get(t).?;
+        while (x) |b| : (x = b.parent) {
+            // (The rest of the chain is marked.)
+            if (b.gen == gen) break;
+            if (track) |tr| try tr.chain.append(tr.gpa, .{ .box = b, .old = b.* });
+            markBuilt(b, gen, track == null);
+            if (b.marker) |m| markBuilt(m, gen, track == null);
+        }
+    }
+    if (track) |tr| for (tr.chain.items) |sn| try tr.besideChain(sn.box, gen);
+    return true;
+}
+
+/// A box of the previous tree as one built anew by generation `gen`: laid
+/// out again (its content layouts, intrinsic widths and out-of-flow
+/// layout forgotten), not in any display list (`unlist`; else standing
+/// for itself in the list, see paint.updateRelayout()).
+fn markBuilt(b: *Box, gen: u32, unlist: bool) void {
+    b.gen = gen;
+    b.lay = null;
+    b.imemo = null;
+    b.clean_gen = 0;
+    b.pos_gen = 0;
+    b.laid_out = false;
+    if (b.extra) |e| e.oof_memo = null;
+    if (!unlist) return;
+    b.paint_list = 0;
+    b.paint_start = 0;
+    b.paint_end = 0;
+    b.paint_real = false;
+    b.paint_seq = .{ 0, 0 };
+    b.run_list = 0;
+    b.run_head = 0;
+    b.span_list = 0;
+    b.span_idx = 0;
+}
+
+/// The index of a relayout that kept the box tree (textChains()): the
+/// previous one.
+fn indexKept(arena: Allocator, res: *LayoutResult, rl: Relayout, gen: u32) !void {
+    res.boxes = try rl.prev.boxes.clone(arena);
+    res.source_heads = try rl.prev.source_heads.clone(arena);
+    res.first_line_boxes = rl.prev.first_line_boxes;
+    // (As indexChanged(): fragments on first lines, unless all of those
+    // boxes were laid out as before.)
+    const kept = for (res.first_line_boxes) |b| {
+        if (b.gen == gen or !layoutKept(b, gen)) break false;
+    } else true;
+    if (kept) res.first_line_sources = rl.prev.first_line_sources else for (res.first_line_boxes) |b| try firstLineSources(arena, b, res);
 }
 
 /// Relayouts: the index of the previous layout (shared until written),

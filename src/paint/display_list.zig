@@ -956,6 +956,7 @@ pub fn updateRelayout(arena: Allocator, scratch: Allocator, list: *DisplayList, 
         if ((b.kind == .replaced or b.kind == .control) and b.first_child == null and b.ifc == null and b.marker == null) continue;
         return no(@src().line);
     }
+    if (track.in_place) return updateInPlace(arena, scratch, list, res, track, text, repaint, damage);
     const diff = @import("../style/diff.zig");
     const Walk = struct {
         scratch: Allocator,
@@ -1121,6 +1122,59 @@ pub fn updateRelayout(arena: Allocator, scratch: Allocator, list: *DisplayList, 
     }
     if (w.changed.items.len == 0) return true;
     return updateDamage(arena, list, res, text, w.changed.items, damage);
+}
+
+/// updateRelayout() after a relayout that kept the box tree (text changes,
+/// layout.textChains()): the boxes laid out again stand for themselves,
+/// checked against copies of themselves from before as the boxes built
+/// anew are against the previous ones; the inline boxes beside them are
+/// painted again with their inline content.
+fn updateInPlace(arena: Allocator, scratch: Allocator, list: *DisplayList, res: *const layout.LayoutResult, track: *const layout.Track, text: text_mod.TextBackend, repaint: []const *Box, damage: ?*std.ArrayList(Damage)) !bool {
+    if (track.in_place_lost) return no(@src().line);
+    const id = list.id;
+    var changed: std.ArrayList(*Box) = .empty;
+    defer changed.deinit(scratch);
+    const sameEdges = struct {
+        fn f(a: unit.Edges, b: unit.Edges) bool {
+            return a.top == b.top and a.right == b.right and a.bottom == b.bottom and a.left == b.left;
+        }
+    }.f;
+    for (track.chain.items) |*sn| {
+        const b = sn.box;
+        const o = &sn.old;
+        switch (b.kind) {
+            // (Painted with their container's inline content.)
+            .text, .line_break, .word_break => continue,
+            .marker, .table, .table_section, .table_row, .table_cell, .table_caption, .table_column_group, .table_column => return no(@src().line),
+            .block_flow, .inline_box, .replaced, .control => {},
+        }
+        if (b.anonymous and (b.node != null or b.kind != .block_flow)) return no(@src().line);
+        if (b.marker != null or b.collapsed != null) return no(@src().line);
+        if (b.style.position == .sticky) return no(@src().line);
+        if (b.first_line_style != null or b.is_first_letter) return no(@src().line);
+        if (b.laid_out != o.laid_out or (b.ifc == null) != (o.ifc == null)) return no(@src().line);
+        // Where it was, as large as it was (see updateRelayout()).
+        if (b.kind != .inline_box and !b.inline_level) {
+            if (b.abs_x != o.abs_x or b.abs_y != o.abs_y or b.width != o.width or b.height != o.height or b.rel_x != o.rel_x or b.rel_y != o.rel_y) return no(@src().line);
+            if (!sameEdges(b.margin, o.margin) or !sameEdges(b.border, o.border) or !sameEdges(b.padding, o.padding)) return no(@src().line);
+            if (b.gutter != o.gutter or b.fieldset_border_offset != o.fieldset_border_offset or b.content_shift != o.content_shift) return no(@src().line);
+            if (b.natural_width != o.natural_width or b.natural_height != o.natural_height) return no(@src().line);
+        }
+        const again = b.ifc != null or b.kind != .block_flow or b.extra != null;
+        if (again and (b.run_list == id or b.paint_list == id)) try changed.append(scratch, b);
+    }
+    for (track.inline_boxes.items) |b| {
+        if (b.style.position == .sticky or b.marker != null or b.collapsed != null) return no(@src().line);
+        if (b.run_list == id or b.paint_list == id) try changed.append(scratch, b);
+    }
+    for (repaint) |b| {
+        for (changed.items) |x| {
+            if (x == b) break;
+        } else try changed.append(scratch, b);
+    }
+    list.modified = true;
+    if (changed.items.len == 0) return true;
+    return updateDamage(arena, list, res, text, changed.items, damage);
 }
 
 /// The growing lists of a build, kept between builds (a live document's

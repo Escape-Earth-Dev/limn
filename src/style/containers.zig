@@ -94,6 +94,9 @@ pub const Kept = struct {
     /// by the Kept that measured it).
     measure: ?*Measure = null,
     owns_measure: bool = false,
+    /// Known: no element's container-type is other than normal (and
+    /// `first` is null).
+    no_containers: bool = false,
 
     pub fn deinit(k: *Kept) void {
         if (k.changed) |c| k.styles.arena.child.free(c);
@@ -151,7 +154,7 @@ fn computeKeptIndexed(gpa: Allocator, scratch: Allocator, doc: *dom.Document, sh
             any = true;
             break;
         };
-        if (!any) return .{ .styles = first, .state = ctx_in.state, .index = index };
+        if (!any) return .{ .styles = first, .state = ctx_in.state, .index = index, .no_containers = true };
     }
     // Nothing depends on container sizes: the second pass would compute
     // the same styles.
@@ -432,15 +435,24 @@ pub fn restyleChange(gpa: Allocator, scratch: Allocator, doc: *dom.Document, she
                 for (changed2.items) |n| if (s.get(n)) |st| if (st.container_type != .normal) break :blk true;
                 // (Inserted elements aren't all among the changed ones.)
                 if (muts.len > 0) {
-                    var sit = s.map.valueIterator();
-                    while (sit.next()) |st| if (st.*.container_type != .normal) break :blk true;
+                    if (prev.no_containers) {
+                        // (The others are styled as before, or changed.)
+                        for (muts) |m| if (m == .inserted) {
+                            const top = m.inserted;
+                            var x: ?*dom.Node = top;
+                            while (x) |n| : (x = n.nextInTree(top)) if (s.get(n)) |st| if (st.container_type != .normal) break :blk true;
+                        };
+                    } else {
+                        var sit = s.map.valueIterator();
+                        while (sit.next()) |st| if (st.*.container_type != .normal) break :blk true;
+                    }
                 }
                 break :blk false;
             };
             if (!appeared) {
                 var s1 = s;
                 errdefer s1.deinit();
-                return .{ .styles = s1, .state = ctx_in.state, .index = prev.index, .changed = try keptChanged(&s1, changed2.items) };
+                return .{ .styles = s1, .state = ctx_in.state, .index = prev.index, .changed = try keptChanged(&s1, changed2.items), .no_containers = muts.len > 0 or prev.no_containers };
             }
             var s2 = s;
             s2.deinit();
