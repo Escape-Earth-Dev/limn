@@ -273,12 +273,12 @@ const Candidate = struct {
 
 fn finish(c: Candidate, el: *Node) Hit {
     const s = c.box.style;
-    var cursor = s.cursor.keyword;
+    var cursor = s.rare.cursor.keyword;
     if (cursor == .auto) {
         // Over (selectable) text: the text cursor.
         cursor = if (c.text != null and s.user_select != .none) .text else .default;
     }
-    return .{ .element = el, .box = c.box, .text = c.text, .cursor = cursor, .cursor_image = if (s.cursor.images.len > 0) s.cursor.images[0].url else null, .backdrop = c.box.top_layer and c.box.anonymous };
+    return .{ .element = el, .box = c.box, .text = c.text, .cursor = cursor, .cursor_image = if (s.rare.cursor.images.len > 0) s.rare.cursor.images[0].url else null, .backdrop = c.box.top_layer and c.box.anonymous };
 }
 
 /// The scroll offset of a scroll container (null: not one).

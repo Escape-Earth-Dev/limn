@@ -108,6 +108,19 @@ pub fn parseDeclarationList(arena: Allocator, text: []const u8) !struct { decls:
     return .{ .decls = decls.items, .rules = rules.items };
 }
 
+/// Parses a declaration list (a style attribute) with the tokens, the
+/// component values and the declarations in `tmp`; only what tokens point
+/// to that isn't in the input (unescaped names, strings) goes in `arena`.
+pub fn parseDeclarationListTmp(arena: Allocator, tmp: Allocator, text: []const u8) ![]const Declaration {
+    var list: std.ArrayList(Token) = .empty;
+    try tok.Tokenizer.allInto(arena, tmp, &list, text);
+    var p: Parser = .{ .arena = tmp, .toks = list.items };
+    var decls: std.ArrayList(Declaration) = .empty;
+    var rules: std.ArrayList(Rule) = .empty;
+    try p.blockContents(&decls, &rules);
+    return decls.items;
+}
+
 /// Parses the declarations of a lazy block (QualifiedRule.lazy): what
 /// they hold goes in `arena`, the tokens in `tmp` (freed by the caller).
 pub fn parseLazyDeclarations(arena: Allocator, tmp: Allocator, body: []const u8) ![]const Declaration {

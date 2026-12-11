@@ -949,22 +949,22 @@ pub fn transformFnMatrix(f: v.TransformFnT(C), bw: f32, bh: f32) Mat {
 /// then `transform`), without the origin translation.
 pub fn transformMatrix(s: *const ComputedStyle, bw: f32, bh: f32) Mat {
     var m = ident();
-    if (s.translate) |t| {
+    if (s.rare.translate) |t| {
         var tm = ident();
         tm[12] = t.x.resolve(bw);
         tm[13] = t.y.resolve(bh);
         tm[14] = t.z;
         m = mul(m, tm);
     }
-    if (s.rotate) |r| m = mul(m, rotateAxis(r.axis[0], r.axis[1], r.axis[2], deg2rad(r.angle)));
-    if (s.scale) |sc| {
+    if (s.rare.rotate) |r| m = mul(m, rotateAxis(r.axis[0], r.axis[1], r.axis[2], deg2rad(r.angle)));
+    if (s.rare.scale) |sc| {
         var sm = ident();
         sm[0] = sc.v[0];
         sm[5] = sc.v[1];
         sm[10] = if (sc.n == 3) sc.v[2] else 1;
         m = mul(m, sm);
     }
-    for (s.transform) |f| m = mul(m, transformFnMatrix(f, bw, bh));
+    for (s.rare.transform) |f| m = mul(m, transformFnMatrix(f, bw, bh));
     return m;
 }
 
@@ -1053,7 +1053,7 @@ pub fn write(w: W, s: *const ComputedStyle, id: Id, r: Resolved) E!void {
 }
 
 fn writeProp(comptime id: Id, w: W, s: *const ComputedStyle, r: Resolved) E!void {
-    const val = @field(s, @tagName(id));
+    const val = s.get(@tagName(id));
     switch (id) {
         .display => switch (val) {
             .inline_list_item => try w.writeAll("inline list-item"),
@@ -1163,13 +1163,13 @@ fn writeProp(comptime id: Id, w: W, s: *const ComputedStyle, r: Resolved) E!void
         .background_image, .mask_image => try list(w, val, image),
         .background_position_x, .background_position_y => try layers(w, val, s.background_image.len, posCompBg),
         .background_size => try layers(w, val, s.background_image.len, bgSize),
-        .mask_size => try layers(w, val, s.mask_image.len, bgSize),
+        .mask_size => try layers(w, val, s.rare.mask_image.len, bgSize),
         .background_repeat => try layers(w, val, s.background_image.len, repeat),
-        .mask_repeat => try layers(w, val, s.mask_image.len, repeat),
+        .mask_repeat => try layers(w, val, s.rare.mask_image.len, repeat),
         .background_origin, .background_clip, .background_attachment, .background_blend_mode => try layers(w, val, s.background_image.len, kwItem),
-        .mask_clip, .mask_origin, .mask_mode, .mask_composite => try layers(w, val, s.mask_image.len, kwItem),
+        .mask_clip, .mask_origin, .mask_mode, .mask_composite => try layers(w, val, s.rare.mask_image.len, kwItem),
         .transition_behavior, .animation_direction, .animation_fill_mode, .animation_play_state, .animation_composition => try list(w, val, kwItem),
-        .mask_position => try layers(w, val, s.mask_image.len, position),
+        .mask_position => try layers(w, val, s.rare.mask_image.len, position),
         .opacity, .flex_grow, .flex_shrink, .zoom, .font_weight => try writeNumber(w, val),
         .font_stretch => try pct(w, val),
         .font_size => try px(w, val),

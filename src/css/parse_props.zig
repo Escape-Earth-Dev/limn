@@ -113,7 +113,16 @@ pub fn parseLonghandFull(ctx: Ctx, id: Id, items: []const CV) PE!?Specified {
 }
 
 fn spec(comptime id: Id, x: props.Spec(id)) Specified {
+    if (comptime props.boxedSpec(id)) @compileError("specA() for " ++ @tagName(id));
     return @unionInit(Specified, @tagName(id), x);
+}
+
+/// spec() for any property (boxed values go in `a`).
+pub fn specA(a: Allocator, comptime id: Id, x: props.Spec(id)) PE!Specified {
+    if (comptime !props.boxedSpec(id)) return spec(id, x);
+    const p = try a.create(props.Spec(id));
+    p.* = x;
+    return @unionInit(Specified, @tagName(id), p);
 }
 
 fn kwOf(comptime id: Id, s: *Stream) ?Specified {
@@ -303,8 +312,8 @@ pub fn parseLonghand(ctx: Ctx, id: Id, s: *Stream) PE!?Specified {
             return if (try parseImage(ctx, s)) |img| spec(pid, img) else null;
         },
         .border_image_slice => return if (parseImageSlice(ctx, s)) |x| spec(.border_image_slice, x) else null,
-        .border_image_width => return if (parseImageWidth(ctx, s)) |x| spec(.border_image_width, x) else null,
-        .border_image_outset => return if (parseImageOutset(ctx, s)) |x| spec(.border_image_outset, x) else null,
+        .border_image_width => return if (parseImageWidth(ctx, s)) |x| try specA(ctx.arena, .border_image_width, x) else null,
+        .border_image_outset => return if (parseImageOutset(ctx, s)) |x| try specA(ctx.arena, .border_image_outset, x) else null,
         .border_image_repeat => {
             const r1 = keyword(v.ImageRepeat, s) orelse return null;
             const r2 = keyword(v.ImageRepeat, s) orelse r1;
@@ -620,7 +629,7 @@ pub fn parseLonghand(ctx: Ctx, id: Id, s: *Stream) PE!?Specified {
         .table_layout => return kwOf(.table_layout, s),
         .empty_cells => return kwOf(.empty_cells, s),
         .object_fit => return kwOf(.object_fit, s),
-        .object_position => return if (parsePosition(ctx, s)) |p| spec(.object_position, p) else null,
+        .object_position => return if (parsePosition(ctx, s)) |p| try specA(ctx.arena, .object_position, p) else null,
         .image_rendering => {
             if (s.eatIdent("optimizespeed") or s.eatIdent("-webkit-optimize-contrast")) return spec(.image_rendering, .crisp_edges);
             if (s.eatIdent("optimizequality")) return spec(.image_rendering, .auto);
@@ -633,9 +642,9 @@ pub fn parseLonghand(ctx: Ctx, id: Id, s: *Stream) PE!?Specified {
             if (s.eatIdent("none")) return spec(.transform, &.{});
             return if (try parseTransformList(ctx, s)) |l| spec(.transform, l) else null;
         },
-        .transform_origin => return if (parseOrigin(ctx, s)) |x| spec(.transform_origin, x) else null,
+        .transform_origin => return if (parseOrigin(ctx, s)) |x| try specA(ctx.arena, .transform_origin, x) else null,
         .translate => {
-            if (s.eatIdent("none")) return spec(.translate, null);
+            if (s.eatIdent("none")) return try specA(ctx.arena, .translate, null);
             const x = s.lengthPercent(a) orelse return null;
             var t: v.TranslateT(S) = .{ .x = x, .y = Numeric.px(0), .z = Numeric.px(0), .n = 1 };
             if (s.lengthPercent(a)) |y| {
@@ -646,7 +655,7 @@ pub fn parseLonghand(ctx: Ctx, id: Id, s: *Stream) PE!?Specified {
                     t.n = 3;
                 }
             }
-            return spec(.translate, t);
+            return try specA(ctx.arena, .translate, t);
         },
         .rotate => return if (parseRotate(ctx, s)) |x| spec(.rotate, x) else null,
         .scale => {
@@ -669,7 +678,7 @@ pub fn parseLonghand(ctx: Ctx, id: Id, s: *Stream) PE!?Specified {
         },
         .perspective_origin => {
             const p = parsePosition(ctx, s) orelse return null;
-            return spec(.perspective_origin, .{ p.x, p.y });
+            return try specA(ctx.arena, .perspective_origin, .{ p.x, p.y });
         },
         .backface_visibility => return kwOf(.backface_visibility, s),
         inline .filter, .backdrop_filter => |pid| {
@@ -753,10 +762,10 @@ pub fn parseLonghand(ctx: Ctx, id: Id, s: *Stream) PE!?Specified {
         .scroll_behavior => return kwOf(.scroll_behavior, s),
         .scrollbar_width => return kwOf(.scrollbar_width, s),
         .scrollbar_color => {
-            if (s.eatIdent("auto")) return spec(.scrollbar_color, null);
+            if (s.eatIdent("auto")) return try specA(ctx.arena, .scrollbar_color, null);
             const thumb = parseColor(ctx, s) orelse return null;
             const track = parseColor(ctx, s) orelse return null;
-            return spec(.scrollbar_color, .{ thumb, track });
+            return try specA(ctx.arena, .scrollbar_color, .{ thumb, track });
         },
         .scrollbar_gutter => {
             if (s.eatIdent("auto")) return spec(.scrollbar_gutter, .auto);
@@ -2287,7 +2296,9 @@ fn parseClipPath(ctx: Ctx, s: *Stream) PE!?v.ClipPathT(S) {
         return null;
     }
     if (shape == null and box == null) return null;
-    return .{ .shape = .{ .shape = shape, .box = box } };
+    const sb = try ctx.arena.create(v.ClipShapeT(S));
+    sb.* = .{ .shape = shape, .box = box };
+    return .{ .shape = sb };
 }
 
 fn parseRadii(ctx: Ctx, s: *Stream) ?[4][2]Numeric {
@@ -2583,7 +2594,7 @@ fn parseImageOutset(ctx: Ctx, s: *Stream) ?[4]v.OutsetT(S) {
 // Shorthands
 
 fn put(out: *std.ArrayList(Declaration), a: Allocator, comptime id: Id, x: props.Spec(id)) !void {
-    try out.append(a, .{ .id = id, .value = .{ .specified = spec(id, x) } });
+    try out.append(a, .{ .id = id, .value = .{ .specified = try specA(a, id, x) } });
 }
 
 fn putSpec(out: *std.ArrayList(Declaration), a: Allocator, id: Id, x: Specified) !void {

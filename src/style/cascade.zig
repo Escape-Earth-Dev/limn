@@ -24,6 +24,7 @@ const compute = @import("compute.zig");
 const stylesheet = @import("stylesheet.zig");
 const text_mod = @import("../text.zig");
 const ComputedStyle = computed.ComputedStyle;
+const RareStyle = computed.RareStyle;
 const animate = @import("animate.zig");
 const NodeMap = @import("node_map.zig").NodeMap;
 const anim_cache = @import("anim_cache.zig");
@@ -826,6 +827,9 @@ const Interner = struct {
     slots: []ISlot,
     /// Slots taken (no new entries past three quarters).
     used: std.atomic.Value(usize) = .init(0),
+    /// The rare parts of the styles (ComputedStyle.rare), interned the
+    /// same way: styles differing only in common properties share theirs.
+    rares: InternTable(RareStyle) = .{ .slots = &.{} },
 
     const ISlot = struct {
         hash: std.atomic.Value(u64) = .init(0),
@@ -836,17 +840,25 @@ const Interner = struct {
         const n = std.math.ceilPowerOfTwo(usize, @max(64, min_slots)) catch return error.OutOfMemory;
         const slots = try gpa.alloc(ISlot, n);
         @memset(slots, .{});
-        return .{ .slots = slots };
+        errdefer gpa.free(slots);
+        // (Rare parts are far fewer than styles: most are a parent's or
+        // the initial one, which keepRare() finds without the table. A
+        // large table costs more to set up than it saves.)
+        return .{ .slots = slots, .rares = try .init(gpa, @min(min_slots / 32, 512)) };
     }
 
     fn deinit(it: *Interner, gpa: Allocator) void {
         gpa.free(it.slots);
+        it.rares.deinit(gpa);
     }
 
     /// The style equal to `tmp` (a copy in `arena` when there is none yet).
+    /// Its rare part must be interned (rares.intern()): it is compared by
+    /// pointer.
     fn intern(it: *Interner, arena: Allocator, tmp: *const ComputedStyle) !*ComputedStyle {
         @setEvalBranchQuota(100000);
         var h = diff_mod.shallowHash(ComputedStyle, tmp.*);
+        h = (h ^ @intFromPtr(tmp.rare)) *% 0xff51afd7ed558ccd;
         if (h == 0) h = 1;
         const mask = it.slots.len - 1;
         var i: usize = @intCast(h & mask);
@@ -880,6 +892,67 @@ const Interner = struct {
     }
 };
 
+/// Values of type T by content (diff.deepEql), lock-free (as Interner).
+fn InternTable(comptime T: type) type {
+    return struct {
+        const Self = @This();
+        slots: []TSlot,
+        used: std.atomic.Value(usize) = .init(0),
+
+        const TSlot = struct {
+            hash: std.atomic.Value(u64) = .init(0),
+            value: std.atomic.Value(?*const T) = .init(null),
+        };
+
+        fn init(gpa: Allocator, min_slots: usize) !Self {
+            const n = std.math.ceilPowerOfTwo(usize, @max(64, min_slots)) catch return error.OutOfMemory;
+            const slots = try gpa.alloc(TSlot, n);
+            @memset(slots, .{});
+            return .{ .slots = slots };
+        }
+
+        fn deinit(t: *Self, gpa: Allocator) void {
+            gpa.free(t.slots);
+        }
+
+        /// The value equal to `tmp` (a copy in `arena` when there is none
+        /// yet).
+        fn intern(t: *Self, arena: Allocator, tmp: *const T) !*const T {
+            @setEvalBranchQuota(100000);
+            var h = diff_mod.shallowHash(T, tmp.*);
+            if (h == 0) h = 1;
+            const mask = t.slots.len - 1;
+            var i: usize = @intCast(h & mask);
+            var probes: usize = 0;
+            while (probes < t.slots.len) {
+                const sl = &t.slots[i];
+                const sh = sl.hash.load(.acquire);
+                if (sh == 0) {
+                    if (t.used.load(.monotonic) >= t.slots.len / 4 * 3) break;
+                    if (sl.hash.cmpxchgStrong(0, h, .acq_rel, .acquire) == null) {
+                        _ = t.used.fetchAdd(1, .monotonic);
+                        const x = try arena.create(T);
+                        x.* = tmp.*;
+                        sl.value.store(x, .release);
+                        return x;
+                    }
+                    continue;
+                }
+                if (sh == h) {
+                    var p = sl.value.load(.acquire);
+                    while (p == null) : (p = sl.value.load(.acquire)) std.atomic.spinLoopHint();
+                    if (diff_mod.deepEql(T, p.?.*, tmp.*)) return p.?;
+                }
+                i = (i + 1) & mask;
+                probes += 1;
+            }
+            const x = try arena.create(T);
+            x.* = tmp.*;
+            return x;
+        }
+    };
+}
+
 const Cascader = struct {
     gpa: Allocator,
     arena: Allocator,
@@ -887,6 +960,9 @@ const Cascader = struct {
     interner: ?*Interner = null,
     /// ... resolved here first (per worker).
     tmp_buf: ComputedStyle = undefined,
+    /// The rare part of the style being resolved (or animated): see
+    /// ComputedStyle.ownRare(). Kept by keepRare().
+    rare_buf: RareStyle = undefined,
     /// Restyles: an interner started after `lazy_after` styles resolved.
     lazy_interner: ?*Interner = null,
     lazy_interner_slots: usize = 0,
@@ -1353,7 +1429,7 @@ const Cascader = struct {
                 if (st.container_type == .normal) continue;
                 if (q.name) |n| {
                     var named = false;
-                    for (st.container_name) |cn| if (std.mem.eql(u8, cn, n)) {
+                    for (st.rare.container_name) |cn| if (std.mem.eql(u8, cn, n)) {
                         named = true;
                     };
                     if (!named) continue;
@@ -1565,9 +1641,16 @@ const Cascader = struct {
         for (c.hint_blocks.items) |h| {
             try c.matched.append(c.gpa, .{ .block = h, .origin = .author, .layer = 0, .specificity = 0, .order = 0, .is_hint = true });
         }
+        // A style attribute parsed now (not seen before in this computation)
+        // has a block of its own: no other style can be shared with this
+        // one, and an entry for it would never be found.
+        var own_block = false;
         if (node.asElement()) |e| if (e.getAttribute("style")) |st| {
             const gop = try c.style_attrs.getOrPut(c.gpa, st);
-            if (!gop.found_existing) gop.value_ptr.* = try Stylesheet.parseStyleAttribute(c.arena, st, c.ctx.base_url);
+            if (!gop.found_existing) {
+                gop.value_ptr.* = try Stylesheet.parseStyleAttribute(c.arena, st, c.ctx.base_url);
+                own_block = true;
+            }
             const blk = gop.value_ptr.*;
             try c.matched.append(c.gpa, .{ .block = blk, .origin = .author, .layer = c.max_layer + 1, .specificity = std.math.maxInt(u32), .order = std.math.maxInt(u32), .style_attr = true });
         };
@@ -1578,7 +1661,7 @@ const Cascader = struct {
         const own_effects = if (c.ctx.effects) |ef| ef.affects(ef.ptr, node) else false;
         // (Only styles with animations or transitions are cached.)
         if (!own_effects) c.cache_node = null else if (c.cache_full and parent != null) c.cache_node = node;
-        const shared_style = if (!own_effects) (if (try c.sharedStyle(node, parent)) |shared| shared else null) else null;
+        const shared_style = if (!own_effects and !own_block) (if (try c.sharedStyle(node, parent)) |shared| shared else null) else null;
         const style = shared_style orelse blk: {
             c.cq_hit = false;
             const st = try c.resolveInterned(node, parent);
@@ -1590,7 +1673,7 @@ const Cascader = struct {
             }
             // Styles using cq* units are not shared, so each element using
             // them is resolved (and recorded) itself.
-            if (c.cq_hit) try c.markDependent(node) else if (!own_effects) try c.rememberShared(st);
+            if (c.cq_hit) try c.markDependent(node) else if (!own_effects and !own_block) try c.rememberShared(st);
             break :blk st;
         };
         try c.styles.map.put(c.arena, node, style);
@@ -1631,7 +1714,7 @@ const Cascader = struct {
                         break :blk r;
                     };
                     const keep = switch (pe) {
-                        .before, .after => ps.content != .normal and ps.content != .none and ps.display != .none,
+                        .before, .after => ps.rare.content != .normal and ps.rare.content != .none and ps.display != .none,
                         else => true,
                     };
                     if (keep) {
@@ -1664,22 +1747,22 @@ const Cascader = struct {
         // (Increments by 0 change nothing; one of list-item replaces the
         // list item's own.)
         var increments_list_item = false;
-        for (style.counter_increment) |e| {
+        for (style.rare.counter_increment) |e| {
             if (std.mem.eql(u8, e.name, "list-item")) increments_list_item = true;
             if (e.value != 0) self |= F.counters;
         }
-        if (style.counter_set.len > 0) self |= F.counters;
+        if (style.rare.counter_set.len > 0) self |= F.counters;
         if (style.float != .none) self |= F.floats;
         if (style.display.isListItem() and !increments_list_item) self |= F.list_item;
         inline for (.{ ps.before, ps.after, ps.marker }) |p| if (p) |x| {
-            if (x.counter_reset.len > 0 or x.counter_increment.len > 0 or x.counter_set.len > 0 or x.float != .none) self |= F.pseudo;
+            if (x.rare.counter_reset.len > 0 or x.rare.counter_increment.len > 0 or x.rare.counter_set.len > 0 or x.float != .none) self |= F.pseudo;
         };
         // (Quotes opened and closed in the element's own ::before and
         // ::after leave the depth as it was.)
         {
-            const before = quoteDelta(if (ps.before) |x| x.content else .normal);
-            const after = quoteDelta(if (ps.after) |x| x.content else .normal);
-            const marker = quoteDelta(if (ps.marker) |x| x.content else .normal);
+            const before = quoteDelta(if (ps.before) |x| x.rare.content else .normal);
+            const after = quoteDelta(if (ps.after) |x| x.rare.content else .normal);
+            const marker = quoteDelta(if (ps.marker) |x| x.rare.content else .normal);
             if (before.any or after.any or marker.any) {
                 if (marker.any or before.min < 0 or before.net + after.min < 0 or before.net + after.net != 0) self |= F.pseudo;
             }
@@ -1698,7 +1781,7 @@ const Cascader = struct {
             // have one of their own, see box.zig applyCounters.)
             if (up & F.list_item != 0) {
                 if (x.isHtml(.ol) or x.isHtml(.ul) or x.isHtml(.menu)) up &= ~F.list_item;
-                if (c.styleOf(x)) |xs| for (xs.counter_reset) |r| {
+                if (c.styleOf(x)) |xs| for (xs.rare.counter_reset) |r| {
                     if (std.mem.eql(u8, r.name, "list-item")) up &= ~F.list_item;
                 };
             }
@@ -2103,10 +2186,26 @@ const Cascader = struct {
         const in = c.interner orelse {
             const st = try c.arena.create(ComputedStyle);
             try c.resolve(st, node, parent);
+            st.rare = try c.keepRare(st.rare, parent);
             return st;
         };
         try c.resolve(&c.tmp_buf, node, parent);
+        c.tmp_buf.rare = try c.keepRare(c.tmp_buf.rare, parent);
         return in.intern(c.arena, &c.tmp_buf);
+    }
+
+    /// A lasting rare part equal to `r` (the parent's, the initial one, an
+    /// interned one or a copy): `r` may be rare_buf.
+    fn keepRare(c: *Cascader, r: *const RareStyle, parent: ?*const ComputedStyle) !*const RareStyle {
+        if (r != &c.rare_buf) return r;
+        @setEvalBranchQuota(100000);
+        // (Most elements have their parent's rare values, or the initial ones.)
+        if (parent) |p| if (diff_mod.deepEql(RareStyle, p.rare.*, r.*)) return p.rare;
+        if (diff_mod.deepEql(RareStyle, computed.initial_rare, r.*)) return &computed.initial_rare;
+        if (c.interner) |in| return in.rares.intern(c.arena, r);
+        const x = try c.arena.create(RareStyle);
+        x.* = r.*;
+        return x;
     }
 
     fn resolve(c: *Cascader, s: *ComputedStyle, node: ?*Node, parent_opt: ?*const ComputedStyle) !void {
@@ -2115,6 +2214,8 @@ const Cascader = struct {
         const parent = parent_opt orelse &initial_style;
         const is_root = parent_opt == null;
         s.* = .{};
+        c.rare_buf = .{};
+        s.rare = &c.rare_buf;
         try c.computeCustoms(s, parent);
 
         var cx: compute.Cx = .{
@@ -2193,9 +2294,9 @@ const Cascader = struct {
         // content-visibility: auto implies `auto` remembered intrinsic sizes.
         if (s.content_visibility == .auto) {
             inline for (.{ "contain_intrinsic_width", "contain_intrinsic_height" }) |f| {
-                switch (@field(s, f)) {
-                    .length => |l| @field(s, f) = .{ .auto_length = l },
-                    .none => @field(s, f) = .auto_none,
+                switch (s.get(f)) {
+                    .length => |l| s.ptr(f).* = .{ .auto_length = l },
+                    .none => s.ptr(f).* = .auto_none,
                     else => {},
                 }
             }
@@ -2267,7 +2368,7 @@ const Cascader = struct {
         if (node) |n| if (c.cache_node == n) try c.cacheAnimated(n, s, &cx, &win, parent);
         // CSS animations at the context's time.
         var has_anim = false;
-        for (s.animation_name) |n| {
+        for (s.rare.animation_name) |n| {
             if (n != null) has_anim = true;
         }
         if (has_anim) try c.applyAnimations(node, s, &cx, &win, parent);
@@ -2298,8 +2399,12 @@ const Cascader = struct {
     }
 
     fn applyAnimations(c: *Cascader, node: ?*Node, s: *ComputedStyle, cx: *compute.Cx, win: *const [props.count]?Winner, parent: *const ComputedStyle) !void {
-        const base = s.*;
-        for (base.animation_name, 0..) |name_opt, i| {
+        // (The values before the animations: the rare ones too, which are
+        // written in place.)
+        var base = s.*;
+        const base_rare = s.rare.*;
+        base.rare = &base_rare;
+        for (base.rare.animation_name, 0..) |name_opt, i| {
             const name = name_opt orelse continue;
             const kf = c.findKeyframes(name) orelse continue;
             // (The animation's own time on a live document's timeline.)
@@ -2307,8 +2412,8 @@ const Cascader = struct {
             const pseudo: u8 = if (node != null) 0 else c.pseudo_kind;
             const t = if (c.ctx.effects) |ef| (if (origin) |o| ef.animationTime(ef.ptr, o, pseudo, i, name) orelse c.ctx.time else c.ctx.time) else c.ctx.time;
             const pr = animate.progress(&base, i, t) orelse continue;
-            const easing = base.animation_timing_function[i % base.animation_timing_function.len];
-            const composite = base.animation_composition[i % base.animation_composition.len];
+            const easing = base.rare.animation_timing_function[i % base.rare.animation_timing_function.len];
+            const composite = base.rare.animation_composition[i % base.rare.animation_composition.len];
             var frames: std.ArrayList(Frame) = .empty;
             for (kf.frames) |fr| for (fr.offsets) |o| try frames.append(c.arena, .{ .offset = o, .block = fr.block });
             std.mem.sort(Frame, frames.items, {}, struct {
@@ -2339,6 +2444,10 @@ const Cascader = struct {
         const a = if (c.cache_full) c.arena else ac.arena.allocator();
         const e = try ac.begin(node);
         e.base = s.*;
+        // (`s` is being resolved: its rare part is rare_buf.)
+        const base_rare = try a.create(RareStyle);
+        base_rare.* = s.rare.*;
+        e.base.rare = base_rare;
         // (Computing every keyframe's values, not only the current ones,
         // must leave no trace a computation in full wouldn't: such
         // elements aren't cached.)
@@ -2349,7 +2458,7 @@ const Cascader = struct {
         var anims: std.ArrayList(anim_cache.Anim) = .empty;
         var frames: std.ArrayList(Frame) = .empty;
         defer frames.deinit(c.gpa);
-        for (e.base.animation_name, 0..) |name_opt, i| {
+        for (e.base.rare.animation_name, 0..) |name_opt, i| {
             const name = name_opt orelse continue;
             const kf = c.findKeyframes(name) orelse continue;
             frames.clearRetainingCapacity();
@@ -2382,7 +2491,7 @@ const Cascader = struct {
     /// The keyframes of property `id` in an animation's `frames`, as
     /// animateProperty() lays them out, with their computed values.
     fn cacheTrack(c: *Cascader, comptime id: Id, a: Allocator, base: *const ComputedStyle, cx: *compute.Cx, win: *const [props.count]?Winner, parent: *const ComputedStyle, frames: []const Frame) !?anim_cache.Track {
-        const T = @TypeOf(@field(base.*, @tagName(id)));
+        const T = computed.Computed(id);
         var offs: [64]f64 = undefined;
         var decls: [64]?*const props.Declaration = undefined;
         var blocks: [64]?*const props.Block = undefined;
@@ -2444,13 +2553,14 @@ const Cascader = struct {
         if (c.ctx.anim_cache) |ac| ac.hits += 1;
         const s = &c.tmp_buf;
         s.* = e.base;
+        s.ownRare(&c.rare_buf);
         const base = &e.base;
         for (e.anims) |an| {
             const i: usize = an.index;
             const t = if (c.ctx.effects) |ef| (ef.animationTime(ef.ptr, node, 0, i, an.name) orelse c.ctx.time) else c.ctx.time;
             const pr = animate.progress(base, i, t) orelse continue;
-            const default_easing = base.animation_timing_function[i % base.animation_timing_function.len];
-            const composite = base.animation_composition[i % base.animation_composition.len];
+            const default_easing = base.rare.animation_timing_function[i % base.rare.animation_timing_function.len];
+            const composite = base.rare.animation_composition[i % base.rare.animation_composition.len];
             for (an.tracks) |tr| {
                 const n: usize = tr.n;
                 // The interval containing the progress.
@@ -2464,11 +2574,11 @@ const Cascader = struct {
                 switch (tr.id) {
                     inline else => |id| if (comptime animatable(id)) {
                         const name = @tagName(id);
-                        const T = @TypeOf(@field(s.*, name));
+                        const T = computed.FieldType(name);
                         const vals: [*]const T = @ptrCast(@alignCast(tr.vals));
                         var out: T = try animate.interp(T, vals[k], vals[k + 1], eased, c.arena);
-                        out = try animate.compose(T, @field(base.*, name), out, composite, c.arena);
-                        @field(s.*, name) = out;
+                        out = try animate.compose(T, base.get(name), out, composite, c.arena);
+                        s.ptr(name).* = out;
                     } else unreachable,
                 }
             }
@@ -2477,6 +2587,7 @@ const Cascader = struct {
         const st = if (styleEql(old, s)) old else blk: {
             const new = try c.arena.create(ComputedStyle);
             new.* = s.*;
+            new.rare = if (diff_mod.deepEql(RareStyle, old.rare.*, s.rare.*)) old.rare else if (diff_mod.deepEql(RareStyle, base.rare.*, s.rare.*)) base.rare else try c.keepRare(s.rare, null);
             break :blk new;
         };
         try c.styles.map.put(c.arena, node, st);
@@ -2486,7 +2597,7 @@ const Cascader = struct {
 
     fn animateProperty(c: *Cascader, comptime id: Id, s: *ComputedStyle, base: *const ComputedStyle, cx: *compute.Cx, win: *const [props.count]?Winner, parent: *const ComputedStyle, frames: []const Frame, pr: animate.Progress, default_easing: v.Easing, composite: v.AnimationComposition) !void {
         const name = @tagName(id);
-        const T = @TypeOf(@field(s.*, name));
+        const T = computed.FieldType(name);
         // Keyframes specifying the property (null: the underlying value).
         var offs: [64]f64 = undefined;
         var decls: [64]?*const props.Declaration = undefined;
@@ -2537,16 +2648,19 @@ const Cascader = struct {
         const va = try c.keyframeValue(id, base, cx, win, parent, decls[k]);
         const vb = try c.keyframeValue(id, base, cx, win, parent, decls[k + 1]);
         var out: T = try animate.interp(T, va, vb, eased, c.arena);
-        out = try animate.compose(T, @field(base.*, name), out, composite, c.arena);
-        @field(s.*, name) = out;
+        out = try animate.compose(T, base.get(name), out, composite, c.arena);
+        s.ptr(name).* = out;
     }
 
     /// The computed value of `id` with a keyframe declaration applied over
     /// the element's own cascade (null: the underlying value).
-    fn keyframeValue(c: *Cascader, comptime id: Id, base: *const ComputedStyle, cx: *compute.Cx, win: *const [props.count]?Winner, parent: *const ComputedStyle, decl: ?*const props.Declaration) !@TypeOf(@field(base.*, @tagName(id))) {
-        const d = decl orelse return @field(base.*, @tagName(id));
-        if (d.value == .wide and (d.value.wide == .revert or d.value.wide == .revert_layer)) return @field(base.*, @tagName(id));
+    fn keyframeValue(c: *Cascader, comptime id: Id, base: *const ComputedStyle, cx: *compute.Cx, win: *const [props.count]?Winner, parent: *const ComputedStyle, decl: ?*const props.Declaration) !computed.Computed(id) {
+        const d = decl orelse return base.get(@tagName(id));
+        if (d.value == .wide and (d.value.wide == .revert or d.value.wide == .revert_layer)) return base.get(@tagName(id));
         var tmp = base.*;
+        // (A rare value goes in a rare part of its own.)
+        var tmp_rare: RareStyle = undefined;
+        if (comptime computed.isRare(@tagName(id))) tmp.ownRare(&tmp_rare);
         const saved = cx.style;
         cx.style = &tmp;
         defer cx.style = saved;
@@ -2563,7 +2677,7 @@ const Cascader = struct {
             };
         }
         try c.computeOne(id, cx, &w2, parent);
-        return @field(tmp, @tagName(id));
+        return tmp.get(@tagName(id));
     }
 
     fn computeOne(c: *Cascader, comptime id: Id, cx: *compute.Cx, win: *const [props.count]?Winner, parent: *const ComputedStyle) !void {
@@ -2573,27 +2687,27 @@ const Cascader = struct {
         // Fast paths: not declared, or declared with a specified value (what
         // cascaded() returns for them).
         const wd = win[@intFromEnum(id)] orelse {
-            @field(s, name) = if (inherited) @field(parent, name) else initialOf(id, s);
+            s.ptr(name).* = if (inherited) parent.get(name) else initialOf(id, s);
             return;
         };
         switch (wd.decl.value) {
             .specified => |*sp| {
-                @field(s, name) = try compute.computeValue(id, cx, @field(sp.*, name));
+                s.ptr(name).* = try compute.computeValue(id, cx, props.specValue(id, sp));
                 return;
             },
             else => {},
         }
         const val = try c.cascaded(id, wd, s);
         switch (val) {
-            .specified => |sp| @field(s, name) = try compute.computeValue(id, cx, @field(sp, name)),
-            .none => @field(s, name) = if (inherited) @field(parent, name) else initialOf(id, s),
+            .specified => |*sp| s.ptr(name).* = try compute.computeValue(id, cx, props.specValue(id, sp)),
+            .none => s.ptr(name).* = if (inherited) parent.get(name) else initialOf(id, s),
             .wide => |w| switch (w) {
                 .inherit => {
-                    @field(s, name) = @field(parent, name);
+                    s.ptr(name).* = parent.get(name);
                     if (comptime diff_mod.affectsOnlyOwn(name)) @atomicStore(bool, &c.styles.inherits_own, true, .monotonic);
                 },
-                .initial => @field(s, name) = initialOf(id, s),
-                .unset, .revert, .revert_layer => @field(s, name) = if (inherited) @field(parent, name) else initialOf(id, s),
+                .initial => s.ptr(name).* = initialOf(id, s),
+                .unset, .revert, .revert_layer => s.ptr(name).* = if (inherited) parent.get(name) else initialOf(id, s),
             },
         }
     }
@@ -2605,7 +2719,7 @@ fn initialOf(comptime id: Id, s: *const ComputedStyle) computed.Computed(id) {
         .border_top_width, .border_right_width, .border_bottom_width, .border_left_width, .outline_width, .column_rule_width => compute.snapWidth(3 * s.effective_zoom),
         // currentcolor
         .border_top_color, .border_right_color, .border_bottom_color, .border_left_color, .outline_color, .text_decoration_color, .column_rule_color => s.color,
-        else => @field(initial_style, @tagName(id)),
+        else => initial_style.get(@tagName(id)),
     };
 }
 

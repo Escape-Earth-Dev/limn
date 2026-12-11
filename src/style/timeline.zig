@@ -9,7 +9,8 @@ const Allocator = std.mem.Allocator;
 const dom = @import("../dom.zig");
 const Node = dom.Node;
 const cascade = @import("cascade.zig");
-const ComputedStyle = @import("computed.zig").ComputedStyle;
+const computed = @import("computed.zig");
+const ComputedStyle = computed.ComputedStyle;
 const props = @import("../css/properties.zig");
 const Id = props.Id;
 const v = @import("../css/values.zig");
@@ -60,7 +61,7 @@ fn animatable(comptime id: Id) bool {
     @setEvalBranchQuota(1000000);
     const name = @tagName(id);
     if (std.mem.startsWith(u8, name, "animation_") or std.mem.startsWith(u8, name, "transition_")) return false;
-    if (!@hasField(ComputedStyle, name)) return false;
+    if (!@hasField(ComputedStyle, name) and !computed.isRare(name)) return false;
     return switch (id) {
         .display, .will_change, .direction, .unicode_bidi, .writing_mode, .content, .color_scheme, .font_size => false,
         else => true,
@@ -136,13 +137,13 @@ pub const Timeline = struct {
             switch (tr.id) {
                 inline else => |id| if (comptime animatable(id)) {
                     const name = @tagName(id);
-                    const T = @TypeOf(@field(s.*, name));
+                    const T = computed.FieldType(name);
                     const to: *const T = @ptrCast(@alignCast(tr.to));
-                    if (diff.deepEql(T, @field(s.*, name), to.*)) {
+                    if (diff.deepEql(T, s.get(name), to.*)) {
                         const from: *const T = @ptrCast(@alignCast(tr.from));
                         // (A copy in the style's arena: the transition's values go when
                         // transitions end, interp() can return them as they are.)
-                        @field(s.*, name) = try deepCopy(T, try animate.interp(T, from.*, to.*, p, arena), arena);
+                        s.ptr(name).* = try deepCopy(T, try animate.interp(T, from.*, to.*, p, arena), arena);
                     }
                 },
             }
@@ -283,7 +284,7 @@ pub const Timeline = struct {
     }
 
     fn named(s: *const ComputedStyle) bool {
-        for (s.animation_name) |nm| if (nm != null) return true;
+        for (s.rare.animation_name) |nm| if (nm != null) return true;
         return false;
     }
 
@@ -325,9 +326,9 @@ pub const Timeline = struct {
     /// The animations of one style (an element's or a pseudo-element's),
     /// kept from `old` or starting now.
     fn syncStyle(t: *Timeline, old: []const Anim, keep: *std.ArrayListUnmanaged(Anim), s: *const ComputedStyle, pseudo: Pseudo) !void {
-        for (s.animation_name, 0..) |nm, i| {
+        for (s.rare.animation_name, 0..) |nm, i| {
             const name = nm orelse continue;
-            const paused = s.animation_play_state[i % s.animation_play_state.len] == .paused;
+            const paused = s.rare.animation_play_state[i % s.rare.animation_play_state.len] == .paused;
             var found: ?Anim = null;
             for (old) |a| if (a.pseudo == pseudo and a.index == i and std.mem.eql(u8, a.name, name)) {
                 found = a;
@@ -379,7 +380,7 @@ pub const Timeline = struct {
         var it = t.transitions.valueIterator();
         while (it.next()) |l| for (l.items) |*tr| switch (tr.id) {
             inline else => |id| if (comptime animatable(id)) {
-                const T = @FieldType(ComputedStyle, @tagName(id));
+                const T = computed.FieldType(@tagName(id));
                 const fp = try a.create(T);
                 fp.* = try deepCopy(T, @as(*const T, @ptrCast(@alignCast(tr.from))).*, a);
                 const tp = try a.create(T);
@@ -398,13 +399,13 @@ pub const Timeline = struct {
     /// transitions applied). Returns whether any started.
     pub fn startTransitions(t: *Timeline, n: *Node, pseudo: Pseudo, old: *const ComputedStyle, new: *const ComputedStyle) !bool {
         var started = false;
-        const list = new.transition_property;
+        const list = new.rare.transition_property;
         if (list.len == 0) return false;
         // (No duration: none starts, and with none running for the element
         // none ends. The usual case, cheaper than comparing every
         // animatable property.)
         if (!t.transitions.contains(n)) {
-            for (new.transition_duration) |d| {
+            for (new.rare.transition_duration) |d| {
                 if (d > 0) break;
             } else return false;
         }
@@ -412,10 +413,10 @@ pub const Timeline = struct {
         // names (the last entry naming it wins).
         inline for (comptime std.meta.tags(Id)) |id| if (comptime animatable(id)) {
             const name = @tagName(id);
-            const T = @TypeOf(@field(new.*, name));
+            const T = computed.FieldType(name);
             const running = t.find(n, pseudo, id);
-            const before = @field(old.*, name);
-            const after = @field(new.*, name);
+            const before = old.get(name);
+            const after = new.get(name);
             // The target: the new cascaded value (a running transition's
             // when it still applies).
             const changed = if (running) |tr| blk: {
@@ -439,16 +440,16 @@ pub const Timeline = struct {
     /// The transition timing for a property (null: it doesn't transition).
     fn timing(s: *const ComputedStyle, comptime id: Id) ?Timing {
         var result: ?Timing = null;
-        for (s.transition_property, 0..) |tp, i| {
+        for (s.rare.transition_property, 0..) |tp, i| {
             const applies = switch (tp) {
                 .none => false,
                 .all => true,
                 .name => |nm| namesProperty(nm, id),
             };
             if (!applies) continue;
-            const dur: f64 = s.transition_duration[i % s.transition_duration.len];
-            const delay: f64 = s.transition_delay[i % s.transition_delay.len];
-            const easing = s.transition_timing_function[i % s.transition_timing_function.len];
+            const dur: f64 = s.rare.transition_duration[i % s.rare.transition_duration.len];
+            const delay: f64 = s.rare.transition_delay[i % s.rare.transition_delay.len];
+            const easing = s.rare.transition_timing_function[i % s.rare.transition_timing_function.len];
             result = if (dur + delay > 0 and dur > 0) .{ .dur = dur, .delay = delay, .easing = easing } else null;
         }
         return result;

@@ -71,7 +71,7 @@ fn transformed(s: *const ComputedStyle) bool {
 }
 
 fn filtered(s: *const ComputedStyle) bool {
-    return s.filter.len > 0 or s.backdrop_filter.len > 0;
+    return s.rare.filter.len > 0 or s.rare.backdrop_filter.len > 0;
 }
 
 /// Fields that only carry inputs of other computed values.
@@ -88,28 +88,29 @@ pub fn classify(old: *const ComputedStyle, new: *const ComputedStyle, control: b
     @setEvalBranchQuota(100_000);
     if (old == new) return .none;
     var change: Change = .none;
-    inline for (std.meta.fields(ComputedStyle)) |f| {
-        if (comptime listed(&ignored, f.name)) continue;
-        if (!deepEql(f.type, @field(old.*, f.name), @field(new.*, f.name))) {
-            if (comptime listed(&paint_while_present, f.name)) {
+    const same_rare = old.rare == new.rare;
+    inline for (computed.field_names) |name| {
+        if (comptime listed(&ignored, name)) continue;
+        if (!(computed.isRare(name) and same_rare) and !deepEql(computed.FieldType(name), old.get(name), new.get(name))) {
+            if (comptime listed(&paint_while_present, name)) {
                 if (transformed(old) != transformed(new) or filtered(old) != filtered(new)) return .layout;
-            } else if (comptime !listed(&paint_only, f.name)) return .layout;
-            if (comptime std.mem.startsWith(u8, f.name, "background")) {
+            } else if (comptime !listed(&paint_only, name)) return .layout;
+            if (comptime std.mem.startsWith(u8, name, "background")) {
                 if (control) return .layout;
             }
-            if (comptime std.mem.eql(u8, f.name, "visibility")) {
+            if (comptime std.mem.eql(u8, name, "visibility")) {
                 // Collapsed table rows and columns take no room.
                 if (old.visibility == .collapse or new.visibility == .collapse) return .layout;
             }
-            if (comptime std.mem.eql(u8, f.name, "background_color")) {
+            if (comptime std.mem.eql(u8, name, "background_color")) {
                 // Inline boxes with a background get their own fragments.
                 const inline_box = old.display == .@"inline" or old.display == .ruby or old.display == .ruby_text;
                 if (inline_box and old.background_color.isTransparent() != new.background_color.isTransparent()) return .layout;
             }
-            if (comptime std.mem.startsWith(u8, f.name, "border_")) {
+            if (comptime std.mem.startsWith(u8, name, "border_")) {
                 // Collapsed table borders are resolved by layout (but their
                 // colors are taken at painting).
-                if (comptime !std.mem.endsWith(u8, f.name, "_color")) {
+                if (comptime !std.mem.endsWith(u8, name, "_color")) {
                     if (old.border_collapse == .collapse and (old.display.isTablePart() or old.display == .table or old.display == .inline_table)) return .layout;
                 }
             }
@@ -242,9 +243,10 @@ pub fn affectsOnlyOwn(comptime name: []const u8) bool {
 /// Whether two styles of an element differ in those properties alone.
 pub fn differsOnlyInOwn(a: *const ComputedStyle, b: *const ComputedStyle) bool {
     @setEvalBranchQuota(1000000);
-    inline for (std.meta.fields(ComputedStyle)) |f| {
-        if (comptime affectsOnlyOwn(f.name)) continue;
-        if (!deepEql(f.type, @field(a.*, f.name), @field(b.*, f.name))) return false;
+    const same_rare = a.rare == b.rare;
+    inline for (computed.field_names) |name| {
+        if (comptime affectsOnlyOwn(name)) continue;
+        if (!(computed.isRare(name) and same_rare) and !deepEql(computed.FieldType(name), a.get(name), b.get(name))) return false;
     }
     return true;
 }

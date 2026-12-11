@@ -937,7 +937,7 @@ const FirstLine = struct {
     fl: *const ComputedStyle,
     cache: std.AutoHashMapUnmanaged(*const ComputedStyle, *const ComputedStyle) = .empty,
 
-    const fields = .{ "color", "font_size", "font_weight", "font_style", "font_family", "font_variant_caps", "letter_spacing", "word_spacing", "line_height", "text_shadow" };
+    const fields = .{ "color", "font_size", "font_weight", "font_style", "font_family", "font_variant_caps", "letter_spacing", "word_spacing", "line_height" };
 
     fn derive(f: *FirstLine, arena: Allocator, s: *const ComputedStyle) !*const ComputedStyle {
         if (s == f.owner) return f.fl;
@@ -946,6 +946,10 @@ const FirstLine = struct {
         d.* = s.*;
         inline for (fields) |name| {
             if (std.meta.eql(@field(s.*, name), @field(f.owner.*, name))) @field(d, name) = @field(f.fl.*, name);
+        }
+        // (text-shadow is in the rare part: a copy when it changes.)
+        if (std.meta.eql(s.rare.text_shadow, f.owner.rare.text_shadow) and !std.meta.eql(s.rare.text_shadow, f.fl.rare.text_shadow)) {
+            (try @import("../style/computed.zig").ownRareCopy(arena, d)).text_shadow = f.fl.rare.text_shadow;
         }
         try f.cache.put(arena, s, d);
         return d;
@@ -1044,7 +1048,7 @@ const LineState = struct {
     }
 
     fn textIndent(st: *LineState) LU {
-        const ti = st.container.style.text_indent;
+        const ti = st.container.style.rare.text_indent;
         // The first line (and with each-line, lines after a forced break)
         // are indented; hanging inverts which lines are.
         const indented = st.first_line or (ti.each_line and st.after_forced);
@@ -1342,7 +1346,7 @@ const LineState = struct {
 
     /// The hyphen string shown when a line ends after a soft hyphen.
     fn hyphenString(style: *const ComputedStyle) []const u21 {
-        if (style.hyphenate_character) |hc| {
+        if (style.rare.hyphenate_character) |hc| {
             if (hc.len == 1) return switch (hc[0]) {
                 '=' => &.{'='},
                 else => &.{'-'},

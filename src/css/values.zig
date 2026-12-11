@@ -1045,8 +1045,13 @@ pub fn ClipPathT(comptime P: Phase) type {
     return union(enum) {
         none,
         url: []const u8,
-        shape: struct { shape: ?BasicShapeT(P), box: ?BoxEdge },
+        /// (Boxed: a shape is large, and rare.)
+        shape: *const ClipShapeT(P),
     };
+}
+
+pub fn ClipShapeT(comptime P: Phase) type {
+    return struct { shape: ?BasicShapeT(P), box: ?BoxEdge };
 }
 
 // --- Grid

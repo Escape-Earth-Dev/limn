@@ -33,7 +33,7 @@ pub const Info = struct {
 pub fn isMulticol(b: *const Box) bool {
     if (b.kind != .block_flow or b.isFlexOrGridContainer()) return false;
     const s = b.style;
-    return s.column_count != null or s.column_width != null;
+    return s.rare.column_count != null or s.rare.column_width != null;
 }
 
 const Piece = struct {
@@ -52,11 +52,11 @@ pub fn columnGeometry(b: *const Box, avail: LU) struct { n: u32, w: LU, gap: LU 
     const gap: LU = if (s.column_gap) |g| @max(0, unit.fromPx(g.resolve(unit.toPx(avail)))) else unit.fromPx(s.font_size);
     var n: u32 = 1;
     var w: LU = avail;
-    if (s.column_width) |cw_px| {
+    if (s.rare.column_width) |cw_px| {
         const cw = @max(unit.fromPx(cw_px), 1);
         const fit: u32 = @intCast(@max(1, @divTrunc(avail + gap, cw + gap)));
-        n = if (s.column_count) |cc| @min(@as(u32, @intCast(@max(1, cc))), fit) else fit;
-    } else if (s.column_count) |cc| {
+        n = if (s.rare.column_count) |cc| @min(@as(u32, @intCast(@max(1, cc))), fit) else fit;
+    } else if (s.rare.column_count) |cc| {
         n = @intCast(@max(1, cc));
     }
     const nl: LU = @intCast(n);

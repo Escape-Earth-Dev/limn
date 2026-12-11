@@ -32,9 +32,9 @@ pub fn isGridContainer(b: *const Box) bool {
 /// height is the rows', so no free space to distribute either way).
 pub fn rowsIgnoreDefiniteHeight(b: *const Box) bool {
     const s = b.style;
-    if (s.grid_template_rows != .none or s.min_height != .auto or s.max_height != .none) return false;
+    if (s.rare.grid_template_rows != .none or s.min_height != .auto or s.max_height != .none) return false;
     if (s.row_gap) |gp| if (gp != .px) return false;
-    for (s.grid_auto_rows) |ts| {
+    for (s.rare.grid_auto_rows) |ts| {
         const mm = trackMinMax(ts);
         for ([_]Breadth{ mm[0], mm[1] }) |x| switch (x) {
             .fr => return false,
@@ -685,23 +685,23 @@ fn prepare(ctx: *Ctx, b: *Box, content_w: ?LU, def_h: ?LU) !Prepared {
     // (A calc() can come out negative: gaps aren't.)
     const col_gap = if (s.column_gap) |g| @max(0, unit.fromPx(g.resolve(unit.toPx(content_w orelse 0)))) else 0;
     const row_gap = if (s.row_gap) |g| @max(0, unit.fromPx(g.resolve(unit.toPx(def_h orelse 0)))) else 0;
-    var ex_cols = try buildExplicit(a, s.grid_template_columns, &.{}, content_w, col_gap);
-    var ex_rows = try buildExplicit(a, s.grid_template_rows, &.{}, def_h, row_gap);
+    var ex_cols = try buildExplicit(a, s.rare.grid_template_columns, &.{}, content_w, col_gap);
+    var ex_rows = try buildExplicit(a, s.rare.grid_template_rows, &.{}, def_h, row_gap);
     // grid-template-areas implies tracks when the lists are shorter.
-    if (s.grid_template_areas) |ar| {
+    if (s.rare.grid_template_areas) |ar| {
         while (ex_cols.sizes.items.len < ar.columns) {
-            const al = if (s.grid_auto_columns.len > 0) s.grid_auto_columns else &[_]TrackSize{.{ .breadth = .auto }};
+            const al = if (s.rare.grid_auto_columns.len > 0) s.rare.grid_auto_columns else &[_]TrackSize{.{ .breadth = .auto }};
             try ex_cols.sizes.append(a, al[ex_cols.sizes.items.len % al.len]);
             try ex_cols.names.append(a, .empty);
         }
         while (ex_rows.sizes.items.len < ar.rows.len) {
-            const al = if (s.grid_auto_rows.len > 0) s.grid_auto_rows else &[_]TrackSize{.{ .breadth = .auto }};
+            const al = if (s.rare.grid_auto_rows.len > 0) s.rare.grid_auto_rows else &[_]TrackSize{.{ .breadth = .auto }};
             try ex_rows.sizes.append(a, al[ex_rows.sizes.items.len % al.len]);
             try ex_rows.names.append(a, .empty);
         }
     }
-    const al_cols = try areaLines(a, s.grid_template_areas, true);
-    const al_rows = try areaLines(a, s.grid_template_areas, false);
+    const al_cols = try areaLines(a, s.rare.grid_template_areas, true);
+    const al_rows = try areaLines(a, s.rare.grid_template_areas, false);
 
     var items: std.ArrayList(Item) = .empty;
     var c = b.first_child;
@@ -743,8 +743,8 @@ fn prepare(ctx: *Ctx, b: *Box, content_w: ?LU, def_h: ?LU) !Prepared {
         n_cols = @max(n_cols, @as(usize, @intCast(it.col)) + it.col_span);
         n_rows = @max(n_rows, @as(usize, @intCast(it.row)) + it.row_span);
     }
-    const cols = try buildTracks(a, &ex_cols, s.grid_auto_columns, before_cols, n_cols);
-    const rows = try buildTracks(a, &ex_rows, s.grid_auto_rows, before_rows, n_rows);
+    const cols = try buildTracks(a, &ex_cols, s.rare.grid_auto_columns, before_cols, n_cols);
+    const rows = try buildTracks(a, &ex_rows, s.rare.grid_auto_rows, before_rows, n_rows);
     // auto-fit: empty repeated tracks collapse.
     for ([_][]Track{ cols, rows }, 0..) |tracks, axis| {
         for (tracks, 0..) |*t, i| {
@@ -917,8 +917,8 @@ pub fn layoutGrid(ctx: *Ctx, b: *Box, def_h: ?LU, cb_h: ?LU) Allocator.Error!LU 
 
     // Used track sizes for getComputedStyle.
     const ex = try b.extMut(ctx.arena);
-    ex.grid_cols = if (s.grid_template_columns == .subgrid) &.{} else try trackPx(ctx.arena, p.cols);
-    ex.grid_rows = if (s.grid_template_rows == .subgrid) &.{} else try trackPx(ctx.arena, p.rows);
+    ex.grid_cols = if (s.rare.grid_template_columns == .subgrid) &.{} else try trackPx(ctx.arena, p.cols);
+    ex.grid_rows = if (s.rare.grid_template_rows == .subgrid) &.{} else try trackPx(ctx.arena, p.rows);
     ex.grid_col_names = p.col_names;
     ex.grid_row_names = p.row_names;
     return content_h;

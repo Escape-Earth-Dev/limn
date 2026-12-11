@@ -772,7 +772,7 @@ pub fn updateDamage(arena: Allocator, list: *DisplayList, res: *const layout.Lay
         // layer's own way. Everything, then.
         var filtered = false;
         var fb: ?*const Box = if (d.part.unit) |u| u.parent else list.runs.items[d.part.run.?].box;
-        while (fb) |x| : (fb = x.parent) if (x.style.filter.len > 0) {
+        while (fb) |x| : (fb = x.parent) if (x.style.rare.filter.len > 0) {
             filtered = true;
             break;
         };
@@ -1568,7 +1568,7 @@ const Painter = struct {
             b.paint_seq = .{ seq0, if (again) p.seq_limit else p.nextSeq() };
         }
         // backface-visibility: hidden and turned away: not painted.
-        if (b.style.backface_visibility == .hidden and @import("../layout/geometry.zig").facesBackwards(b)) return;
+        if (b.style.rare.backface_visibility == .hidden and @import("../layout/geometry.zig").facesBackwards(b)) return;
         const saved_clips = p.clips;
         const saved_sc = p.sc;
         p.clips = .empty;
@@ -1590,14 +1590,14 @@ const Painter = struct {
                 try p.add(.{ .push_clip = shape });
                 pushed_clip_path = true;
             }
-            const has_mask = s.mask_image.len > 1 or s.mask_image[0] != .none;
-            if (s.opacity < 1 or s.mix_blend_mode != .normal or s.filter.len > 0 or s.backdrop_filter.len > 0 or has_mask) {
+            const has_mask = s.rare.mask_image.len > 1 or s.rare.mask_image[0] != .none;
+            if (s.opacity < 1 or s.mix_blend_mode != .normal or s.rare.filter.len > 0 or s.rare.backdrop_filter.len > 0 or has_mask) {
                 try p.add(.{ .push_layer = .{
                     .opacity = s.opacity,
                     .blend = s.mix_blend_mode,
-                    .filters = try p.filters(s.filter),
-                    .backdrop = try p.filters(s.backdrop_filter),
-                    .backdrop_shape = if (s.backdrop_filter.len > 0) borderRRect(b) else null,
+                    .filters = try p.filters(s.rare.filter),
+                    .backdrop = try p.filters(s.rare.backdrop_filter),
+                    .backdrop_shape = if (s.rare.backdrop_filter.len > 0) borderRRect(b) else null,
                     .masks = if (has_mask) try p.maskLayers(b) else &.{},
                 } });
                 pushed_layer = true;
@@ -1713,7 +1713,7 @@ const Painter = struct {
                 var a = b.parent;
                 while (a) |x| : (a = x.parent) {
                     const st = x.style;
-                    const fixed_cb = st.hasTransform() or st.filter.len > 0 or st.contain.paint or st.contain.layout or st.perspective != null;
+                    const fixed_cb = st.hasTransform() or st.rare.filter.len > 0 or st.contain.paint or st.contain.layout or st.rare.perspective != null;
                     if (b.style.position == .fixed) {
                         if (fixed_cb) return x;
                     } else if ((st.position != .static and x.kind != .text) or fixed_cb) return x;
@@ -2414,7 +2414,7 @@ const Painter = struct {
     }
 
     fn clipPathShape(p: *Painter, b: *Box) !?ClipShape {
-        const cp = b.style.clip_path;
+        const cp = b.style.rare.clip_path;
         if (cp != .shape) return null;
         const sh = cp.shape;
         const ref = boxRRect(b, sh.box orelse .border_box);
@@ -2605,12 +2605,12 @@ const Painter = struct {
     /// unavailable (the border styles are painted instead).
     fn paintBorderImage(p: *Painter, b: *Box, rect: RectF) !bool {
         const s = b.style;
-        const src = s.border_image_source.resolved();
+        const src = s.rare.border_image_source.resolved();
         if (src == .none) return false;
         const bw = [4]f32{ unit.toPx(b.border.top), unit.toPx(b.border.right), unit.toPx(b.border.bottom), unit.toPx(b.border.left) };
         // Outset area.
         var out: [4]f32 = undefined;
-        for (s.border_image_outset, 0..) |o, k| out[k] = switch (o) {
+        for (s.rare.border_image_outset, 0..) |o, k| out[k] = switch (o) {
             .number => |n| n * bw[k],
             .length => |l| l,
         };
@@ -2633,7 +2633,7 @@ const Painter = struct {
             .none, .image_set => return false,
         }
         // Slices in source pixels.
-        const sl = s.border_image_slice;
+        const sl = s.rare.border_image_slice;
         var slices: [4]f32 = undefined;
         for (0..4) |k| {
             const dim = if (k == 0 or k == 2) ih else iw;
@@ -2641,7 +2641,7 @@ const Painter = struct {
         }
         // Border image widths.
         var widths: [4]f32 = undefined;
-        for (s.border_image_width, 0..) |wv, k| {
+        for (s.rare.border_image_width, 0..) |wv, k| {
             const dim = if (k == 0 or k == 2) area.h else area.w;
             widths[k] = switch (wv) {
                 .number => |n| n * bw[k],
@@ -2654,7 +2654,7 @@ const Painter = struct {
         if (f < 1) for (&widths) |*w| {
             w.* *= f;
         };
-        try p.add(.{ .border_image = .{ .url = url, .gradient = gradient, .img_w = iw, .img_h = ih, .slices = slices, .widths = widths, .area = area, .repeat = s.border_image_repeat, .fill = sl.fill } });
+        try p.add(.{ .border_image = .{ .url = url, .gradient = gradient, .img_w = iw, .img_h = ih, .slices = slices, .widths = widths, .area = area, .repeat = s.rare.border_image_repeat, .fill = sl.fill } });
         return true;
     }
 
@@ -2692,7 +2692,7 @@ const Painter = struct {
     }
 
     fn paintShadows(p: *Painter, b: *Box, bb: RRect, inset: bool) !void {
-        const shadows = b.style.box_shadow;
+        const shadows = b.style.rare.box_shadow;
         var i = shadows.len;
         while (i > 0) {
             i -= 1;
@@ -2903,21 +2903,21 @@ const Painter = struct {
     fn maskLayers(p: *Painter, b: *Box) ![]const MaskLayer {
         const s = b.style;
         var out: std.ArrayList(MaskLayer) = .empty;
-        for (s.mask_image, 0..) |img_set, i| {
+        for (s.rare.mask_image, 0..) |img_set, i| {
             const img = img_set.resolved();
             if (img == .none) {
                 // An empty layer is transparent black: it still composites.
-                try out.append(p.arena, .{ .source = .none, .tiling = undefined, .composite = s.mask_composite[i % s.mask_composite.len] });
+                try out.append(p.arena, .{ .source = .none, .tiling = undefined, .composite = s.rare.mask_composite[i % s.rare.mask_composite.len] });
                 continue;
             }
-            const clip_edge = s.mask_clip[i % s.mask_clip.len];
-            const origin_edge = s.mask_origin[i % s.mask_origin.len];
+            const clip_edge = s.rare.mask_clip[i % s.rare.mask_clip.len];
+            const origin_edge = s.rare.mask_origin[i % s.rare.mask_origin.len];
             const bb = borderRRect(b);
             const clip: RRect = if (clip_edge == .no_clip) .{ .rect = bb.rect.outset(1e5) } else boxRRect(b, clip_edge);
             const origin = boxRRect(b, origin_edge).rect;
-            const pos = s.mask_position[i % s.mask_position.len];
-            const tiling = p.tilingFor(img, s.mask_size[i % s.mask_size.len], s.mask_repeat[i % s.mask_repeat.len], pos.x, pos.y, clip, origin) orelse {
-                try out.append(p.arena, .{ .source = .none, .tiling = undefined, .composite = s.mask_composite[i % s.mask_composite.len] });
+            const pos = s.rare.mask_position[i % s.rare.mask_position.len];
+            const tiling = p.tilingFor(img, s.rare.mask_size[i % s.rare.mask_size.len], s.rare.mask_repeat[i % s.rare.mask_repeat.len], pos.x, pos.y, clip, origin) orelse {
+                try out.append(p.arena, .{ .source = .none, .tiling = undefined, .composite = s.rare.mask_composite[i % s.rare.mask_composite.len] });
                 continue;
             };
             const source: MaskLayer.Source = switch (img) {
@@ -2928,8 +2928,8 @@ const Painter = struct {
             try out.append(p.arena, .{
                 .source = source,
                 .tiling = tiling,
-                .luminance = s.mask_mode[i % s.mask_mode.len] == .luminance,
-                .composite = s.mask_composite[i % s.mask_composite.len],
+                .luminance = s.rare.mask_mode[i % s.rare.mask_mode.len] == .luminance,
+                .composite = s.rare.mask_composite[i % s.rare.mask_composite.len],
             });
         }
         return out.items;
@@ -3235,10 +3235,10 @@ const Painter = struct {
         const baseline = unit.toPx(container.abs_y + f.baseline);
         const s = f.style orelse b.style;
         // Shadows, last listed painted first.
-        var i = s.text_shadow.len;
+        var i = s.rare.text_shadow.len;
         while (i > 0) {
             i -= 1;
-            const sh = s.text_shadow[i];
+            const sh = s.rare.text_shadow[i];
             if (sh.color.isTransparent()) continue;
             try p.add(.{ .text = .{ .x = x + sh.x, .baseline = baseline + sh.y, .font = font.id, .size = font.size, .color = sh.color.toRgba(), .text = f.text, .advances = f.advances, .fonts = f.fonts, .blur = sh.blur, .features = font.features } });
         }
@@ -3265,14 +3265,14 @@ const Painter = struct {
                 const df = try layoutFont(p, a);
                 const as = a.style;
                 var thickness = @max(1.0, @round(df.raw.underline_thickness));
-                switch (as.text_decoration_thickness) {
+                switch (as.rare.text_decoration_thickness) {
                     .lp => |l| thickness = @max(1.0, @round(l.resolve(as.font_size))),
                     .from_font, .auto => {},
                 }
                 const col = as.text_decoration_color.toRgba();
                 if (dl_.underline) {
                     var off = @max(1.0, @round(-df.raw.underline_position));
-                    switch (as.text_underline_offset) {
+                    switch (as.rare.text_underline_offset) {
                         .lp => |l| off = l.resolve(as.font_size),
                         .auto => {},
                     }
@@ -3315,7 +3315,7 @@ const Painter = struct {
             }
             return;
         }
-        const t = li.style.list_style_type;
+        const t = li.style.rare.list_style_type;
         const ascent = if (m.first_baseline) |fb| fb else m.height;
         if (t.isSymbol() and m.generated_text == null) {
             const kind: MarkerKind = switch (t.kw().?) {
@@ -3409,8 +3409,8 @@ const Painter = struct {
                 h = nat[1] * sc;
             },
         }
-        const x = box.x + posOffset(s.object_position.x, box.w, w);
-        const y = box.y + posOffset(s.object_position.y, box.h, h);
+        const x = box.x + posOffset(s.rare.object_position.x, box.w, w);
+        const y = box.y + posOffset(s.rare.object_position.y, box.h, h);
         return .{ .x = x, .y = y, .w = w, .h = h };
     }
 
@@ -3432,7 +3432,7 @@ const Painter = struct {
             try p.paintShadows(b, bb, true);
             try p.paintBorder(b, rect, bb.radii, true, true);
         }
-        const accent: ?Color = if (s.accent_color) |c| c.toRgba() else null;
+        const accent: ?Color = if (s.rare.accent_color) |c| c.toRgba() else null;
         // Like Chromium, an accent color with too little contrast against
         // the light control background switches the control to dark.
         if (accent) |ac| if (!p.current_dark and contrastWithWhite(ac) < 3) {
@@ -3731,13 +3731,13 @@ const Painter = struct {
             const li = ft.lineOf(sel0);
             const cx = @floor(ft.left - sx + ft.xOf(sel0));
             const base = ft.lineBaseline(li) - sy;
-            const col = if (s.caret_color) |cc| cc.toRgba() else s.color.toRgba();
+            const col = if (s.rare.caret_color) |cc| cc.toRgba() else s.color.toRgba();
             try p.add(.{ .rect = .{ .rect = .{ .x = cx, .y = base - ft.ascent, .w = 1, .h = ft.ascent + ft.descent }, .color = col } });
         }
         if (clip) try p.add(.pop_clip);
         // The touch handles (outside the field's clip: they hang below).
         if (focused and f.?.handle) {
-            const col = if (s.caret_color) |cc| cc.toRgba() else if (s.accent_color) |ac| ac.toRgba() else Color.rgb(0, 120, 215);
+            const col = if (s.rare.caret_color) |cc| cc.toRgba() else if (s.rare.accent_color) |ac| ac.toRgba() else Color.rgb(0, 120, 215);
             const size = fieldtext.handle_size;
             const r = size / 2;
             const a = @min(f.?.selection_start, f.?.selection_end);

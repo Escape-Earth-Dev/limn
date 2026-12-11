@@ -189,6 +189,25 @@ pub const Stylesheet = struct {
 
     /// Parses a style attribute's declarations.
     pub fn parseStyleAttribute(arena: Allocator, text: []const u8, base_url: []const u8) !*const props.Block {
+        // The tokens and the parsed declarations are scratch: only the
+        // compiled block is kept (an attribute's tokens and component
+        // values took more room than its block). Declarations that keep
+        // their tokens (custom properties, var()) are parsed into the
+        // arena instead.
+        {
+            var sfa = std.heap.stackFallback(8 * 1024, std.heap.smp_allocator);
+            var tmp = std.heap.ArenaAllocator.init(sfa.get());
+            defer tmp.deinit();
+            const decls = try parser.parseDeclarationListTmp(arena, tmp.allocator(), text);
+            const keeps_tokens = for (decls) |d| {
+                if (std.mem.startsWith(u8, d.name, "--") or parse_props.containsSubstitution(d.value)) break true;
+            } else false;
+            if (!keeps_tokens) {
+                const blk = try arena.create(props.Block);
+                blk.* = try compileBlock(arena, decls, .{ .base_url = base_url });
+                return blk;
+            }
+        }
         const r = try parser.parseDeclarationList(arena, text);
         const blk = try arena.create(props.Block);
         blk.* = try compileBlock(arena, r.decls, .{ .base_url = base_url });

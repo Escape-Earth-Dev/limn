@@ -24,9 +24,9 @@ fn at(comptime T: type, list: []const T, i: usize, default: T) T {
 /// When animation `i` of a style is in its active phase (local seconds):
 /// from `delay` to `end` (infinite for infinitely repeating animations).
 pub fn phases(s: *const ComputedStyle, i: usize) struct { delay: f64, end: f64 } {
-    const duration: f64 = at(?f32, s.animation_duration, i, null) orelse 0;
-    const delay: f64 = at(f32, s.animation_delay, i, 0);
-    const count = at(v.IterationCount, s.animation_iteration_count, i, .{ .count = 1 });
+    const duration: f64 = at(?f32, s.rare.animation_duration, i, null) orelse 0;
+    const delay: f64 = at(f32, s.rare.animation_delay, i, 0);
+    const count = at(v.IterationCount, s.rare.animation_iteration_count, i, .{ .count = 1 });
     const active_duration: f64 = if (duration == 0) 0 else switch (count) {
         .infinite => std.math.inf(f64),
         .count => |c| duration * c,
@@ -37,15 +37,15 @@ pub fn phases(s: *const ComputedStyle, i: usize) struct { delay: f64, end: f64 }
 /// The iteration progress of animation `i` of a style at `time` seconds,
 /// or null if the animation has no effect (Web Animations 4.8).
 pub fn progress(s: *const ComputedStyle, i: usize, time: f64) ?Progress {
-    const duration: f64 = at(?f32, s.animation_duration, i, null) orelse 0;
-    const delay: f64 = at(f32, s.animation_delay, i, 0);
-    const count = at(v.IterationCount, s.animation_iteration_count, i, .{ .count = 1 });
+    const duration: f64 = at(?f32, s.rare.animation_duration, i, null) orelse 0;
+    const delay: f64 = at(f32, s.rare.animation_delay, i, 0);
+    const count = at(v.IterationCount, s.rare.animation_iteration_count, i, .{ .count = 1 });
     const iterations: f64 = switch (count) {
         .infinite => std.math.inf(f64),
         .count => |c| c,
     };
-    const fill = at(v.AnimationFillMode, s.animation_fill_mode, i, .none);
-    const direction = at(v.AnimationDirection, s.animation_direction, i, .normal);
+    const fill = at(v.AnimationFillMode, s.rare.animation_fill_mode, i, .none);
+    const direction = at(v.AnimationDirection, s.rare.animation_direction, i, .normal);
     const active_duration = if (duration == 0) 0 else duration * iterations;
     const local = time;
     var active: f64 = undefined;

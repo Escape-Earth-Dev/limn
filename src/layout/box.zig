@@ -8,6 +8,7 @@ const Node = dom.Node;
 const Tag = dom.Tag;
 const v = @import("../css/values.zig");
 const ComputedStyle = @import("../style/computed.zig").ComputedStyle;
+const computed = @import("../style/computed.zig");
 const cascade = @import("../style/cascade.zig");
 const unit = @import("unit.zig");
 const LU = unit.LU;
@@ -390,7 +391,7 @@ pub const Box = struct {
         if (b.parent == null) return true;
         const s = b.style;
         if (b.isFlexOrGridContainer() or b.parent.?.isFlexOrGridContainer()) return true;
-        if (b.kind == .block_flow and (s.column_count != null or s.column_width != null)) return true;
+        if (b.kind == .block_flow and (s.rare.column_count != null or s.rare.column_width != null)) return true;
         if (s.column_span == .all) return true;
         if (b.inline_level) return true;
         if (s.float != .none or s.isOutOfFlowPositioned()) return true;
@@ -846,7 +847,7 @@ pub const Builder = struct {
         const gop = try bld.anon_by_parent.getOrPut(bld.arena, .{ .parent = parent, .display = display });
         if (gop.found_existing) return gop.value_ptr.*;
         var tmp: ComputedStyle = undefined;
-        fillAnonymousStyle(&tmp, parent, display);
+        try fillAnonymousStyle(bld.arena, &tmp, parent, display);
         const st = try bld.internStyle(&tmp);
         gop.value_ptr.* = st;
         return st;
@@ -868,26 +869,27 @@ pub const Builder = struct {
     /// Creates an anonymous style that inherits from `parent` (CSS 2.1 anonymous boxes).
     pub fn anonymousStyle(bld: *Builder, parent: *const ComputedStyle, display: v.Display) !*ComputedStyle {
         const s = try bld.arena.create(ComputedStyle);
-        fillAnonymousStyle(s, parent, display);
+        try fillAnonymousStyle(bld.arena, s, parent, display);
         return s;
     }
 
     /// The style of a list item's marker box, from the item's style and its
     /// ::marker style.
-    pub fn fillMarkerStyle(s: *ComputedStyle, style: *const ComputedStyle, marker_ps: ?*const ComputedStyle) void {
+    pub fn fillMarkerStyle(a: Allocator, s: *ComputedStyle, style: *const ComputedStyle, marker_ps: ?*const ComputedStyle) Allocator.Error!void {
         if (marker_ps) |mp| {
             s.* = mp.*;
             s.display = .@"inline";
-        } else fillAnonymousStyle(s, style, .@"inline");
+        } else try fillAnonymousStyle(a, s, style, .@"inline");
         s.white_space = .pre;
     }
 
-    pub fn fillAnonymousStyle(s: *ComputedStyle, parent: *const ComputedStyle, display: v.Display) void {
+    pub fn fillAnonymousStyle(a: Allocator, s: *ComputedStyle, parent: *const ComputedStyle, display: v.Display) Allocator.Error!void {
         s.* = .{};
         // Inherited properties.
         inline for (@typeInfo(props.Id).@"enum".fields) |f| {
-            if (comptime props.isInherited(@enumFromInt(f.value))) @field(s, f.name) = @field(parent, f.name);
+            if (comptime props.isInherited(@enumFromInt(f.value)) and !computed.isRare(f.name)) @field(s, f.name) = @field(parent, f.name);
         }
+        s.rare = try computed.inheritedRare(a, parent.rare);
         s.font_size_keyword = parent.font_size_keyword;
         s.white_space = parent.white_space;
         s.custom = parent.custom;
@@ -1064,7 +1066,7 @@ pub const Builder = struct {
         // url() images in the content list (before the text when listed first).
         var images_first = false;
         var has_images = false;
-        if (style.content == .list) for (style.content.list.items, 0..) |item, k| {
+        if (style.rare.content == .list) for (style.rare.content.list.items, 0..) |item, k| {
             if (item == .url) {
                 has_images = true;
                 if (k == 0) images_first = true;
@@ -1080,7 +1082,7 @@ pub const Builder = struct {
     }
 
     fn appendContentImages(bld: *Builder, b: *Box, style: *const ComputedStyle) !void {
-        for (style.content.list.items) |item| {
+        for (style.rare.content.list.items) |item| {
             if (item != .url) continue;
             const is = try bld.sharedAnonymousStyle(style, .@"inline");
             const img = try bld.newBox(.replaced, null, is);
@@ -1093,7 +1095,7 @@ pub const Builder = struct {
 
     /// The text of generated content (strings, quotes, attr()).
     fn quoteText(bld: *Builder, style: *const ComputedStyle, el: *Node) []const u8 {
-        const content = style.content;
+        const content = style.rare.content;
         if (content != .list) return "";
         var out: std.ArrayList(u8) = .empty;
         for (content.list.items) |item| switch (item) {
@@ -1116,7 +1118,7 @@ pub const Builder = struct {
             .open_quote, .close_quote, .no_open_quote, .no_close_quote => {
                 bld.counter_read = true;
                 // quotes: auto picks the quotes for the element's language.
-                const pairs: []const [2][]const u8 = switch (style.quotes) {
+                const pairs: []const [2][]const u8 = switch (style.rare.quotes) {
                     .auto => blk: {
                         const q = quotesForLang(elementLang(el));
                         break :blk &.{ .{ q[0], q[1] }, .{ q[2], q[3] } };
@@ -1172,7 +1174,7 @@ pub const Builder = struct {
     fn leftOutWhole(bld: *const Builder, b: *const Box, el: *Node) bool {
         const p = b.parent orelse return false;
         if (p.kind != .block_flow or p.isFlexOrGridContainer() or p.hidden_content) return false;
-        if (p.style.column_count != null or p.style.column_width != null) return false;
+        if (p.style.rare.column_count != null or p.style.rare.column_width != null) return false;
         if (p.node) |pn| if (pn.isHtml(.fieldset) or pn.isHtml(.legend) or pn.isHtml(.button) or pn.isHtml(.details)) return false;
         if (b.kind != .block_flow or b.anonymous) return false;
         if (!b.isOutOfFlow() and (b.inline_level or b.style.float != .none)) return false;
@@ -1250,7 +1252,7 @@ pub const Builder = struct {
                 break;
             };
             // The default summary's marker (addMarker).
-            if (!summary) if (pseudo.marker) |mp| if (mp.content == .list) {
+            if (!summary) if (pseudo.marker) |mp| if (mp.rare.content == .list) {
                 _ = bld.quoteText(mp, el);
             };
         }
@@ -1281,7 +1283,7 @@ pub const Builder = struct {
             try bld.applyCounters(n, cs);
             if (cs.display.isListItem()) {
                 // addMarker's ::marker content.
-                if (bld.styles.pseudoOf(n).marker) |mp| if (mp.content == .list) {
+                if (bld.styles.pseudoOf(n).marker) |mp| if (mp.rare.content == .list) {
                     _ = bld.quoteText(mp, n);
                 };
             }
@@ -1375,7 +1377,7 @@ pub const Builder = struct {
             if (details_summary == null) {
                 // Without a summary child, the details element shows a default one.
                 const ss = try bld.anonymousStyle(parent.style, .list_item);
-                ss.list_style_type = .{ .keyword = if (el.data.element.hasAttribute("open")) .disclosure_open else .disclosure_closed };
+                (try computed.ownRareCopy(bld.arena, ss)).list_style_type = .{ .keyword = if (el.data.element.hasAttribute("open")) .disclosure_open else .disclosure_closed };
                 ss.list_style_position = .inside;
                 const sb = try bld.newBox(.block_flow, null, ss);
                 sb.anonymous = true;
@@ -1453,8 +1455,9 @@ pub const Builder = struct {
         const rot = try bld.arena.alloc(v.TransformFnT(v.computed), 1);
         rot[0] = .{ .op = .rotate, .n_nums = 1 };
         rot[0].nums[0] = if (root.style.writing_mode == .sideways_lr) -90 else 90;
-        ws.transform = rot;
-        ws.transform_origin = .{ .x = v.LP.zero, .y = v.LP.zero, .z = 0 };
+        const wr = try computed.ownRareCopy(bld.arena, ws);
+        wr.transform = rot;
+        wr.transform_origin = .{ .x = v.LP.zero, .y = v.LP.zero, .z = 0 };
         const w = try bld.newBox(.block_flow, null, ws);
         w.anonymous = true;
         while (root.first_child) |ch| {
@@ -1652,13 +1655,13 @@ pub const Builder = struct {
         const a = bld.arena;
         const d = bld.depth;
         // counter-reset (lists reset list-item implicitly).
-        for (s.counter_reset) |e| {
+        for (s.rare.counter_reset) |e| {
             var value: i64 = e.value;
             if (e.reversed and e.implicit) value = if (el) |n| countListItems(n) + 1 else 0;
             try bld.counters.reset(a, e.name, value, d, e.reversed);
             bld.record(.{ .reset = .{ .name = e.name, .value = value, .depth = d, .reversed = e.reversed } });
         }
-        if (el) |n| if ((n.isHtml(.ol) or n.isHtml(.ul) or n.isHtml(.menu)) and !hasCounter(s.counter_reset, "list-item")) {
+        if (el) |n| if ((n.isHtml(.ol) or n.isHtml(.ul) or n.isHtml(.menu)) and !hasCounter(s.rare.counter_reset, "list-item")) {
             const reversed = n.isHtml(.ol) and n.data.element.hasAttribute("reversed");
             var value: i64 = 0;
             if (n.isHtml(.ol)) {
@@ -1670,23 +1673,23 @@ pub const Builder = struct {
             bld.record(.{ .reset = .{ .name = "list-item", .value = value, .depth = d, .reversed = reversed } });
         };
         // counter-increment (list items increment list-item implicitly).
-        for (s.counter_increment) |e| {
+        for (s.rare.counter_increment) |e| {
             const inst = try bld.counters.findOrCreate(a, e.name, d);
             inst.value +|= e.value;
             bld.record(.{ .inc = .{ .name = e.name, .delta = e.value, .depth = d, .auto = false } });
         }
-        if (s.display.isListItem() and !hasCounter(s.counter_increment, "list-item")) {
+        if (s.display.isListItem() and !hasCounter(s.rare.counter_increment, "list-item")) {
             const inst = try bld.counters.findOrCreate(a, "list-item", d);
             inst.value +|= if (inst.reversed) -1 else 1;
             bld.record(.{ .inc = .{ .name = "list-item", .delta = 0, .depth = d, .auto = true } });
         }
         // counter-set (li value="" sets list-item).
-        for (s.counter_set) |e| {
+        for (s.rare.counter_set) |e| {
             const inst = try bld.counters.findOrCreate(a, e.name, d);
             inst.value = e.value;
             bld.record(.{ .set = .{ .name = e.name, .value = e.value, .depth = d } });
         }
-        if (el) |n| if (n.isHtml(.li) and !hasCounter(s.counter_set, "list-item")) {
+        if (el) |n| if (n.isHtml(.li) and !hasCounter(s.rare.counter_set, "list-item")) {
             if (intAttr(n, "value")) |val| {
                 const inst = try bld.counters.findOrCreate(a, "list-item", d);
                 inst.value = val;
@@ -1753,7 +1756,7 @@ pub const Builder = struct {
                 if (ob.counter_log) |cl| {
                     try bld.replayCounters(cl);
                 } else {
-                    if (cs.display.isListItem()) if (bld.styles.pseudoOf(n).marker) |mp| if (mp.content == .list) {
+                    if (cs.display.isListItem()) if (bld.styles.pseudoOf(n).marker) |mp| if (mp.rare.content == .list) {
                         _ = bld.quoteText(mp, n);
                     };
                     var floats = false;
@@ -1895,17 +1898,17 @@ pub const Builder = struct {
         // ::marker rules style the marker (and `content` replaces its text).
         const marker_ps = if (node.isElement()) bld.styles.pseudoOf(node).marker else null;
         var custom_text: ?[]const u8 = null;
-        if (marker_ps) |mp| if (mp.content == .list) {
+        if (marker_ps) |mp| if (mp.rare.content == .list) {
             bld.counter_read = false;
             custom_text = bld.quoteText(mp, node);
             if (bld.counter_read) li.reads_counters = true;
         };
-        if (custom_text == null and !style.list_style_type.isNone() and !style.list_style_type.isSymbol()) li.reads_counters = true;
-        if (custom_text == null and style.list_style_type.isNone() and style.list_style_image == .none) return;
+        if (custom_text == null and !style.rare.list_style_type.isNone() and !style.rare.list_style_type.isSymbol()) li.reads_counters = true;
+        if (custom_text == null and style.rare.list_style_type.isNone() and style.rare.list_style_image == .none) return;
         const gop = try bld.marker_styles.getOrPut(bld.arena, .{ .item = style, .marker = marker_ps });
         if (!gop.found_existing) {
             var tmp: ComputedStyle = undefined;
-            fillMarkerStyle(&tmp, style, marker_ps);
+            try fillMarkerStyle(bld.arena, &tmp, style, marker_ps);
             gop.value_ptr.* = try bld.internStyle(&tmp);
         }
         const ms = gop.value_ptr.*;
@@ -1915,13 +1918,13 @@ pub const Builder = struct {
         if (custom_text) |t| {
             m.generated_text = t;
         } else {
-            if (style.list_style_image != .none) (try m.extMut(bld.arena)).marker_image = style.list_style_image;
-            if (!style.list_style_type.isSymbol()) {
+            if (style.rare.list_style_image != .none) (try m.extMut(bld.arena)).marker_image = style.rare.list_style_image;
+            if (!style.rare.list_style_type.isSymbol()) {
                 const n: i64 = if (bld.counters.find("list-item")) |inst| inst.value else blk: {
                     li.ordinal_marker = true;
                     break :blk listItemOrdinal(node);
                 };
-                m.generated_text = try counters_mod.markerText(bld.arena, style.list_style_type, n);
+                m.generated_text = try counters_mod.markerText(bld.arena, style.rare.list_style_type, n);
             }
         }
         if (style.list_style_position == .inside) {

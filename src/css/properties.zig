@@ -491,6 +491,27 @@ pub fn Spec(comptime id: Id) type {
     };
 }
 
+/// Properties whose specified values Specified holds by pointer: they are
+/// much larger than the others (and rare), and every declaration of any
+/// property would otherwise take their room (376 bytes instead of 64).
+pub fn boxedSpec(comptime id: Id) bool {
+    return switch (id) {
+        .border_image_width, .border_image_outset, .translate, .transform_origin, .perspective_origin, .object_position, .scrollbar_color => true,
+        else => false,
+    };
+}
+
+/// The type Specified holds for `id`.
+pub fn SpecField(comptime id: Id) type {
+    return if (boxedSpec(id)) *const Spec(id) else Spec(id);
+}
+
+/// The specified value of `id` in `sp` (which holds it).
+pub inline fn specValue(comptime id: Id, sp: *const Specified) Spec(id) {
+    const x = @field(sp.*, @tagName(id));
+    return if (comptime boxedSpec(id)) x.* else x;
+}
+
 /// A specified value of any property (tagged by property id).
 pub const Specified = blk: {
     @setEvalBranchQuota(100000);
@@ -499,7 +520,7 @@ pub const Specified = blk: {
     var types: [fields.len]type = undefined;
     for (fields, 0..) |f, i| {
         field_names[i] = f.name;
-        types[i] = Spec(@enumFromInt(f.value));
+        types[i] = SpecField(@enumFromInt(f.value));
     }
     break :blk @Union(.auto, Id, &field_names, &types, &@splat(.{}));
 };

@@ -78,7 +78,7 @@ fn fontFeatures(a: Allocator, tb: text_mod.TextBackend, id: text_mod.FontId, sty
     if (n.stacked_fractions) try out.append(a, .{ .tag = "afrc".* });
     if (n.ordinal) try out.append(a, .{ .tag = "ordn".* });
     if (n.slashed_zero) try out.append(a, .{ .tag = "zero".* });
-    for (style.font_feature_settings) |ft| {
+    for (style.rare.font_feature_settings) |ft| {
         // A later setting of the same tag wins.
         for (out.items, 0..) |o, k| if (std.mem.eql(u8, &o.tag, &ft.tag)) {
             _ = out.orderedRemove(k);
@@ -93,7 +93,7 @@ fn fontFeatures(a: Allocator, tb: text_mod.TextBackend, id: text_mod.FontId, sty
 /// The used font size: font-size-adjust scales the size so the chosen
 /// metric (x-height, cap height, ...) is the given fraction of font-size.
 pub fn usedFontSize(text: text_mod.TextBackend, id: text_mod.FontId, style: *const ComputedStyle) f32 {
-    const fa = style.font_size_adjust orelse return style.font_size;
+    const fa = style.rare.font_size_adjust orelse return style.font_size;
     if (style.font_size <= 0) return style.font_size;
     const m = text.metrics(id, 100);
     const ratio: f32 = switch (fa.metric) {
@@ -415,9 +415,9 @@ pub const Ctx = struct {
         var w: std.Io.Writer = .fixed(&key_buf);
         for (style.font_family) |f| w.print("{s},", .{f}) catch {};
         w.print("|{d}|{d}|{}|{}|{}", .{ style.font_size, style.fontWeight(), style.isItalic(), style.font_kerning != .none, style.font_synthesis_weight != .none }) catch {};
-        if (style.font_size_adjust) |fa| w.print("|{d}{s}", .{ fa.value, @tagName(fa.metric) }) catch {};
+        if (style.rare.font_size_adjust) |fa| w.print("|{d}{s}", .{ fa.value, @tagName(fa.metric) }) catch {};
         w.print("|{d}|{d}", .{ @as(u8, @intFromEnum(style.font_variant_caps)), @as(u16, @bitCast(style.font_variant_numeric)) }) catch {};
-        for (style.font_feature_settings) |ft| w.print("|{s}={d}", .{ &ft.tag, ft.value }) catch {};
+        for (style.rare.font_feature_settings) |ft| w.print("|{s}={d}", .{ &ft.tag, ft.value }) catch {};
         const key = w.buffered();
         if (ctx.fontByKeyGet(key)) |f| return f;
         var weight = style.fontWeight();
@@ -1063,7 +1063,7 @@ fn dropUnmeasured(arena: Allocator, b: *Box, sealed: *std.ArrayList(*Node), drop
     if (b.kind == .block_flow and b.style.display.isGrid() and !b.hidden_content) return dropGridContents(arena, b, sealed, dropped, drops, visited);
     if (b.kind != .block_flow or b.children_inline or b.isFlexOrGridContainer() or b.hidden_content) return;
     const s = b.style;
-    if (s.column_count != null or s.column_width != null) return;
+    if (s.rare.column_count != null or s.rare.column_width != null) return;
     if (b.node) |n| if (n.isHtml(.fieldset) or n.isHtml(.legend) or n.isHtml(.button) or n.isHtml(.details)) return;
     try visited.put(arena, b, {});
     var mine: std.ArrayList(*Node) = .empty;
@@ -1094,7 +1094,7 @@ fn dropUnmeasured(arena: Allocator, b: *Box, sealed: *std.ArrayList(*Node), drop
 /// contents (only row heights follow from them); they are formatting
 /// context roots, sealed like innermost containers.
 fn dropGridContents(arena: Allocator, b: *Box, sealed: *std.ArrayList(*Node), dropped: *std.ArrayList(*Node), drops: *std.ArrayList(Drop), visited: *std.AutoHashMapUnmanaged(*const Box, void)) Allocator.Error!void {
-    if (b.style.column_count != null or b.style.column_width != null) return;
+    if (b.style.rare.column_count != null or b.style.rare.column_width != null) return;
     try visited.put(arena, b, {});
     var c = b.first_child;
     while (c) |item| : (c = item.next_sibling) {
@@ -1150,11 +1150,11 @@ pub fn widthIndependentOfContents(b: *const Box) bool {
 fn stretchedInFixedColumns(item: *const Box, grid: *const Box) bool {
     const gs = grid.style;
     const s = item.style;
-    if (gs.grid_auto_flow.column or gs.grid_template_areas != null) return false;
+    if (gs.grid_auto_flow.column or gs.rare.grid_template_areas != null) return false;
     if (s.margin_left == .auto or s.margin_right == .auto) return false;
     const js = if (s.justify_self.kw == .auto) gs.justify_items.kw else s.justify_self.kw;
     if (js != .normal and js != .stretch) return false;
-    const list = switch (gs.grid_template_columns) {
+    const list = switch (gs.rare.grid_template_columns) {
         .list => |l| l,
         else => return false,
     };
@@ -2145,14 +2145,14 @@ fn intrinsicSizeLU(sz: v.IntrinsicSize) LU {
 fn containedContentHeight(b: *const Box) ?LU {
     const s = b.style;
     if (!(s.contain.size or s.content_visibility == .hidden or s.container_type == .size)) return null;
-    return intrinsicSizeLU(s.contain_intrinsic_height);
+    return intrinsicSizeLU(s.rare.contain_intrinsic_height);
 }
 
 /// Size containment in the inline axis: the intrinsic content width.
 fn containedContentWidth(b: *const Box) ?LU {
     const s = b.style;
     if (!(s.contain.size or s.contain.inline_size or s.content_visibility == .hidden or s.container_type == .size or s.container_type == .inline_size)) return null;
-    return intrinsicSizeLU(s.contain_intrinsic_width);
+    return intrinsicSizeLU(s.rare.contain_intrinsic_width);
 }
 
 fn marginOnly(b: *Box, quirky_start: bool) FlowResult {
@@ -2616,7 +2616,7 @@ fn sameLayoutAtWidth(b: *const Box, rec: *const PackedRecord, key: LayKey) bool 
     const s = b.style;
     if (s.direction != .ltr or s.text_align_last != .auto) return false;
     if (s.text_align != .start and s.text_align != .left) return false;
-    if (s.text_indent.len == .percent or s.text_indent.len == .calc) return false;
+    if (s.rare.text_indent.len == .percent or s.rare.text_indent.len == .calc) return false;
     // (Both content widths hold the max-content width.)
     const edges = key.border.horizontal() + key.padding.horizontal();
     const fit = @min(@as(LU, rec.key.width), key.width) - edges;
@@ -3450,8 +3450,8 @@ fn layoutMarker(ctx: *Ctx, m: *Box, li: *Box) !void {
         return;
     }
     if (m.extra) |e| e.marker_image = null;
-    if (li_style.list_style_type.isSymbol() and m.generated_text == null) {
-        const disclosure = li_style.list_style_type.isDisclosure();
+    if (li_style.rare.list_style_type.isSymbol() and m.generated_text == null) {
+        const disclosure = li_style.rare.list_style_type.isDisclosure();
         const size: LU = if (disclosure) disclosureSize(m.style) else unit.fromPx((unit.toPx(f.ascent) * 2 / 3 + 1) / 2 + 2);
         m.width = size;
         const offset: LU = if (disclosure) disclosureSize(m.style) else unit.fromPx(unit.toPx(f.ascent) * 2 / 3);
@@ -3486,8 +3486,8 @@ fn layoutInsideMarker(ctx: *Ctx, m: *Box) !void {
         return;
     }
     if (m.extra) |e| e.marker_image = null;
-    if (li_style.list_style_type.isSymbol() and m.generated_text == null) {
-        const disclosure = li_style.list_style_type.isDisclosure();
+    if (li_style.rare.list_style_type.isSymbol() and m.generated_text == null) {
+        const disclosure = li_style.rare.list_style_type.isDisclosure();
         if (disclosure) {
             m.width = disclosureSize(m.style);
             m.margin.left = 0;
@@ -3649,11 +3649,11 @@ pub fn imageSizesChanged(gpa: Allocator, result: *const LayoutResult, images: ?t
             },
             // (A marker's image is looked for as the marker is built and
             // laid out, and forgotten when it isn't there: all of them.)
-            .marker => b.style.list_style_image != .none,
+            .marker => b.style.rare.list_style_image != .none,
             else => false,
         };
         // (A marker outside its list item isn't among the item's children.)
-        if (b.marker) |m| if (m.style.list_style_image != .none) {
+        if (b.marker) |m| if (m.style.rare.list_style_image != .none) {
             changed = true;
         };
         if (changed) {
@@ -3848,11 +3848,11 @@ fn intrinsicWidthsUncached(ctx: *Ctx, b: *Box) Allocator.Error!Intrinsic {
         var r = try intrinsicWidths(ctx, b);
         const s = b.style;
         const gap: LU = if (s.column_gap) |g| @max(0, unit.fromPx(g.resolve(0))) else unit.fromPx(s.font_size);
-        if (s.column_width) |cw| {
+        if (s.rare.column_width) |cw| {
             r.min = @min(r.min, unit.fromPx(cw));
-            const n: LU = if (s.column_count) |cc| @max(1, cc) else 1;
+            const n: LU = if (s.rare.column_count) |cc| @max(1, cc) else 1;
             r.max = @max(r.max, unit.fromPx(cw)) * n + gap * (n - 1);
-        } else if (s.column_count) |cc| {
+        } else if (s.rare.column_count) |cc| {
             const n: LU = @max(1, cc);
             r.max = r.max * n + gap * (n - 1);
             r.min = r.min * n + gap * (n - 1);
@@ -3939,7 +3939,7 @@ fn containingBlockOf(b: *Box) ?*Box {
     var p = b.parent;
     while (p) |a| : (p = a.parent) {
         const s = a.style;
-        const establishes_fixed = s.hasTransform() or s.filter.len > 0 or s.backdrop_filter.len > 0 or s.contain.paint or s.contain.layout or s.perspective != null;
+        const establishes_fixed = s.hasTransform() or s.rare.filter.len > 0 or s.rare.backdrop_filter.len > 0 or s.contain.paint or s.contain.layout or s.rare.perspective != null;
         if (b.style.position == .fixed) {
             if (establishes_fixed and a.parent != null) return a;
             continue;

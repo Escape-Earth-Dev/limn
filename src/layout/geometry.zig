@@ -95,7 +95,7 @@ fn referenceBox(b: *const Box) [4]f64 {
         h = b.ext().table_grid_height;
     }
     var r = [4]f64{ unit.toPx(b.abs_x), unit.toPx(y), unit.toPx(b.width), unit.toPx(h) };
-    switch (b.style.transform_box) {
+    switch (b.style.rare.transform_box) {
         .content_box, .fill_box => {
             const l: f64 = unit.toPx(b.border.left + b.padding.left);
             const t: f64 = unit.toPx(b.border.top + b.padding.top);
@@ -126,14 +126,14 @@ pub fn local4(b: *const Box) ?Matrix4 {
     const m = serialize.transformMatrix(s, rw, rh);
     var full: Matrix4 = undefined;
     for (0..16) |k| full[k] = m[k];
-    const ox = rb[0] + s.transform_origin.x.resolve(rw);
-    const oy = rb[1] + s.transform_origin.y.resolve(rh);
+    const ox = rb[0] + s.rare.transform_origin.x.resolve(rw);
+    const oy = rb[1] + s.rare.transform_origin.y.resolve(rh);
     var result = mul4(translate4(ox, oy), mul4(full, translate4(-ox, -oy)));
-    if (b.parent) |par| if (par.style.perspective) |d| if (d > 0) {
+    if (b.parent) |par| if (par.style.rare.perspective) |d| if (d > 0) {
         const pw = unit.toPx(par.width);
         const ph = unit.toPx(par.height);
-        const px: f64 = @as(f64, unit.toPx(par.abs_x)) + posOffset(par.style.perspective_origin[0], pw);
-        const py: f64 = @as(f64, unit.toPx(par.abs_y)) + posOffset(par.style.perspective_origin[1], ph);
+        const px: f64 = @as(f64, unit.toPx(par.abs_x)) + posOffset(par.style.rare.perspective_origin[0], pw);
+        const py: f64 = @as(f64, unit.toPx(par.abs_y)) + posOffset(par.style.rare.perspective_origin[1], ph);
         const persp: Matrix4 = .{ 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -1.0 / @as(f64, @max(d, 1)), 0, 0, 0, 1 };
         result = mul4(translate4(px, py), mul4(persp, mul4(translate4(-px, -py), result)));
     };
@@ -144,7 +144,7 @@ pub fn local4(b: *const Box) ?Matrix4 {
 /// (transform-style: preserve-3d on the parent).
 fn in3dContext(b: *const Box) bool {
     const par = b.parent orelse return false;
-    return par.style.transform_style == .preserve_3d and par.kind != .inline_box;
+    return par.style.rare.transform_style == .preserve_3d and par.kind != .inline_box;
 }
 
 /// The accumulated 3D transform of a box within its 3D rendering context

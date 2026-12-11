@@ -99,17 +99,17 @@ const Checker = struct {
         @setEvalBranchQuota(100000);
         var tmp: ComputedStyle = undefined;
         if (b.kind == .marker) {
-            box_mod.Builder.fillMarkerStyle(&tmp, os, op.marker);
+            box_mod.Builder.fillMarkerStyle(a, &tmp, os, op.marker) catch return null;
             if (!diff.deepEql(ComputedStyle, tmp, b.style.*)) return null;
             const st = a.create(ComputedStyle) catch return null;
-            box_mod.Builder.fillMarkerStyle(st, ns, np.marker);
+            box_mod.Builder.fillMarkerStyle(a, st, ns, np.marker) catch return null;
             return st;
         }
         if (b.node != null) return null;
-        box_mod.Builder.fillAnonymousStyle(&tmp, os, b.style.display);
+        box_mod.Builder.fillAnonymousStyle(a, &tmp, os, b.style.display) catch return null;
         if (!diff.deepEql(ComputedStyle, tmp, b.style.*)) return null;
         const st = a.create(ComputedStyle) catch return null;
-        box_mod.Builder.fillAnonymousStyle(st, ns, b.style.display);
+        box_mod.Builder.fillAnonymousStyle(a, st, ns, b.style.display) catch return null;
         return st;
     }
 };
@@ -224,8 +224,8 @@ pub fn linesOrVisibilityDiffer(a: *const ComputedStyle, b: *const ComputedStyle)
     if (a.outline_style != b.outline_style or a.outline_width != b.outline_width or a.outline_offset != b.outline_offset) return true;
     if (a.visibility != b.visibility) return true;
     if (@as(u8, @bitCast(a.text_decoration_line)) != @as(u8, @bitCast(b.text_decoration_line)) or a.text_decoration_style != b.text_decoration_style) return true;
-    return !diff.deepEql(@TypeOf(a.text_decoration_thickness), a.text_decoration_thickness, b.text_decoration_thickness) or
-        !diff.deepEql(@TypeOf(a.text_underline_offset), a.text_underline_offset, b.text_underline_offset);
+    return !diff.deepEql(@TypeOf(a.rare.text_decoration_thickness), a.rare.text_decoration_thickness, b.rare.text_decoration_thickness) or
+        !diff.deepEql(@TypeOf(a.rare.text_underline_offset), a.rare.text_underline_offset, b.rare.text_underline_offset);
 }
 
 /// Whether what is drawn for `b` is drawn the same through a damage
