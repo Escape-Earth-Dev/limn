@@ -185,8 +185,11 @@ Latest run (2026-12-11, 22 pages: the ones above without `d1`, with
 `portal`, `app` and the newer `tests/pages`; Edge measured again in the
 same run): ours is lower on every page and every metric, and every run
 of ours beat every run of Edge. The highest ratios: parse + CSS 0.90,
-styles 0.84, layout 0.71, paint 0.45, text change 0.60, remove 0.68,
-private working set 0.88, peak 0.77. The last three cells to fall:
+styles 0.81, layout 0.77, paint 0.49, text change 0.55, remove 0.63,
+private working set 0.82, peak 0.74. On WebKit's grid pages (2 000 grid
+items, each with its own inline style) the private working set went
+from 31.0 to 14.8 MB against Edge's 17.3, with the two changes at the
+end of "Styles" and "Layout and text" below; `portal` is at 55.7 / 67.9 MB. The last three cells to fall:
 `portal`'s private working set (74.8 → 60.0 / 68.0 MB: kept inline
 content and flex lists now live in a per-layout temporary arena, and
 layout records hold 32-bit lengths), `flat1000`'s styles at load (0.700
@@ -707,6 +710,17 @@ position.
   thread styles the tops of the tree alone first). Workers have their own
   caches, ancestor filters and arenas; the results are merged. Calls into
   the text backend (font metrics for `ex`, `ch`, ...) are serialized.
+- **Rarely set properties are shared** (`computed.RareStyle`), as Blink's
+  `ComputedStyle` shares its `DataRef` groups: 72 properties that few
+  elements set live in an interned part that a style points to, so a
+  style is 1 240 bytes instead of 2 936 and elements that differ only in,
+  say, colour and position share the rest. Code that walks every property
+  goes through `get`/`ptr`/`field_names`; writers copy the rare part
+  first. Large specified values (clip-path shapes, origins, translate)
+  are stored by pointer, so a declaration is 64 bytes instead of 376, and
+  a `style` attribute is tokenized and parsed in a temporary arena that
+  only its compiled block outlives. WebKit's grid pages: style memory
+  17.5 → about 5 MB, styles at load 1.34 → 0.69 ms.
 
 ### Container queries (`src/style/containers.zig`)
 
@@ -900,6 +914,15 @@ cascades and a full layout (2.6 ms of `d1`'s 2.9 ms style stage).
   21.0 → 18.4 (25.2 → 22.1), `d1` 0.53 → 0.47, `app` 2.27 → 2.14, `d20`
   8.37 → 7.94, `bigtable` 4.64 → 4.47; the others within 3%. Output
   identical on every test page.
+- **Grid scratch lives for one layout.** A parallel grid hands out runs
+  of consecutive items, one forked context per run (joined in run order),
+  rather than a fork per item, and its item lists, tracks and occupancy
+  go in the per-layout temporary arena, as Blink's `GridItems` and track
+  collections live only for the layout pass. Whitespace text in flex,
+  grid and table boxes, which the fix-up steps always dropped, is no longer
+  built (Blink's `CanHaveWhitespaceChildren`), and an empty block shares
+  one empty inline layout. WebKit's grid pages: about 3 MB less, layout
+  1.17 → 0.64 ms.
 
 ### Raster (`harness/raster.zig`)
 
