@@ -2522,6 +2522,67 @@ fn contentIgnoresOwnHeight(b: *const Box) bool {
     return true;
 }
 
+/// The content height of a flex container laid out with the forced
+/// heights of `key` (the other inputs those of its layout `rec`), when
+/// that layout is the same as `rec`'s: its definite height is the same;
+/// or it was indefinite and is now the content height that layout found
+/// (a measured item given its own height: lines, flexing, stretch and
+/// alignment come out the same); or, in a single-line column whose items
+/// don't grow and are packed at the start, it is now taller. And nothing
+/// else in it reads the definite height (percentage gaps; in a column,
+/// percentage flex bases; what contentIgnoresOwnHeight checks).
+fn flexKeptContentHeight(b: *Box, rec: *const LayRecord, key: LayKey, cb_h: ?LU) ?LU {
+    if (styleRatio(b) != null or containedContentHeight(b) != null or b.hidden_content) return null;
+    const spec: ?LU = if (specifiedContentHeight(b, cb_h)) |sh| minMaxConstrainHeight(b, sh, cb_h) else null;
+    const old_def = rec.key.forced_def orelse spec;
+    const new_def = key.forced_def orelse spec;
+    if (std.meta.eql(old_def, new_def)) return rec.intrinsic_content_h;
+    const nd = new_def orelse return null;
+    if (old_def != null or nd < rec.intrinsic_content_h) return null;
+    const s = b.style;
+    if (s.row_gap) |g| if (g != .px) return null;
+    const row = s.flex_direction.isRow();
+    const taller = nd != rec.intrinsic_content_h;
+    if (taller) {
+        // (Without max-height the old main size held the items: they
+        // didn't shrink, and don't grow now.)
+        if (row or s.flex_direction.isReverse() or s.flex_wrap != .nowrap or s.max_height != .none) return null;
+        switch (s.justify_content.kw) {
+            .normal, .start, .flex_start, .stretch, .left, .right => {},
+            else => return null,
+        }
+    }
+    if (!row) {
+        var c = b.first_child;
+        while (c) |ch| : (c = ch.next_sibling) {
+            // (Static positions are in the content box.)
+            if (ch.isOutOfFlow()) {
+                if (taller) return null;
+                continue;
+            }
+            const st = ch.style;
+            if (st.flex_basis == .percent or st.flex_basis == .calc) return null;
+            if (taller and (st.flex_grow != 0 or st.margin_top == .auto or st.margin_bottom == .auto)) return null;
+        }
+    }
+    return nd;
+}
+
+/// As flexKeptContentHeight for a grid container: the same definite
+/// height, or an indefinite one made definite at the content height when
+/// its rows are sized the same (grid.rowsIgnoreDefiniteHeight).
+fn gridKeptContentHeight(b: *Box, rec: *const LayRecord, key: LayKey, cb_h: ?LU) ?LU {
+    if (styleRatio(b) != null or containedContentHeight(b) != null or b.hidden_content) return null;
+    const spec: ?LU = if (specifiedContentHeight(b, cb_h)) |sh| minMaxConstrainHeight(b, sh, cb_h) else null;
+    const old_def = rec.key.forced_def orelse spec;
+    const new_def = key.forced_def orelse spec;
+    if (std.meta.eql(old_def, new_def)) return rec.intrinsic_content_h;
+    const nd = new_def orelse return null;
+    if (old_def != null or nd != rec.intrinsic_content_h) return null;
+    if (!grid_mod.rowsIgnoreDefiniteHeight(b)) return null;
+    return nd;
+}
+
 /// A block formatting context root laid out before with inputs that
 /// differ only in its forced heights, whose content doesn't depend on its
 /// height: the same content layout, the box resized (as Blink's layout
@@ -2538,21 +2599,24 @@ fn resizeKept(ctx: *Ctx, b: *Box, lc: *LayCache, key: LayKey) Allocator.Error!?F
     if (!std.meta.eql(k, key)) return null;
     if (b.kind != .block_flow or b.marker != null or b.content_shift != 0) return null;
     if (ctx.multicol_inner != null or multicol_mod.isMulticol(b)) return null;
-    if (flex_mod.isFlexContainer(b) or grid_mod.isGridContainer(b) or b.isTag(.fieldset)) return null;
+    if (b.isTag(.fieldset)) return null;
+    const flex = flex_mod.isFlexContainer(b);
+    const grid = grid_mod.isGridContainer(b);
     // (align-content moves the content by the free space.)
-    switch (b.style.align_content.kw) {
+    if (!flex and !grid) switch (b.style.align_content.kw) {
         .center, .space_around, .space_evenly, .end, .flex_end => return null,
         else => {},
-    }
+    };
     if (!contentIgnoresOwnHeight(b)) return null;
     const cb_h = ctx.cb_height;
+    const content_h = if (flex) flexKeptContentHeight(b, &rec, key, cb_h) orelse return null else if (grid) gridKeptContentHeight(b, &rec, key, cb_h) orelse return null else rec.intrinsic_content_h;
     ctx.forced_def_height = null;
     ctx.next_child = null;
-    const h = usedBlockContentHeight(b, rec.intrinsic_content_h, cb_h, blockRatioHeight(b), key.forced, key.forced_def);
+    const h = usedBlockContentHeight(b, content_h, cb_h, blockRatioHeight(b), key.forced, key.forced_def);
     if (!b.isOutOfFlow()) markStale(b.parent);
     b.clean_gen = 0;
     b.height = h + b.border.vertical() + b.padding.vertical();
-    b.intrinsic_content_h = rec.intrinsic_content_h;
+    b.intrinsic_content_h = content_h;
     b.first_baseline = rec.first_baseline;
     b.last_baseline = rec.last_baseline;
     b.fieldset_border_offset = rec.fieldset_border_offset;
@@ -2560,6 +2624,7 @@ fn resizeKept(ctx: *Ctx, b: *Box, lc: *LayCache, key: LayKey) Allocator.Error!?F
     var nr = rec;
     nr.key = key;
     nr.height = b.height;
+    nr.intrinsic_content_h = content_h;
     try lc.store(ctx.arena, nr);
     return rec.result;
 }

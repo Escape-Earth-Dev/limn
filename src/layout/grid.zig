@@ -25,6 +25,27 @@ pub fn isGridContainer(b: *const Box) bool {
     return b.kind == .block_flow and b.style.display.isGrid();
 }
 
+/// Whether the rows of a grid container are sized the same with an
+/// indefinite height and with that height made definite: implicit rows of
+/// fixed or content-based sizes (no flexible or percentage sizes, no
+/// auto-repeat), gaps in px and no min-height or max-height (the content
+/// height is the rows', so no free space to distribute either way).
+pub fn rowsIgnoreDefiniteHeight(b: *const Box) bool {
+    const s = b.style;
+    if (s.grid_template_rows != .none or s.min_height != .auto or s.max_height != .none) return false;
+    if (s.row_gap) |gp| if (gp != .px) return false;
+    for (s.grid_auto_rows) |ts| {
+        const mm = trackMinMax(ts);
+        for ([_]Breadth{ mm[0], mm[1] }) |x| switch (x) {
+            .fr => return false,
+            .lp => |l| if (l != .px) return false,
+            else => {},
+        };
+        if (mm[2]) |l| if (l != .px) return false;
+    }
+    return true;
+}
+
 const Track = struct {
     min: Breadth,
     max: Breadth,
