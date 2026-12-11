@@ -3662,10 +3662,17 @@ fn featureDependents(a: Allocator, sheets: []const *const Stylesheet, f: Feature
         for (sheets) |sh| for (sh.rules) |rule| for (rule.selectors) |sel| {
             for (sel.compounds, 0..) |cp, i| {
                 if (i == 0) continue;
-                const direct = compoundHas(cp, f);
-                if (!direct) {
-                    if (compoundReach(cp, f) != .none) d.rel_any = true;
-                    continue;
+                // (Directly, or in the subjects of the selectors nested in
+                // it: `.card:not(:hover) .meta` depends on the hover state
+                // of `.card` elements only, as `.card:hover .meta` does.
+                // Nested deeper, `:is(:hover *)`, the state of others: any.)
+                switch (compoundReach(cp, f)) {
+                    .none => continue,
+                    .subject => {},
+                    else => {
+                        d.rel_any = true;
+                        continue;
+                    },
                 }
                 const mark = rel.items.len;
                 if (!try compoundKeys(cp, &rel, a)) {

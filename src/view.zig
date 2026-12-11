@@ -2407,6 +2407,37 @@ test "class changes restyle what their selectors reach" {
     try testing.expectEqual(@as(u32, 1), v.stats.full_styles);
 }
 
+test "a state inside :not() or :is() restyles what it reaches" {
+    const v = try testView("<style>.card:not(:hover) .meta{color:gray} .card:not(:focus-within) .hint{color:blue} " ++
+        ".wrap:is(.x, :hover) .m{font-weight:bold} :is(:hover > *) > .deep{color:red} .card:not(:hover) + .card .meta{background:#eee}</style>" ++
+        "<div id=top><div class=card id=c1><span class=meta id=m1>m</span><input id=i1><span class=hint>h</span></div>" ++
+        "<div class=card id=c2><span class=meta>m</span><span class=hint>h</span></div></div>" ++
+        "<div class=wrap id=w><p id=p><span class=deep>d</span><span class=m>m</span></p></div>");
+    defer v.deinit();
+    _ = try v.frame();
+    const id = struct {
+        fn of(view: *View, s: []const u8) *Node {
+            return view.elementById(s).?;
+        }
+    }.of;
+    const states = [_]State{
+        .{ .hover = id(v, "m1") },
+        .{ .hover = id(v, "c2") },
+        .{ .hover = id(v, "top") },
+        .{ .hover = id(v, "p") },
+        .{ .hover = id(v, "w") },
+        .{ .hover = id(v, "i1"), .focus = id(v, "i1") },
+        .{ .focus = id(v, "i1") },
+        .{},
+    };
+    for (states) |s| {
+        v.setState(s);
+        _ = try v.frame();
+        try expectFresh(v);
+    }
+    try testing.expectEqual(@as(u32, 1), v.stats.full_styles);
+}
+
 test "hidden and disabled restyle what depends on them" {
     const v = try testView("<style>[hidden] + p{color:red} form:has(:disabled) .any{color:blue} input:disabled + span{color:gray} fieldset:disabled .q{color:red} form:invalid .sub{color:red} :enabled + .en{color:green}</style>" ++
         "<p id=h>hidden</p><p>next</p><form><fieldset id=fs><input id=i required value=''><span class=q>q</span><span class=en>en</span></fieldset><button id=b type=button>b</button><span class=en>en</span><span class=sub>sub</span><span class=any>any</span></form>");
