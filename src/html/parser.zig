@@ -15,6 +15,7 @@ const Tag = dom.Tag;
 const tokenizer = @import("tokenizer.zig");
 const Tokenizer = tokenizer.Tokenizer;
 const RawToken = tokenizer.Token;
+const utf8 = @import("../utf8.zig");
 
 pub const Options = struct {
     /// Treat `<?target data?>` as processing instructions (current spec).
@@ -34,8 +35,8 @@ pub fn parse(gpa: Allocator, html: []const u8, options: Options) !*Document {
     const doc = try Document.create(gpa);
     errdefer doc.destroy();
     const input = try tokenizer.preprocess(gpa, html);
-    defer gpa.free(input);
-    var p = Parser.init(gpa, doc, input, options);
+    defer input.deinit(gpa);
+    var p = Parser.init(gpa, doc, input.text, options);
     defer p.deinit();
     try p.run();
     return doc;
@@ -48,8 +49,8 @@ pub fn parseFragment(gpa: Allocator, html: []const u8, context: FragmentContext,
     const doc = try Document.create(gpa);
     errdefer doc.destroy();
     const input = try tokenizer.preprocess(gpa, html);
-    defer gpa.free(input);
-    var p = Parser.init(gpa, doc, input, options);
+    defer input.deinit(gpa);
+    var p = Parser.init(gpa, doc, input.text, options);
     defer p.deinit();
 
     var lower_buf: [64]u8 = undefined;
@@ -167,8 +168,6 @@ const Parser = struct {
     foster_parenting: bool = false,
     skip_next_lf: bool = false,
     pending_table_chars: std.ArrayList(u21) = .empty,
-    /// A run of text being inserted, as UTF-8.
-    text_buf: std.ArrayList(u8) = .empty,
     done: bool = false,
 
     // Fragment parsing.
@@ -180,7 +179,7 @@ const Parser = struct {
     /// parsing finishes (stands in for queued microtasks).
     pending_select_updates: std.ArrayList(*Node) = .empty,
 
-    fn init(gpa: Allocator, doc: *Document, input: []const u21, options: Options) Parser {
+    fn init(gpa: Allocator, doc: *Document, input: []const u8, options: Options) Parser {
         var t = Tokenizer.init(gpa, input);
         t.processing_instructions = options.processing_instructions;
         return .{ .gpa = gpa, .doc = doc, .tok = t, .options = options };
@@ -192,7 +191,6 @@ const Parser = struct {
         p.open.deinit(p.gpa);
         p.active.deinit(p.gpa);
         p.pending_table_chars.deinit(p.gpa);
-        p.text_buf.deinit(p.gpa);
         p.pending_select_updates.deinit(p.gpa);
     }
 
@@ -214,7 +212,7 @@ const Parser = struct {
                     if (text[0] == '\n') text = text[1..];
                 }
                 if (text.len > 0) {
-                    if (p.mode == .in_table_text) try p.pending_table_chars.appendSlice(p.gpa, text) else try p.insertBodyText(text);
+                    if (p.mode == .in_table_text) try p.appendTableText(text) else try p.insertBodyText(text);
                     continue;
                 }
             }
@@ -613,72 +611,32 @@ const Parser = struct {
         return p.insertForeignElement(t, .html);
     }
 
-    /// In body: what character tokens of `text` (no U+0000) would do.
-    fn insertBodyText(p: *Parser, text: []const u21) Allocator.Error!void {
+    /// In body: what character tokens of `text` (UTF-8, no U+0000) would do.
+    fn insertBodyText(p: *Parser, text: []const u8) Allocator.Error!void {
         try p.reconstructActive();
-        p.text_buf.clearRetainingCapacity();
-        try p.text_buf.ensureUnusedCapacity(p.gpa, text.len);
-        // (Blocks of ASCII at once.)
-        var rest = text;
-        const V = @Vector(16, u21);
-        while (rest.len >= 16) {
-            const v: V = rest[0..16].*;
-            if (@reduce(.Or, v >= @as(V, @splat(0x80)))) break;
-            if (p.frameset_ok) {
-                const ws = (v == @as(V, @splat('\t'))) | (v == @as(V, @splat('\n'))) | (v == @as(V, @splat(0x0C))) | (v == @as(V, @splat('\r'))) | (v == @as(V, @splat(' ')));
-                if (!@reduce(.And, ws)) p.frameset_ok = false;
-            }
-            const narrow: [16]u8 = @as(@Vector(16, u8), @truncate(v));
-            p.text_buf.appendSliceAssumeCapacity(&narrow);
-            rest = rest[16..];
+        if (p.frameset_ok) {
+            for (text) |c| switch (c) {
+                '\t', '\n', 0x0C, '\r', ' ' => {},
+                else => {
+                    p.frameset_ok = false;
+                    break;
+                },
+            };
         }
-        for (rest, 0..) |c, i| {
-            if (c < 0x80) {
-                p.text_buf.appendAssumeCapacity(@intCast(c));
-                switch (c) {
-                    '\t', '\n', 0x0C, '\r', ' ' => {},
-                    else => p.frameset_ok = false,
-                }
-                continue;
-            }
-            p.frameset_ok = false;
-            var buf: [4]u8 = undefined;
-            const n = std.unicode.utf8Encode(c, &buf) catch std.unicode.utf8Encode(0xFFFD, &buf) catch unreachable;
-            // (Up to 4 bytes where 1 was reserved: room for these and a
-            // byte for each code point left.)
-            try p.text_buf.ensureUnusedCapacity(p.gpa, n + rest.len - i - 1);
-            p.text_buf.appendSliceAssumeCapacity(buf[0..n]);
-        }
-        try p.insertText(p.text_buf.items);
+        try p.insertText(text);
     }
 
-    /// In the text mode: what character tokens of `text` (no U+0000) would do.
-    fn insertRawText(p: *Parser, text: []const u21) Allocator.Error!void {
-        p.text_buf.clearRetainingCapacity();
-        try p.text_buf.ensureUnusedCapacity(p.gpa, text.len);
-        // (Blocks of ASCII at once.)
-        var rest = text;
-        const V = @Vector(16, u21);
-        while (rest.len >= 16) {
-            const v: V = rest[0..16].*;
-            if (@reduce(.Or, v >= @as(V, @splat(0x80)))) break;
-            const narrow: [16]u8 = @as(@Vector(16, u8), @truncate(v));
-            p.text_buf.appendSliceAssumeCapacity(&narrow);
-            rest = rest[16..];
-        }
-        for (rest, 0..) |c, i| {
-            if (c < 0x80) {
-                p.text_buf.appendAssumeCapacity(@intCast(c));
-                continue;
-            }
-            var buf: [4]u8 = undefined;
-            const n = std.unicode.utf8Encode(c, &buf) catch std.unicode.utf8Encode(0xFFFD, &buf) catch unreachable;
-            // (Up to 4 bytes where 1 was reserved: room for these and a
-            // byte for each code point left.)
-            try p.text_buf.ensureUnusedCapacity(p.gpa, n + rest.len - i - 1);
-            p.text_buf.appendSliceAssumeCapacity(buf[0..n]);
-        }
-        try p.insertText(p.text_buf.items);
+    /// In the text mode: what character tokens of `text` (UTF-8, no U+0000)
+    /// would do.
+    fn insertRawText(p: *Parser, text: []const u8) Allocator.Error!void {
+        try p.insertText(text);
+    }
+
+    /// In table text: collects the characters of `text` (UTF-8, no U+0000).
+    fn appendTableText(p: *Parser, text: []const u8) Allocator.Error!void {
+        try p.pending_table_chars.ensureUnusedCapacity(p.gpa, text.len);
+        var i: usize = 0;
+        while (i < text.len) p.pending_table_chars.appendAssumeCapacity(utf8.decodeValid(text, &i));
     }
 
     fn insertCharacter(p: *Parser, c: u21) Allocator.Error!void {
@@ -687,17 +645,18 @@ const Parser = struct {
         try p.insertText(buf[0..n]);
     }
 
+    /// Inserts `bytes`, valid UTF-8 (the tokenizer's input is).
     fn insertText(p: *Parser, bytes: []const u8) Allocator.Error!void {
         const loc = p.adjusted(p.appropriatePlace(null));
         if (loc.parent.data == .document) return;
         const prev = if (loc.before) |b| b.prev_sibling else loc.parent.last_child;
         if (prev) |pv| {
             if (pv.data == .text) {
-                try p.doc.appendText(pv, bytes);
+                try p.doc.appendValidText(pv, bytes);
                 return;
             }
         }
-        const text = try p.doc.createText(bytes);
+        const text = try p.doc.createValidText(bytes);
         try p.insertNode(loc.parent, text, loc.before);
     }
 

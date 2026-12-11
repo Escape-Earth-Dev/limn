@@ -428,6 +428,14 @@ pub const Document = struct {
         return doc.newNode(.{ .text = list });
     }
 
+    /// createText for `text` known to be valid UTF-8 (the parser's).
+    pub fn createValidText(doc: *Document, text: []const u8) !*Node {
+        if (std.debug.runtime_safety) std.debug.assert(utf8.isValid(text));
+        var list: std.ArrayList(u8) = .empty;
+        try list.appendSlice(doc.allocator(), text);
+        return doc.newNode(.{ .text = list });
+    }
+
     pub fn createComment(doc: *Document, text: []const u8) !*Node {
         return doc.newNode(.{ .comment = try doc.allocator().dupe(u8, text) });
     }
@@ -454,6 +462,12 @@ pub const Document = struct {
 
     pub fn appendText(doc: *Document, text_node: *Node, text: []const u8) !void {
         try utf8.appendValid(&text_node.data.text, doc.allocator(), text);
+    }
+
+    /// appendText for `text` known to be valid UTF-8 (the parser's).
+    pub fn appendValidText(doc: *Document, text_node: *Node, text: []const u8) !void {
+        if (std.debug.runtime_safety) std.debug.assert(utf8.isValid(text));
+        try text_node.data.text.appendSlice(doc.allocator(), text);
     }
 
     /// Replaces a text node's data.

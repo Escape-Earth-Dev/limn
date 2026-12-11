@@ -1,7 +1,9 @@
 //! HTML tokenizer, following the WHATWG HTML standard (13.2.5 Tokenization).
 //!
-//! The tokenizer works on a preprocessed array of code points (newlines
-//! normalized). The tree builder pulls tokens with `next()` and may switch the
+//! The tokenizer works on preprocessed UTF-8 (valid, newlines normalized):
+//! every character that means something to it is ASCII, so runs of text
+//! are taken as the bytes they are and other characters decoded as they
+//! come. The tree builder pulls tokens with `next()` and may switch the
 //! tokenizer state in between (e.g. for RCDATA/RAWTEXT elements).
 
 const std = @import("std");
@@ -130,45 +132,55 @@ pub const Token = union(enum) {
     };
 };
 
+/// The input as the tokenizer takes it: valid UTF-8 (invalid sequences as
+/// U+FFFD, as browsers decode them) without a leading BOM, CR / CRLF
+/// newlines as LF.
+pub const Input = struct {
+    text: []const u8,
+    /// The buffer `text` is in when it isn't the original bytes.
+    owned: ?[]u8 = null,
+
+    pub fn deinit(in: Input, gpa: Allocator) void {
+        if (in.owned) |o| gpa.free(o);
+    }
+};
+
 /// Decodes UTF-8 (invalid sequences become U+FFFD), strips a leading BOM and
-/// normalizes CR / CRLF newlines to LF.
-pub fn preprocess(gpa: Allocator, bytes: []const u8) ![]u21 {
-    var out: std.ArrayList(u21) = try .initCapacity(gpa, bytes.len);
+/// normalizes CR / CRLF newlines to LF. Input that is valid UTF-8 without a
+/// CR (most of it) is taken as it is.
+pub fn preprocess(gpa: Allocator, bytes_in: []const u8) !Input {
+    var bytes = bytes_in;
+    if (std.mem.startsWith(u8, bytes, "\xEF\xBB\xBF")) bytes = bytes[3..];
+    if (utf8.isValidNoCr(bytes)) return .{ .text = bytes };
+    var out: std.ArrayList(u8) = try .initCapacity(gpa, bytes.len);
     errdefer out.deinit(gpa);
     var i: usize = 0;
-    if (std.mem.startsWith(u8, bytes, "\xEF\xBB\xBF")) i = 3;
-    var prev_cr = false;
     while (i < bytes.len) {
-        // Blocks of ASCII without CR: widened as they are.
-        const V = @Vector(16, u8);
-        while (i + 16 <= bytes.len) {
-            const vb: V = bytes[i..][0..16].*;
-            if (@reduce(.Or, vb >= @as(V, @splat(0x80))) or @reduce(.Or, vb == @as(V, @splat('\r')))) break;
-            const n = out.items.len;
-            // (An LF right after a CR was dropped.)
-            const skip: usize = if (prev_cr and bytes[i] == '\n') 1 else 0;
-            const wide: [16]u21 = @as(@Vector(16, u21), vb);
-            out.items.len = n + 16 - skip;
-            @memcpy(out.items[n..], wide[skip..]);
-            prev_cr = false;
-            i += 16;
+        // Up to the next CR: as it is when it's valid, else character by
+        // character. (A CR never continues a character, so each part
+        // decodes as it does in the whole.)
+        const end = std.mem.indexOfScalarPos(u8, bytes, i, '\r') orelse bytes.len;
+        const part = bytes[i..end];
+        if (utf8.isValid(part)) {
+            try out.appendSlice(gpa, part);
+        } else {
+            var k: usize = 0;
+            while (k < part.len) {
+                const cp = utf8.decode(part, &k);
+                var buf: [4]u8 = undefined;
+                const n = std.unicode.utf8Encode(cp, &buf) catch unreachable;
+                try out.appendSlice(gpa, buf[0..n]);
+            }
         }
-        if (i >= bytes.len) break;
-        // (Invalid UTF-8 as U+FFFD, as browsers decode it.)
-        const cp = utf8.decode(bytes, &i);
-        if (cp == '\r') {
-            out.appendAssumeCapacity('\n');
-            prev_cr = true;
-            continue;
+        i = end;
+        if (i < bytes.len) {
+            try out.append(gpa, '\n');
+            i += 1;
+            if (i < bytes.len and bytes[i] == '\n') i += 1;
         }
-        if (cp == '\n' and prev_cr) {
-            prev_cr = false;
-            continue;
-        }
-        prev_cr = false;
-        out.appendAssumeCapacity(cp);
     }
-    return out.toOwnedSlice(gpa);
+    const owned = try out.toOwnedSlice(gpa);
+    return .{ .text = owned, .owned = owned };
 }
 
 const RawAttribute = struct {
@@ -179,8 +191,10 @@ const RawAttribute = struct {
 
 pub const Tokenizer = struct {
     gpa: Allocator,
-    input: []const u21,
+    input: []const u8,
     pos: usize = 0,
+    /// Where `current` starts in `input`.
+    cur_start: usize = 0,
     state: State = .data,
     return_state: State = .data,
     /// Current input character (null = EOF).
@@ -220,7 +234,7 @@ pub const Tokenizer = struct {
 
     char_ref_code: u32 = 0,
 
-    pub fn init(gpa: Allocator, input: []const u21) Tokenizer {
+    pub fn init(gpa: Allocator, input: []const u8) Tokenizer {
         return .{ .gpa = gpa, .input = input };
     }
 
@@ -266,24 +280,9 @@ pub const Tokenizer = struct {
     /// In the data state with no token pending: consumes the run of input
     /// characters that it would emit as character tokens one by one (up to
     /// a character reference, a tag or U+0000), else returns nothing.
-    pub fn takeTextRun(t: *Tokenizer) []const u21 {
+    pub fn takeTextRun(t: *Tokenizer) []const u8 {
         if (t.state != .data or t.reconsume_flag or t.queue_head < t.queue.items.len) return &.{};
-        const start = t.pos;
-        var i = start;
-        const V = @Vector(16, u21);
-        while (i + 16 <= t.input.len) : (i += 16) {
-            const v: V = t.input[i..][0..16].*;
-            const stop = (v == @as(V, @splat('&'))) | (v == @as(V, @splat('<'))) | (v == @as(V, @splat(0)));
-            if (@reduce(.Or, stop)) break;
-        }
-        while (i < t.input.len) : (i += 1) switch (t.input[i]) {
-            '&', '<', 0 => break,
-            else => {},
-        };
-        if (i == start) return &.{};
-        t.pos = i;
-        t.current = t.input[i - 1];
-        return t.input[start..i];
+        return t.takeRun('&', '<');
     }
 
     /// In the RAWTEXT, script data, RCDATA or PLAINTEXT state with no token
@@ -291,30 +290,33 @@ pub const Tokenizer = struct {
     /// consumes the run of input characters that it would emit as they are
     /// as character tokens one by one (up to `<`, U+0000, or a character
     /// reference in RCDATA), else returns nothing.
-    pub fn takeRawRun(t: *Tokenizer) []const u21 {
+    pub fn takeRawRun(t: *Tokenizer) []const u8 {
         if (t.reconsume_flag or t.queue_head < t.queue.items.len) return &.{};
-        const amp: u21, const lt: u21 = switch (t.state) {
-            .rawtext, .script_data => .{ '<', '<' },
-            .rcdata => .{ '&', '<' },
-            .plaintext => .{ 0, 0 },
-            else => return &.{},
+        return switch (t.state) {
+            .rawtext, .script_data => t.takeRun('<', '<'),
+            .rcdata => t.takeRun('&', '<'),
+            .plaintext => t.takeRun(0, 0),
+            else => &.{},
         };
+    }
+
+    /// Consumes the input up to `a`, `b` or U+0000 (all ASCII, so the run
+    /// ends between characters) and returns it.
+    fn takeRun(t: *Tokenizer, comptime a: u8, comptime b: u8) []const u8 {
         const start = t.pos;
-        var i = start;
-        const V = @Vector(16, u21);
-        while (i + 16 <= t.input.len) : (i += 16) {
-            const v: V = t.input[i..][0..16].*;
-            const stop = (v == @as(V, @splat(amp))) | (v == @as(V, @splat(lt))) | (v == @as(V, @splat(0)));
-            if (@reduce(.Or, stop)) break;
-        }
-        while (i < t.input.len) : (i += 1) {
-            const c = t.input[i];
-            if (c == amp or c == lt or c == 0) break;
-        }
-        if (i == start) return &.{};
-        t.pos = i;
-        t.current = t.input[i - 1];
-        return t.input[start..i];
+        const end = runEnd(t.input, start, a, b);
+        if (end == start) return &.{};
+        t.pos = end;
+        t.setCurrentBefore(end);
+        return t.input[start..end];
+    }
+
+    /// Makes the character that ends at `end` the current one.
+    fn setCurrentBefore(t: *Tokenizer, end: usize) void {
+        var k = end - 1;
+        while (t.input[k] & 0xC0 == 0x80) k -= 1;
+        t.cur_start = k;
+        t.current = utf8.decodeValid(t.input, &k);
     }
 
     // ----------------------------------------------------------------------
@@ -326,8 +328,8 @@ pub const Tokenizer = struct {
             return t.current;
         }
         if (t.pos < t.input.len) {
-            t.current = t.input[t.pos];
-            t.pos += 1;
+            t.cur_start = t.pos;
+            t.current = utf8.decodeValid(t.input, &t.pos);
         } else {
             t.current = null;
         }
@@ -341,7 +343,7 @@ pub const Tokenizer = struct {
 
     /// Position of the next input character, accounting for a pending reconsume.
     fn nextPos(t: *Tokenizer) usize {
-        if (t.reconsume_flag and t.current != null) return t.pos - 1;
+        if (t.reconsume_flag and t.current != null) return t.cur_start;
         return t.pos;
     }
 
@@ -351,15 +353,14 @@ pub const Tokenizer = struct {
         const start = t.nextPos();
         if (start + s.len > t.input.len) return false;
         for (s, 0..) |ch, i| {
-            const c = t.input[start + i];
-            if (c > 0x7F) return false;
-            const a: u8 = @intCast(c);
+            const a = t.input[start + i];
             if (case_insensitive) {
                 if (std.ascii.toLower(a) != std.ascii.toLower(ch)) return false;
             } else if (a != ch) return false;
         }
         t.reconsume_flag = false;
         t.pos = start + s.len;
+        t.cur_start = t.pos - 1;
         t.current = t.input[t.pos - 1];
         return true;
     }
@@ -384,22 +385,24 @@ pub const Tokenizer = struct {
         while (it.nextCodepoint()) |c| try t.emitChar(c);
     }
 
-    /// Consumes the ASCII characters that follow up to one of `stops`,
-    /// U+0000 or a non-ASCII one, appending them to `list` (as the state
-    /// they are in would one by one).
-    fn appendAsciiRun(t: *Tokenizer, list: *std.ArrayList(u8), comptime stops: []const u8, comptime lower_case: bool) !void {
+    /// Consumes the characters that follow up to one of `stops` (ASCII) or
+    /// U+0000, appending them to `list` (as the state they are in would
+    /// one by one; lower-casing changes only ASCII letters).
+    fn appendRun(t: *Tokenizer, list: *std.ArrayList(u8), comptime stops: []const u8, comptime lower_case: bool) !void {
         if (t.reconsume_flag) return;
         var i = t.pos;
         scan: while (i < t.input.len) : (i += 1) {
             const c = t.input[i];
-            if (c == 0 or c >= 0x80) break;
+            if (c == 0) break;
             inline for (stops) |st| if (c == st) break :scan;
         }
         if (i == t.pos) return;
         try list.ensureUnusedCapacity(t.gpa, i - t.pos);
-        for (t.input[t.pos..i]) |c| list.appendAssumeCapacity(@intCast(if (lower_case) lower(c) else c));
-        t.current = t.input[i - 1];
+        if (lower_case) {
+            for (t.input[t.pos..i]) |c| list.appendAssumeCapacity(std.ascii.toLower(c));
+        } else list.appendSliceAssumeCapacity(t.input[t.pos..i]);
         t.pos = i;
+        t.setCurrentBefore(i);
     }
 
     fn appendCp(t: *Tokenizer, list: *std.ArrayList(u8), c: u21) !void {
@@ -644,7 +647,7 @@ pub const Tokenizer = struct {
                         0 => try t.appendCp(&t.tag_name, 0xFFFD),
                         else => {
                             try t.appendCp(&t.tag_name, lower(c));
-                            try t.appendAsciiRun(&t.tag_name, "\t\n\x0C />", true);
+                            try t.appendRun(&t.tag_name, "\t\n\x0C />", true);
                         },
                     }
                 },
@@ -910,7 +913,7 @@ pub const Tokenizer = struct {
                         try t.appendCp(&t.currentAttr().name, 0xFFFD);
                     } else {
                         try t.appendCp(&t.currentAttr().name, lower(c.?));
-                        try t.appendAsciiRun(&t.currentAttr().name, "\t\n\x0C />=", true);
+                        try t.appendRun(&t.currentAttr().name, "\t\n\x0C />=", true);
                     }
                 },
                 .after_attribute_name => {
@@ -956,7 +959,7 @@ pub const Tokenizer = struct {
                         try t.appendCp(&t.currentAttr().value, 0xFFFD);
                     } else {
                         try t.appendCp(&t.currentAttr().value, c);
-                        if (quote == '"') try t.appendAsciiRun(&t.currentAttr().value, "\"&", false) else try t.appendAsciiRun(&t.currentAttr().value, "'&", false);
+                        if (quote == '"') try t.appendRun(&t.currentAttr().value, "\"&", false) else try t.appendRun(&t.currentAttr().value, "'&", false);
                     }
                 },
                 .attribute_value_unquoted => {
@@ -974,7 +977,7 @@ pub const Tokenizer = struct {
                         0 => try t.appendCp(&t.currentAttr().value, 0xFFFD),
                         else => {
                             try t.appendCp(&t.currentAttr().value, c);
-                            try t.appendAsciiRun(&t.currentAttr().value, "\t\n\x0C &>", false);
+                            try t.appendRun(&t.currentAttr().value, "\t\n\x0C &>", false);
                         },
                     }
                 },
@@ -1495,7 +1498,7 @@ pub const Tokenizer = struct {
         while (n < buf.len and start + n < t.input.len) : (n += 1) {
             const c = t.input[start + n];
             if (c > 0x7F) break;
-            buf[n] = @intCast(c);
+            buf[n] = c;
             if (c == ';') {
                 n += 1;
                 break;
@@ -1506,6 +1509,7 @@ pub const Tokenizer = struct {
         while (len > 0) : (len -= 1) {
             if (entities.map.get(buf[0..len])) |cps| {
                 t.pos = start + len;
+                t.cur_start = t.pos - 1;
                 t.current = t.input[t.pos - 1];
                 try t.temp.appendSlice(t.gpa, buf[0..len]);
                 const last = buf[len - 1];
@@ -1531,6 +1535,24 @@ pub const Tokenizer = struct {
         t.state = .ambiguous_ampersand;
     }
 };
+
+/// The first `a`, `b` or NUL in `s` from `from` on (or the end).
+fn runEnd(s: []const u8, from: usize, comptime a: u8, comptime b: u8) usize {
+    const n = 32;
+    const V = @Vector(n, u8);
+    var i = from;
+    while (i + n <= s.len) : (i += n) {
+        const v = @as(*align(1) const V, @ptrCast(s[i..].ptr)).*;
+        const stop = (v == @as(V, @splat(a))) | (v == @as(V, @splat(b))) | (v == @as(V, @splat(0)));
+        const bits: u32 = @bitCast(stop);
+        if (bits != 0) return i + @ctz(bits);
+    }
+    while (i < s.len) : (i += 1) {
+        const c = s[i];
+        if (c == a or c == b or c == 0) break;
+    }
+    return i;
+}
 
 fn c1Replacement(code: u32) u32 {
     return switch (code) {
@@ -1568,11 +1590,29 @@ fn c1Replacement(code: u32) u32 {
 test "tokenize simple tag" {
     const gpa = std.testing.allocator;
     const input = try preprocess(gpa, "<a href='x&amp;y'>hi</a>");
-    defer gpa.free(input);
-    var t = Tokenizer.init(gpa, input);
+    defer input.deinit(gpa);
+    var t = Tokenizer.init(gpa, input.text);
     defer t.deinit();
     const tok = try t.next();
     try std.testing.expectEqualStrings("a", tok.start_tag.name);
     try std.testing.expectEqualStrings("x&y", tok.start_tag.attributes[0].value);
     try std.testing.expectEqual(@as(u21, 'h'), (try t.next()).character);
+}
+
+test "preprocess: BOM, newlines and invalid UTF-8" {
+    const gpa = std.testing.allocator;
+    const cases = [_][2][]const u8{
+        .{ "\xEF\xBB\xBF\u{65E5}\u{672C}", "\u{65E5}\u{672C}" },
+        .{ "a\r\nb\rc\r\r\nd\r", "a\nb\nc\n\nd\n" },
+        .{ "\xE3\x81\r\n\xE3", "\u{FFFD}\n\u{FFFD}" },
+        .{ "\xED\xA0\x80x\xF0\x9F\x98\x80\xC0\xAF", "\u{FFFD}\u{FFFD}\u{FFFD}x\u{1F600}\u{FFFD}\u{FFFD}" },
+    };
+    for (cases) |c| {
+        const in = try preprocess(gpa, c[0]);
+        defer in.deinit(gpa);
+        try std.testing.expectEqualStrings(c[1], in.text);
+    }
+    // (Clean input is taken as it is.)
+    const in = try preprocess(gpa, "<p>\u{65E5}</p>");
+    try std.testing.expect(in.owned == null);
 }
