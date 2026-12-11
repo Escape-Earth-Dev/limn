@@ -1080,28 +1080,37 @@ const Cascader = struct {
         return null;
     }
 
-    /// Styles the document below the root in parallel: subtrees are tasks
-    /// of a shared queue; a worker taking a large one styles its root and
-    /// queues its children instead. Workers have their own caches and
-    /// arenas; the results are merged. False if the document is too small
-    /// to bother.
+    /// Styles the document below the root in parallel: runs of sibling
+    /// subtrees are tasks of a shared queue; a worker styling a large
+    /// subtree styles its root, queues runs of its children and carries on
+    /// with the first. Workers set themselves up on their own threads and
+    /// have their own caches and arenas; the results are merged. False if
+    /// the document is too small to bother.
     fn computeParallel(c: *Cascader, io: std.Io, root: *Node, root_style: *const ComputedStyle) !bool {
         const threads = std.Thread.getCpuCount() catch 1;
         if (threads < 2) return false;
         const total = countElements(root, std.math.maxInt(usize));
         if (total < 300) return false;
-        const Task = struct { node: *Node, parent: *const ComputedStyle };
+        // A run of `count` sibling elements from `node`, with their
+        // subtrees (see Runs).
+        const Task = struct { node: *Node, parent: *const ComputedStyle, count: u32 };
         const Queue = struct {
             busy: std.atomic.Value(bool) = .init(false),
             tasks: std.ArrayList(Task) = .empty,
+            /// tasks.items.len, read without the lock.
+            queued: std.atomic.Value(usize) = .init(0),
             /// Tasks queued or being styled.
-            pending: usize = 0,
-            failed: bool = false,
+            pending: std.atomic.Value(usize) = .init(0),
+            failed: std.atomic.Value(bool) = .init(false),
             grain: usize,
             gpa: Allocator,
 
             fn acquire(q: *@This()) void {
-                while (q.busy.cmpxchgWeak(false, true, .acquire, .monotonic) != null) std.atomic.spinLoopHint();
+                // (Waiting workers read the flag, not write it: the
+                // worker holding the lock keeps its cache line.)
+                while (q.busy.cmpxchgWeak(false, true, .acquire, .monotonic) != null) {
+                    while (q.busy.load(.monotonic)) std.atomic.spinLoopHint();
+                }
             }
             fn release(q: *@This()) void {
                 q.busy.store(false, .release);
@@ -1109,42 +1118,73 @@ const Cascader = struct {
             fn take(q: *@This()) ?Task {
                 var spins: usize = 0;
                 while (true) {
-                    q.acquire();
-                    if (q.tasks.pop()) |t| {
+                    if (q.queued.load(.acquire) > 0) {
+                        q.acquire();
+                        const t = q.tasks.pop();
+                        q.queued.store(q.tasks.items.len, .release);
                         q.release();
-                        return t;
-                    }
-                    const done = q.pending == 0 or q.failed;
-                    q.release();
-                    if (done) return null;
+                        if (t) |x| return x;
+                    } else if (q.pending.load(.acquire) == 0 or q.failed.load(.acquire)) return null;
                     spins += 1;
                     if (spins % 64 == 0) std.Thread.yield() catch {} else std.atomic.spinLoopHint();
                 }
             }
-            /// A task is done, having queued `children`.
-            fn finish(q: *@This(), children: []const Task) void {
-                q.acquire();
-                defer q.release();
-                q.tasks.appendSlice(q.gpa, children) catch {
-                    q.failed = true;
-                    return;
-                };
-                q.pending += children.len;
-                q.pending -= 1;
+            /// A task is done, having queued `children` (and kept one more
+            /// for its worker when `kept`).
+            fn finish(q: *@This(), children: []const Task, kept: bool) void {
+                if (children.len > 0) {
+                    q.acquire();
+                    defer q.release();
+                    q.tasks.appendSlice(q.gpa, children) catch {
+                        q.failed.store(true, .release);
+                        return;
+                    };
+                    q.queued.store(q.tasks.items.len, .release);
+                    _ = q.pending.fetchAdd(children.len, .release);
+                }
+                if (!kept) _ = q.pending.fetchSub(1, .acq_rel);
             }
             fn fail(q: *@This()) void {
-                q.acquire();
-                q.failed = true;
-                q.release();
+                q.failed.store(true, .release);
             }
         };
         var queue: Queue = .{ .grain = @max(16, total / (threads * 8)), .gpa = c.gpa };
         defer queue.tasks.deinit(c.gpa);
-        {
-            var ch = root.last_child;
-            while (ch) |x| : (ch = x.prev_sibling) if (x.isElement()) try queue.tasks.append(c.gpa, .{ .node = x, .parent = root_style });
-            queue.pending = queue.tasks.items.len;
-        }
+        // Siblings are handed out in runs of about 16 elements (with their
+        // subtrees), not one by one: a long list of small siblings would
+        // otherwise be a task per element, and the workers would spend
+        // their time on the queue's lock and on each other's cache lines
+        // (Stylo hands out work units of up to 16 nodes the same way,
+        // style_traversal.rs WORK_UNIT_MAX).
+        const Runs = struct {
+            const elements = 16;
+            /// Appends the children of `parent` as runs of siblings of
+            /// about `elements` elements (with their descendants, counted
+            /// up to `elements`), last run first (the queue pops the
+            /// first).
+            fn split(out: *std.ArrayList(Task), gpa: Allocator, parent: *Node, style: *const ComputedStyle) !void {
+                var first: ?*Node = null;
+                var count: u32 = 0;
+                var size: usize = 0;
+                var ch = parent.last_child;
+                while (ch) |x| : (ch = x.prev_sibling) {
+                    if (!x.isElement()) continue;
+                    const n = countElements(x, elements);
+                    if (count > 0 and size + n > elements) {
+                        try out.append(gpa, .{ .node = first.?, .parent = style, .count = count });
+                        count = 0;
+                        size = 0;
+                    }
+                    first = x;
+                    count += 1;
+                    size += n;
+                }
+                if (count > 0) try out.append(gpa, .{ .node = first.?, .parent = style, .count = count });
+            }
+        };
+        try Runs.split(&queue.tasks, c.gpa, root, root_style);
+        queue.queued.raw = queue.tasks.items.len;
+        queue.pending.raw = queue.tasks.items.len;
         var locked: LockedText = undefined;
         const text: ?text_mod.TextBackend = if (c.ctx.text) |tb| blk: {
             locked = .{ .inner = tb };
@@ -1155,94 +1195,113 @@ const Cascader = struct {
             c: Cascader,
             styles: Styles,
             arena: ChunkArena,
-            filter: AncestorFilter = .{},
-            children: std.ArrayList(Task) = .empty,
-            err: ?anyerror = null,
+            filter: AncestorFilter,
+            children: std.ArrayList(Task),
+            err: ?anyerror,
+            /// Set up (each worker sets itself up on its own thread).
+            ready: bool,
         };
         const workers = try c.gpa.alloc(Worker, n_workers);
         defer c.gpa.free(workers);
-        var made: usize = 0;
+        for (workers) |*w| w.ready = false;
         var merged = false;
-        defer for (workers[0..made]) |*w| {
+        defer for (workers) |*w| if (w.ready) {
             w.c.deinit();
             w.children.deinit(c.gpa);
             if (!merged) w.arena.deinit();
         };
         const base_len = c.styles.map.len;
         const base_pseudo_len = c.styles.pseudo.len;
-        for (workers) |*w| {
-            w.* = .{ .c = c.*, .styles = .{ .arena = undefined }, .arena = .init(c.gpa) };
-            made += 1;
-            w.styles.root_font_size = c.styles.root_font_size;
-            w.styles.keyframes = c.styles.keyframes;
-            w.styles.font_faces = c.styles.font_faces;
-            w.styles.counter_styles = c.styles.counter_styles;
-            // The tables are shared: workers fill disjoint entries.
-            w.styles.map = c.styles.map;
-            w.styles.pseudo = c.styles.pseudo;
-            w.styles.subtree = c.styles.subtree;
-            const wc = &w.c;
-            wc.arena = undefined; // set in run (the arena moves with the worker)
-            wc.shared = c.styles;
-            wc.ctx.text = text;
-            wc.matched = .empty;
-            wc.slots = .empty;
-            wc.hint_blocks = .empty;
-            wc.hint_cache = .empty;
-            wc.hint_decls = .empty;
-            wc.cell_hint_table = null;
-            wc.media_cache = .empty;
-            wc.candidates = .empty;
-            wc.lists = .empty;
-            wc.dependent = .empty;
-            wc.style_attrs = .empty;
-            wc.subst_cache = .empty;
-            wc.share_heads = .empty;
-            wc.share_entries = .empty;
-            wc.share_slots = .empty;
-            wc.index_arena = null;
-            wc.pseudo_origin = null;
-            wc.filter = null;
-        }
-        const state = selector.state;
+        const Setup = struct {
+            main: *const Cascader,
+            text: ?text_mod.TextBackend,
+            state: selector.State,
+            q: *Queue,
+        };
+        const setup: Setup = .{ .main = c, .text = text, .state = selector.state, .q = &queue };
         const Run = struct {
-            fn run(w: *Worker, q: *Queue, st: selector.State) void {
+            fn init(w: *Worker, s: *const Setup) void {
+                const m = s.main;
+                w.* = .{ .c = m.*, .styles = .{ .arena = undefined }, .arena = .init(m.gpa), .filter = .{}, .children = .empty, .err = null, .ready = true };
+                w.styles.root_font_size = m.styles.root_font_size;
+                w.styles.keyframes = m.styles.keyframes;
+                w.styles.font_faces = m.styles.font_faces;
+                w.styles.counter_styles = m.styles.counter_styles;
+                // The tables are shared: workers fill disjoint entries.
+                w.styles.map = m.styles.map;
+                w.styles.pseudo = m.styles.pseudo;
+                w.styles.subtree = m.styles.subtree;
+                const wc = &w.c;
+                wc.arena = w.arena.allocator();
+                wc.styles = &w.styles;
+                wc.filter = &w.filter;
+                wc.shared = m.styles;
+                wc.ctx.text = s.text;
+                wc.matched = .empty;
+                wc.slots = .empty;
+                wc.hint_blocks = .empty;
+                wc.hint_cache = .empty;
+                wc.hint_decls = .empty;
+                wc.cell_hint_table = null;
+                wc.media_cache = .empty;
+                wc.candidates = .empty;
+                wc.lists = .empty;
+                wc.dependent = .empty;
+                wc.style_attrs = .empty;
+                wc.subst_cache = .empty;
+                wc.share_heads = .empty;
+                wc.share_entries = .empty;
+                wc.share_slots = .empty;
+                wc.index_arena = null;
+                wc.pseudo_origin = null;
+            }
+            fn run(w: *Worker, s: *const Setup) void {
+                init(w, s);
                 const saved = selector.state;
-                selector.state = st;
+                selector.state = s.state;
                 defer selector.state = saved;
-                w.c.arena = w.arena.allocator();
-                w.c.styles = &w.styles;
-                w.c.filter = &w.filter;
-                while (q.take()) |t| {
-                    step(w, q, t) catch |e| {
+                var next: ?Task = null;
+                while (next orelse s.q.take()) |t| {
+                    next = step(w, s.q, t) catch |e| {
                         w.err = e;
-                        q.fail();
+                        s.q.fail();
                         return;
                     };
                 }
             }
-            fn step(w: *Worker, q: *Queue, t: Task) !void {
+            /// Styles a task; returns the task to style next (the first run
+            /// of children it splits off: the worker carries on down the
+            /// tree, as Stylo's tail-call dispatch does).
+            fn step(w: *Worker, q: *Queue, t: Task) !?Task {
+                // (The siblings have the same ancestors.)
                 w.filter.ancestors(t.node, true);
                 defer w.filter.ancestors(t.node, false);
-                const s_ = try w.c.computeElement(t.node, t.parent);
-                if (countElements(t.node, q.grain) > q.grain) {
-                    // Large: its children become tasks.
-                    w.children.clearRetainingCapacity();
-                    var ch = t.node.last_child;
-                    while (ch) |x| : (ch = x.prev_sibling) if (x.isElement()) try w.children.append(q.gpa, .{ .node = x, .parent = s_ });
-                    q.finish(w.children.items);
-                    return;
+                w.children.clearRetainingCapacity();
+                var left = t.count;
+                var it: ?*Node = t.node;
+                while (it) |x| : (it = x.next_sibling) {
+                    if (left == 0) break;
+                    if (!x.isElement()) continue;
+                    left -= 1;
+                    const s_ = try w.c.computeElement(x, t.parent);
+                    if (countElements(x, q.grain) > q.grain) {
+                        // Large: its children become tasks.
+                        try Runs.split(&w.children, q.gpa, x, s_);
+                        continue;
+                    }
+                    try w.c.computeChildren(x, s_);
                 }
-                try w.c.computeChildren(t.node, s_);
-                q.finish(&.{});
+                const keep = w.children.pop();
+                q.finish(w.children.items, keep != null);
+                return keep;
             }
         };
         var g: std.Io.Group = .init;
-        for (workers[1..]) |*w| g.async(io, Run.run, .{ w, &queue, state });
-        Run.run(&workers[0], &queue, state);
+        for (workers[1..]) |*w| g.async(io, Run.run, .{ w, &setup });
+        Run.run(&workers[0], &setup);
         g.await(io) catch {};
         for (workers) |*w| if (w.err) |e| return e;
-        if (queue.failed) return error.OutOfMemory;
+        if (queue.failed.raw) return error.OutOfMemory;
         // Merge: the styles and their arenas move to the main result.
         for (workers) |*w| try c.dependent.appendSlice(c.gpa, w.c.dependent.items);
         {
