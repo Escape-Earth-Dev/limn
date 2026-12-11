@@ -498,6 +498,7 @@ pub const CounterLog = struct {
 
 /// What an anonymous style is made from (Builder.sharedAnonymousStyle).
 pub const AnonKey = struct { parent: *const ComputedStyle, display: v.Display };
+const MarkerKey = struct { item: *const ComputedStyle, marker: ?*const ComputedStyle };
 
 /// Where an out-of-flow box would be in flow (layout.zig).
 pub const StaticPosition = struct {
@@ -604,6 +605,9 @@ pub const Builder = struct {
     /// ... and by what they are made from (kept from layout to layout:
     /// LayoutResult.anon_styles).
     anon_by_parent: std.AutoHashMapUnmanaged(AnonKey, *const ComputedStyle) = .empty,
+    /// Marker styles by the list item's style and its ::marker style
+    /// (list items mostly share both).
+    marker_styles: std.AutoHashMapUnmanaged(MarkerKey, *const ComputedStyle) = .empty,
     /// Relayouts: for each box being built of an element, the anonymous
     /// inline wrappers of the element's previous box, which are used again
     /// when a new wrapper comes out the same (adoptWrapper)...
@@ -1849,9 +1853,13 @@ pub const Builder = struct {
         };
         if (custom_text == null and !style.list_style_type.isNone() and !style.list_style_type.isSymbol()) li.reads_counters = true;
         if (custom_text == null and style.list_style_type.isNone() and style.list_style_image == .none) return;
-        var tmp: ComputedStyle = undefined;
-        fillMarkerStyle(&tmp, style, marker_ps);
-        const ms = try bld.internStyle(&tmp);
+        const gop = try bld.marker_styles.getOrPut(bld.arena, .{ .item = style, .marker = marker_ps });
+        if (!gop.found_existing) {
+            var tmp: ComputedStyle = undefined;
+            fillMarkerStyle(&tmp, style, marker_ps);
+            gop.value_ptr.* = try bld.internStyle(&tmp);
+        }
+        const ms = gop.value_ptr.*;
         const m = try bld.newBox(.marker, node, ms);
         m.anonymous = true;
         m.inline_level = true;

@@ -150,9 +150,11 @@ pub fn layoutItem(ctx: *Ctx, b: *Box, border_w: LU, def_content_h: ?LU, cb_w: LU
 
 /// Content height of an item laid out at a border-box width.
 fn contentHeightAt(ctx: *Ctx, b: *Box, border_w: LU, cb_w: LU, cb_h: ?LU) !LU {
-    const saved = ctx.intrinsic_pass;
-    ctx.intrinsic_pass = true;
-    defer ctx.intrinsic_pass = saved;
+    // A complete layout (as Blink's measure pass): its record answers the
+    // final layout of the item's content when the inputs match.
+    const saved = ctx.measuring;
+    ctx.measuring = true;
+    defer ctx.measuring = saved;
     try layoutItem(ctx, b, border_w, null, cb_w, cb_h);
     return b.contentHeight();
 }

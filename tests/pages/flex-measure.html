@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html><head><title>Flex item measuring and stretching</title><style>
+/* Column flex items are measured with a complete layout (floats, text-box-trim),
+   and stretched items are resized: their content must stay where it was laid out
+   unless it depends on the item's height. */
+body { margin: 8px; font: 16px/1.25 sans-serif; }
+.col { display: flex; flex-direction: column; width: 300px; border: 1px solid #333; margin-bottom: 10px; }
+.col > div { border: 1px solid #aaa; }
+.fl { float: left; width: 80px; height: 50px; background: #fc8; }
+.fr { float: right; width: 60px; height: 90px; background: #8cf; }
+.trim { text-box-trim: trim-both; text-box-edge: cap alphabetic; }
+.just { text-align: justify; }
+.row { display: flex; flex-wrap: wrap; border: 1px solid; margin-bottom: 10px; }
+.row > div { border: 1px solid #aaa; width: 90px; }
+.tall { height: 140px; width: 40px !important; background: #ddd; }
+.pct { height: 50%; background: #cfc; }
+.mh { min-height: 30%; background: #cfe; }
+.ib { display: inline-block; height: 40%; width: 20px; background: #fcc; }
+.rel { position: relative; top: 20%; background: #fcf; }
+.ratio { aspect-ratio: 2; background: #ccf; width: 50px; }
+.ac { align-content: center; }
+.ae { align-content: end; }
+.abs { position: absolute; bottom: 0; right: 0; width: 20px; height: 20px; background: #f88; }
+</style></head><body>
+<div class="col">
+  <div><div class="fl"></div>Text beside a left float that wraps around it for several lines of content here.</div>
+  <div><div class="fr"></div>Short</div>
+  <div class="trim">Trimmed text box edges with several words wrapping lines.</div>
+  <div class="just">Justified text across a few lines so that spaces stretch within the line box nicely.</div>
+  <div>Soft&shy;hyphen&shy;ated&shy;words&shy;in&shy;a&shy;long&shy;run&shy;that&shy;breaks</div>
+  <div style="flex: 1 0 auto">grow</div>
+</div>
+<div class="col" style="height: 400px">
+  <div style="flex: 1"><div class="fl"></div>Flexed item with a float inside it and text.</div>
+  <div style="flex: 2" class="ac">Align content center in a flexed item.</div>
+  <div style="flex: 1; position: relative"><span class="abs"></span>abs inside</div>
+</div>
+<div class="row">
+  <div class="tall"></div>
+  <div><div class="pct">percent child</div></div>
+  <div><div class="mh">min-h pct</div></div>
+  <div>text <span class="ib"></span> ib pct</div>
+  <div><div class="rel">rel 20%</div></div>
+  <div><div class="ratio"></div>ratio child</div>
+  <div class="ac">align center</div>
+  <div class="ae">align end</div>
+</div>
+<div class="row" style="height: 120px">
+  <div class="tall"></div>
+  <div style="overflow: auto">scroll<br>a<br>b<br>c<br>d<br>e<br>f</div>
+  <div><div>anon <div class="pct">pct in anon</div> wrap</div></div>
+  <div style="display: flow-root"><div style="margin-top: 20px">margin child</div></div>
+  <div>plain text item that wraps over several lines here</div>
+  <div style="display: flex; flex-direction: column"><div style="flex: 1; background: #eee">nested col</div></div>
+</div>
+<div class="col">
+  <ol><li>ordered</li><li>list in col</li></ol>
+  <div style="columns: 2">multi column text content that spans across two columns in the column flex item</div>
+  <div style="display: flow-root">flow root <div class="fl"></div></div>
+  <div style="min-height: 40px">min height</div>
+  <div style="max-height: 10px; overflow: hidden">max height clipped content content content</div>
+</div>
+</body></html>

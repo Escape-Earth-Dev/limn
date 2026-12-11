@@ -2415,6 +2415,10 @@ fn layoutBlockContentsQ(ctx: *Ctx, b: *Box, forced_content_height: ?LU, quirky_s
             return rec.result;
         }
     };
+    // Only its forced heights changed: the same content, resized.
+    if (independent and bfc and ctx.markers.count() == 0) if (b.lay) |p| {
+        if (try resizeKept(ctx, b, @ptrCast(@alignCast(p)), key)) |r| return r;
+    };
     if (!b.isOutOfFlow()) markStale(b.parent);
     b.clean_gen = 0;
     b.content_shift = 0;
@@ -2464,6 +2468,100 @@ fn layoutBlockContentsQ(ctx: *Ctx, b: *Box, forced_content_height: ?LU, quirky_s
         b.lay = lc;
     } else b.lay = null;
     return r;
+}
+
+/// The used content height of a block container (not flex, grid or
+/// multi-column) whose content is `content_h` high.
+fn usedBlockContentHeight(b: *Box, content_h: LU, cb_h: ?LU, ratio_h: ?LU, forced_content_height: ?LU, forced_def: ?LU) LU {
+    const spec = specifiedContentHeight(b, cb_h);
+    var h = spec orelse content_h;
+    if (spec == null) if (ratio_h) |rh| {
+        // min-height: auto keeps the content from overflowing (unless it scrolls).
+        const visible = b.style.overflow_x == .visible or b.style.overflow_x == .clip;
+        h = if (visible and b.style.min_height == .auto) @max(rh, content_h) else rh;
+    };
+    if (forced_content_height) |fh| h = @max(h, fh);
+    h = minMaxConstrainHeight(b, h, cb_h);
+    if (forced_def) |fd| h = fd;
+    if (b.hidden_content) h = 0;
+    return h;
+}
+
+/// The aspect-ratio height of a block container with an auto height.
+fn blockRatioHeight(b: *const Box) ?LU {
+    const r = styleRatio(b) orelse return null;
+    if (b.style.height != .auto or b.kind != .block_flow) return null;
+    return ratioContentHeight(b, b.contentWidth(), r);
+}
+
+/// Whether nothing in `b`'s content reads `b`'s definite height (its
+/// children's percentage heights and offsets, replaced and aspect-ratio
+/// children; through inline boxes and anonymous blocks).
+fn contentIgnoresOwnHeight(b: *const Box) bool {
+    const pc = struct {
+        fn f(x: v.ComputedSize) bool {
+            return x == .percent or x == .calc;
+        }
+    }.f;
+    var c = b.first_child;
+    while (c) |ch| : (c = ch.next_sibling) {
+        // (Out-of-flow boxes are laid out against the final size later.)
+        if (ch.isOutOfFlow()) continue;
+        switch (ch.kind) {
+            .text, .line_break, .word_break => continue,
+            .block_flow, .inline_box => {},
+            else => return false,
+        }
+        if (usesCbHeight(ch) or styleRatio(ch) != null) return false;
+        const s = ch.style;
+        if (s.position == .relative and (pc(s.top) or pc(s.bottom))) return false;
+        if (ch.kind == .inline_box or ch.anonymous) {
+            if (!contentIgnoresOwnHeight(ch)) return false;
+        }
+    }
+    return true;
+}
+
+/// A block formatting context root laid out before with inputs that
+/// differ only in its forced heights, whose content doesn't depend on its
+/// height: the same content layout, the box resized (as Blink's layout
+/// cache for a block-size-only change). The record must be the one the
+/// subtree holds.
+fn resizeKept(ctx: *Ctx, b: *Box, lc: *LayCache, key: LayKey) Allocator.Error!?FlowResult {
+    if (lc.n == 0 or lc.stale) return null;
+    const rec = lc.recs[lc.cur];
+    if (rec.floats != null or rec.table != null) return null;
+    if (std.meta.eql(rec.key, key)) return null;
+    var k = rec.key;
+    k.forced = key.forced;
+    k.forced_def = key.forced_def;
+    if (!std.meta.eql(k, key)) return null;
+    if (b.kind != .block_flow or b.marker != null or b.content_shift != 0) return null;
+    if (ctx.multicol_inner != null or multicol_mod.isMulticol(b)) return null;
+    if (flex_mod.isFlexContainer(b) or grid_mod.isGridContainer(b) or b.isTag(.fieldset)) return null;
+    // (align-content moves the content by the free space.)
+    switch (b.style.align_content.kw) {
+        .center, .space_around, .space_evenly, .end, .flex_end => return null,
+        else => {},
+    }
+    if (!contentIgnoresOwnHeight(b)) return null;
+    const cb_h = ctx.cb_height;
+    ctx.forced_def_height = null;
+    ctx.next_child = null;
+    const h = usedBlockContentHeight(b, rec.intrinsic_content_h, cb_h, blockRatioHeight(b), key.forced, key.forced_def);
+    if (!b.isOutOfFlow()) markStale(b.parent);
+    b.clean_gen = 0;
+    b.height = h + b.border.vertical() + b.padding.vertical();
+    b.intrinsic_content_h = rec.intrinsic_content_h;
+    b.first_baseline = rec.first_baseline;
+    b.last_baseline = rec.last_baseline;
+    b.fieldset_border_offset = rec.fieldset_border_offset;
+    if (!ctx.intrinsic_pass) for (rec.oof) |e| try ctx.setStaticPosition(e.box, e.pos);
+    var nr = rec;
+    nr.key = key;
+    nr.height = b.height;
+    try lc.store(ctx.arena, nr);
+    return rec.result;
 }
 
 fn layoutBlockContentsInner(ctx: *Ctx, b: *Box, forced_content_height: ?LU, quirky_start: bool) Allocator.Error!FlowResult {
@@ -2754,16 +2852,7 @@ fn layoutBlockContentsInner(ctx: *Ctx, b: *Box, forced_content_height: ?LU, quir
 
     if (containedContentHeight(b)) |ch| content_h = ch;
     b.intrinsic_content_h = content_h;
-    var h = specifiedContentHeight(b, cb_h) orelse content_h;
-    if (specifiedContentHeight(b, cb_h) == null) if (ratio_h) |rh| {
-        // min-height: auto keeps the content from overflowing (unless it scrolls).
-        const visible = b.style.overflow_x == .visible or b.style.overflow_x == .clip;
-        h = if (visible and b.style.min_height == .auto) @max(rh, content_h) else rh;
-    };
-    if (forced_content_height) |fh| h = @max(h, fh);
-    h = minMaxConstrainHeight(b, h, cb_h);
-    if (forced_def) |fd| h = fd;
-    if (b.hidden_content) h = 0;
+    const h = usedBlockContentHeight(b, content_h, cb_h, ratio_h, forced_content_height, forced_def);
     b.height = h + b.border.vertical() + b.padding.vertical();
     // align-content on a block container shifts its content in the block axis.
     if (h > content_h and !ctx.intrinsic_pass) {

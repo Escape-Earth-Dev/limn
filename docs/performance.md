@@ -61,7 +61,9 @@ and a full-viewport application screen ("realistic UI").
 `--sample <stage>` (Windows, x86-64) samples the main thread about every
 millisecond while that stage runs and prints the functions and source lines
 with the most samples, resolved through the PDB with dbghelp
-(`harness/sampler.zig`). `--timings` prints the stages of a single
+(`harness/sampler.zig`). With `LIMN_SAMPLE_CALLERS=alloc,memcpyFast`
+(any function names) it also prints, for each of them, the call chains
+above it with the most samples. `--timings` prints the stages of a single
 `render`/`layout`/`styles` command, including PNG encoding.
 
 ## Numbers
@@ -795,6 +797,36 @@ cascades and a full layout (2.6 ms of `d1`'s 2.9 ms style stage).
   boxes (the builder looks ahead in the DOM; `fixBlockContainer` would
   drop it), which was most of the boxes built anew per DOM mutation on
   `d20`.
+- **Flex measure layouts are complete layouts** (`flex.contentHeightAt`).
+  A column flex item's content height was measured with a reduced
+  layout (`intrinsic_pass`: no alignment, floats taken as atomic inlines,
+  no text-box-trim), so its record could not answer the final layout of
+  anything inside it. It is now a full layout flagged `measuring`, as in
+  Blink, where the flex algorithm lays a column item out in the
+  `kMeasure` cache slot: the final layout of the item's content hits the
+  layout cache. This also fixed the measured heights of column items with
+  floats or `text-box-trim` inside, which now match Edge.
+- **Block-size-only changes resize instead of laying out**
+  (`resizeKept`). A block formatting context root laid out before with
+  inputs that differ only in its forced heights (a flex or grid item
+  measured, then stretched) keeps its content layout and only gets its
+  new height, when nothing in its content reads its definite height
+  (`contentIgnoresOwnHeight`: percentage heights or offsets, replaced and
+  aspect-ratio children, through inline boxes and anonymous blocks) and
+  `align-content` doesn't move the content. Flex, grid, multi-column
+  containers, fieldsets, table cells and list items are laid out again,
+  as in Blink's `CalculateSizeBasedLayoutCacheStatusWithGeometry`.
+- **Marker styles are memoized** by the list item's style and its
+  `::marker` style (they were filled in and interned by value, a hash
+  and a deep comparison of a whole style, for every list item).
+
+  With these three (layout cache misses on `portal` 27 859 → 16 154,
+  `dashboard` 5 431 → 3 930), layout (best of interleaved runs, before →
+  after; one thread in brackets): `dashboard` 6.46 → 5.12 ms (5.85 →
+  4.57), `portal` 22.7 → 20.9 (31.8 → 25.2), `d20` 9.15 → 8.37 (9.25 →
+  8.42), `d1` 0.55 → 0.50, `article` 1.63 → 1.54; `bigtable`, `deepnest`,
+  `flat1000` and `app` unchanged. Output identical on every test page
+  (layout dumps at three widths, pixel hashes in both raster modes).
 
 ### Raster (`harness/raster.zig`)
 

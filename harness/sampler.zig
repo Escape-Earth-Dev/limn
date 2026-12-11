@@ -237,6 +237,47 @@ pub const Sampler = struct {
             }
         }
         printTopN("inclusive", &incl, ns, 60);
+
+        // LIMN_SAMPLE_CALLERS=name[,name...]: for samples whose leaf is one
+        // of those functions, the chains of the callers above it.
+        const want = std.mem.span(std.c.getenv("LIMN_SAMPLE_CALLERS") orelse return);
+        var it = std.mem.splitScalar(u8, want, ',');
+        while (it.next()) |target| {
+            var chains: std.StringArrayHashMapUnmanaged(u32) = .empty;
+            defer chains.deinit(gpa);
+            var hits: usize = 0;
+            for (0..ns) |k| {
+                var frames: [stack_depth + 1]u64 = undefined;
+                frames[0] = s.samples[k];
+                @memcpy(frames[1..], &s.stacks[k]);
+                // Find the deepest frame named `target`.
+                var at: ?usize = null;
+                for (frames, 0..) |pc, fi| {
+                    if (pc == 0) break;
+                    const nm = names.get(pc) orelse continue;
+                    if (std.mem.eql(u8, nm, target)) {
+                        at = fi;
+                        break;
+                    }
+                }
+                const start = at orelse continue;
+                hits += 1;
+                var key: std.ArrayList(u8) = .empty;
+                var depth: usize = 0;
+                for (frames[start + 1 ..]) |pc| {
+                    if (pc == 0 or depth == 4) break;
+                    const nm = names.get(pc) orelse "?";
+                    if (depth > 0) key.appendSlice(a, " < ") catch break;
+                    key.appendSlice(a, nm) catch break;
+                    depth += 1;
+                }
+                const g = chains.getOrPut(gpa, key.items) catch continue;
+                if (!g.found_existing) g.value_ptr.* = 0;
+                g.value_ptr.* += 1;
+            }
+            std.debug.print("-- callers of {s} ({d} samples)\n", .{ target, hits });
+            printTopN("chains", &chains, ns, 15);
+        }
     }
 
     fn printTop(title: []const u8, map: *std.StringArrayHashMapUnmanaged(u32), n: usize) void {
