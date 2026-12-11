@@ -173,7 +173,9 @@ pub fn layoutFlex(ctx: *Ctx, b: *Box, def_content_h: ?LU, cb_h: ?LU) Allocator.E
     const cross_gap = if (row) gapOf(s.row_gap, def_content_h orelse 0) else gapOf(s.column_gap, content_w);
 
     // Items in order-modified document order (the builder sorted them).
+    // (In the layout's temporary memory: nothing keeps them.)
     var items: std.ArrayList(Item) = .empty;
+    defer items.deinit(ctx.temp);
     var c = b.first_child;
     while (c) |ch| : (c = ch.next_sibling) {
         if (ch.isOutOfFlow()) {
@@ -204,7 +206,7 @@ pub fn layoutFlex(ctx: *Ctx, b: *Box, def_content_h: ?LU, cb_h: ?LU) Allocator.E
         if (it.m_end_auto) it.m_end = 0;
         if (it.c_start_auto) it.c_start = 0;
         if (it.c_end_auto) it.c_end = 0;
-        try items.append(ctx.arena, it);
+        try items.append(ctx.temp, it);
     }
 
     // Column items: their cross size (width) is needed to find their
@@ -235,20 +237,21 @@ pub fn layoutFlex(ctx: *Ctx, b: *Box, def_content_h: ?LU, cb_h: ?LU) Allocator.E
 
     // 9.3: collect into lines.
     var lines: std.ArrayList(Line) = .empty;
+    defer lines.deinit(ctx.temp);
     {
         var start: usize = 0;
         var sum: LU = 0;
         for (items.items, 0..) |*it, i| {
             const o = it.outerHyp();
             if (wrap and i > start and sum + main_gap + o > main_size) {
-                try lines.append(ctx.arena, .{ .start = start, .end = i });
+                try lines.append(ctx.temp, .{ .start = start, .end = i });
                 start = i;
                 sum = o;
             } else {
                 sum += if (i > start) main_gap + o else o;
             }
         }
-        if (items.items.len > 0 or lines.items.len == 0) try lines.append(ctx.arena, .{ .start = start, .end = items.items.len });
+        if (items.items.len > 0 or lines.items.len == 0) try lines.append(ctx.temp, .{ .start = start, .end = items.items.len });
     }
 
     // 9.7: resolve flexible lengths per line.

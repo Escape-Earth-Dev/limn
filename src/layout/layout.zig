@@ -120,6 +120,10 @@ pub const StaticPosition = box_mod.StaticPosition;
 
 pub const Ctx = struct {
     arena: Allocator,
+    /// Memory for what only this layout uses (thread-safe, freed when it
+    /// returns): inline content prepared while measuring and kept for the
+    /// layouts that follow (inline.zig, Kept).
+    temp: Allocator,
     text: text_mod.TextBackend,
     images: ?text_mod.ImageBackend,
     viewport_w: LU,
@@ -510,6 +514,13 @@ pub const Ctx = struct {
 /// Ctx.scratch of the contexts on this thread.
 threadlocal var thread_scratch: ?*Ctx.Scratch = null;
 
+/// Ctx.temp of the layouts started on this thread (a layout started while
+/// another one runs on the thread gets its own), and the memory it keeps
+/// between them.
+threadlocal var thread_temp: ?*ChunkArena = null;
+threadlocal var thread_temp_busy: bool = false;
+const temp_spare = 1 << 20;
+
 /// A parallel layout fork's allocator: chunks of the layout's arena taken
 /// under a lock (forks allocating from the arena itself made it grow on
 /// several threads at once, each committing a larger buffer).
@@ -791,8 +802,27 @@ fn layoutWith(arena: Allocator, doc: *dom.Document, styles: *const cascade.Style
         } else trimmed = tr == .trimmed;
         containers = sc.containers;
     };
+    // (Its chunks go back to the system as the layout returns, but for a
+    // few the thread keeps for the next one.)
+    var own_temp: ChunkArena = .{ .child = std.heap.page_allocator };
+    const temp: *ChunkArena = if (thread_temp_busy) &own_temp else blk: {
+        const t = thread_temp orelse t: {
+            const n = try std.heap.page_allocator.create(ChunkArena);
+            n.* = .{ .child = std.heap.page_allocator };
+            thread_temp = n;
+            break :t n;
+        };
+        thread_temp_busy = true;
+        break :blk t;
+    };
+    defer if (temp == &own_temp) own_temp.deinit() else {
+        temp.reset();
+        temp.trimSpare(temp_spare);
+        thread_temp_busy = false;
+    };
     var ctx: Ctx = .{
         .arena = arena,
+        .temp = temp.allocator(),
         .text = text,
         .images = images,
         .viewport_w = unit.fromPx(viewport.width),
@@ -2174,7 +2204,7 @@ const LayCache = struct {
     /// The records, each made when its slot is first used (up to
     /// lay_slots; an array grown in the arena would leave its smaller
     /// copies behind); the first `n` are in use.
-    recs: [lay_slots]*LayRecord = undefined,
+    recs: [lay_slots]*PackedRecord = undefined,
     /// When each record was stored (the oldest is replaced).
     stamps: [lay_slots]u32 = @splat(0),
     n: u8 = 0,
@@ -2183,10 +2213,16 @@ const LayCache = struct {
     stale: bool = false,
 
     /// Stores `rec` as the current record: in place of one with the same
-    /// inputs, else of the oldest one when full.
+    /// inputs, else of the oldest one when full. (One whose values don't
+    /// fit a PackedRecord is not kept: the subtree no longer holds the
+    /// current one.)
     fn store(lc: *LayCache, a: Allocator, rec: LayRecord) !void {
+        const p = PackedRecord.pack(rec) orelse {
+            lc.stale = true;
+            return;
+        };
         const slot: u8 = for (0..lc.n) |i| {
-            if (std.meta.eql(lc.recs[i].key, rec.key)) break @intCast(i);
+            if (std.meta.eql(lc.recs[i].key, p.key)) break @intCast(i);
         } else if (lc.n < lay_slots) lc.n else blk: {
             var oldest: u8 = 0;
             for (1..lay_slots) |i| if (lc.stamps[i] < lc.stamps[oldest]) {
@@ -2194,13 +2230,168 @@ const LayCache = struct {
             };
             break :blk oldest;
         };
-        if (slot >= lc.n) lc.recs[slot] = try a.create(LayRecord);
-        lc.recs[slot].* = rec;
+        if (slot >= lc.n) lc.recs[slot] = try a.create(PackedRecord);
+        lc.recs[slot].* = p;
         lc.clock += 1;
         lc.stamps[slot] = lc.clock;
         if (slot >= lc.n) lc.n = slot + 1;
         lc.cur = slot;
         lc.stale = false;
+    }
+};
+
+/// A length (LU) in 32 bits, as Blink's LayoutUnit holds it (null: out of
+/// that range).
+fn lu32(x: LU) ?i32 {
+    return std.math.cast(i32, x);
+}
+
+/// (Null: out of range; a null inside: none.)
+fn optLu32(x: ?LU) ??i32 {
+    const y = x orelse return @as(?i32, null);
+    const z = lu32(y) orelse return null;
+    return z;
+}
+
+fn optLu(x: ?i32) ?LU {
+    const y = x orelse return null;
+    return y;
+}
+
+fn edges32(e: Edges) ?[4]i32 {
+    return .{ lu32(e.top) orelse return null, lu32(e.right) orelse return null, lu32(e.bottom) orelse return null, lu32(e.left) orelse return null };
+}
+
+/// Whether a packed length is `b` (compared without packing it).
+fn optIs(a: ?i32, b: ?LU) bool {
+    const x = a orelse return b == null;
+    const y = b orelse return false;
+    return x == y;
+}
+
+fn edgesIs(a: [4]i32, b: Edges) bool {
+    return a[0] == b.top and a[1] == b.right and a[2] == b.bottom and a[3] == b.left;
+}
+
+fn edgesOf(e: [4]i32) Edges {
+    return .{ .top = e[0], .right = e[1], .bottom = e[2], .left = e[3] };
+}
+
+/// A LayKey in 32-bit units (see PackedRecord).
+const PackedKey = struct {
+    width: i32,
+    margin: [4]i32,
+    border: [4]i32,
+    padding: [4]i32,
+    forced: ?i32,
+    cb_height: ?i32,
+    forced_def: ?i32,
+    vw: i32,
+    vh: i32,
+    quirky: bool,
+    intrinsic: bool,
+    sizing: bool,
+    multicol: bool,
+
+    /// Whether it is `k` (as std.meta.eql of the LayKeys, compared
+    /// without packing `k`: lookups are many, and most fail at the width).
+    fn is(p: *const PackedKey, k: *const LayKey) bool {
+        return p.width == k.width and optIs(p.forced, k.forced) and optIs(p.forced_def, k.forced_def) and optIs(p.cb_height, k.cb_height) and
+            p.quirky == k.quirky and p.intrinsic == k.intrinsic and p.sizing == k.sizing and p.multicol == k.multicol and
+            edgesIs(p.margin, k.margin) and edgesIs(p.border, k.border) and edgesIs(p.padding, k.padding) and p.vw == k.vw and p.vh == k.vh;
+    }
+
+    /// Null when a value doesn't fit (no record has such a key).
+    fn pack(k: LayKey) ?PackedKey {
+        return .{
+            .width = lu32(k.width) orelse return null,
+            .margin = edges32(k.margin) orelse return null,
+            .border = edges32(k.border) orelse return null,
+            .padding = edges32(k.padding) orelse return null,
+            .forced = optLu32(k.forced) orelse return null,
+            .cb_height = optLu32(k.cb_height) orelse return null,
+            .forced_def = optLu32(k.forced_def) orelse return null,
+            .vw = lu32(k.vw) orelse return null,
+            .vh = lu32(k.vh) orelse return null,
+            .quirky = k.quirky,
+            .intrinsic = k.intrinsic,
+            .sizing = k.sizing,
+            .multicol = k.multicol,
+        };
+    }
+
+    fn unpack(p: PackedKey) LayKey {
+        return .{ .width = p.width, .margin = edgesOf(p.margin), .border = edgesOf(p.border), .padding = edgesOf(p.padding), .forced = optLu(p.forced), .quirky = p.quirky, .cb_height = optLu(p.cb_height), .forced_def = optLu(p.forced_def), .intrinsic = p.intrinsic, .sizing = p.sizing, .multicol = p.multicol, .vw = p.vw, .vh = p.vh };
+    }
+};
+
+/// A Strut in 32-bit units.
+const PackedStrut = struct {
+    pos: i32,
+    neg: i32,
+    quirky_pos: i32,
+    quirky_start: bool,
+
+    fn pack(s: Strut) ?PackedStrut {
+        return .{ .pos = lu32(s.pos) orelse return null, .neg = lu32(s.neg) orelse return null, .quirky_pos = lu32(s.quirky_pos) orelse return null, .quirky_start = s.quirky_start };
+    }
+
+    fn unpack(p: PackedStrut) Strut {
+        return .{ .pos = p.pos, .neg = p.neg, .quirky_pos = p.quirky_pos, .quirky_start = p.quirky_start };
+    }
+};
+
+/// A LayRecord as LayCache keeps it: its lengths in 32 bits, the range of
+/// Blink's LayoutUnit (half the size; a page has a record for about every
+/// other box). Records with lengths beyond it are not kept.
+const PackedRecord = struct {
+    key: PackedKey,
+    top_strut: PackedStrut,
+    bottom_strut: PackedStrut,
+    collapses_through: bool,
+    height: i32,
+    intrinsic_content_h: i32,
+    fieldset_border_offset: i32,
+    first_baseline: ?i32,
+    last_baseline: ?i32,
+    oof: []const OofEntry,
+    table: ?*const TableGeom,
+    floats: ?*const FloatIO,
+
+    fn pack(r: LayRecord) ?PackedRecord {
+        return .{
+            .key = PackedKey.pack(r.key) orelse return null,
+            .top_strut = PackedStrut.pack(r.result.top_strut) orelse return null,
+            .bottom_strut = PackedStrut.pack(r.result.bottom_strut) orelse return null,
+            .collapses_through = r.result.collapses_through,
+            .height = lu32(r.height) orelse return null,
+            .intrinsic_content_h = lu32(r.intrinsic_content_h) orelse return null,
+            .fieldset_border_offset = lu32(r.fieldset_border_offset) orelse return null,
+            .first_baseline = optLu32(r.first_baseline) orelse return null,
+            .last_baseline = optLu32(r.last_baseline) orelse return null,
+            .oof = r.oof,
+            .table = r.table,
+            .floats = r.floats,
+        };
+    }
+
+    fn result(p: *const PackedRecord) FlowResult {
+        return .{ .top_strut = p.top_strut.unpack(), .bottom_strut = p.bottom_strut.unpack(), .collapses_through = p.collapses_through };
+    }
+
+    fn unpack(p: *const PackedRecord) LayRecord {
+        return .{
+            .key = p.key.unpack(),
+            .result = p.result(),
+            .height = p.height,
+            .intrinsic_content_h = p.intrinsic_content_h,
+            .first_baseline = optLu(p.first_baseline),
+            .last_baseline = optLu(p.last_baseline),
+            .fieldset_border_offset = p.fieldset_border_offset,
+            .oof = p.oof,
+            .table = p.table,
+            .floats = p.floats,
+        };
     }
 };
 
@@ -2216,10 +2407,10 @@ fn layoutTableKept(ctx: *Ctx, b: *Box, cb_width: LU) Allocator.Error!void {
     if (independent and ctx.markers.count() == 0) if (b.lay) |p| {
         const lc: *const LayCache = @ptrCast(@alignCast(p));
         const measure = ctx.measuring or ctx.intrinsic_pass;
-        const found: ?*const LayRecord = for (0..lc.n) |i| {
+        const found: ?LayRecord = for (0..lc.n) |i| {
             const rec = lc.recs[i];
             const usable = if (i == lc.cur) (measure or !lc.stale) else measure;
-            if (usable and std.meta.eql(rec.key, key)) break rec;
+            if (usable and rec.key.is(&key)) break rec.unpack();
         } else null;
         if (found) |rec| if (rec.table) |tg| {
             if (!measure) if (ctx.reuse_gen) |g| if (b.gen != g) {
@@ -2309,10 +2500,13 @@ pub fn markStale(b: ?*Box) void {
 /// content on one line (or none) that fits both widths, aligned to the
 /// start, with nothing sized by percentages of the width (table cells
 /// whose columns changed, mostly).
-fn sameLayoutAtWidth(b: *const Box, rec: *const LayRecord, key: LayKey) bool {
-    var k = rec.key;
-    k.width = key.width;
-    if (k.width == rec.key.width or !std.meta.eql(k, key)) return false;
+fn sameLayoutAtWidth(b: *const Box, rec: *const PackedRecord, key: LayKey) bool {
+    // (The record's inputs with the new width are the key's.)
+    var k = key;
+    k.width = rec.key.width;
+    if (key.width == rec.key.width or !rec.key.is(&k)) return false;
+    // (A width the record can hold.)
+    if (lu32(key.width) == null) return false;
     if (!b.children_inline or b.has_floats or b.marker != null) return false;
     const ifc = b.ifc orelse return false;
     if (ifc.lines.len > 1) return false;
@@ -2322,11 +2516,11 @@ fn sameLayoutAtWidth(b: *const Box, rec: *const LayRecord, key: LayKey) bool {
     if (s.text_indent.len == .percent or s.text_indent.len == .calc) return false;
     // (Both content widths hold the max-content width.)
     const edges = key.border.horizontal() + key.padding.horizontal();
-    const fit = @min(rec.key.width, key.width) - edges;
+    const fit = @min(@as(LU, rec.key.width), key.width) - edges;
     const p = b.imemo orelse return false;
     const m: *const IntrinsicMemo = @ptrCast(@alignCast(p));
-    if (m.n == 0) return false;
-    for (m.vals[0..m.n]) |r| if (r.max > fit) return false;
+    if (m.n == 0 or m.left_out) return false;
+    for (m.vals[0..m.n]) |r| if (r[1] > fit) return false;
     return inlineWidthFree(b);
 }
 
@@ -2378,13 +2572,13 @@ fn layoutBlockContentsQ(ctx: *Ctx, b: *Box, forced_content_height: ?LU, quirky_s
         // (Content of a multi-column container: only the layout the
         // subtree holds, which the container reads back to split it.)
         const in_multicol = ctx.multicol_inner != null and ctx.multicol_inner != b;
-        const found: ?*const LayRecord = for (0..lc.n) |i| {
+        const found: ?*const PackedRecord = for (0..lc.n) |i| {
             const rec = lc.recs[i];
             const usable = if (i == lc.cur) (measure or !lc.stale) else measure;
-            if (usable and (!in_multicol or (i == lc.cur and !lc.stale)) and std.meta.eql(rec.key, key) and (if (around) |*fa| fa.matches(rec.floats) else true)) break rec;
+            if (usable and (!in_multicol or (i == lc.cur and !lc.stale)) and rec.key.is(&key) and (if (around) |*fa| fa.matches(rec.floats) else true)) break rec;
         } else if (!lc.stale and (around == null or around.?.n == 0) and lc.recs[lc.cur].floats == null and sameLayoutAtWidth(b, lc.recs[lc.cur], key)) blk: {
             // (The record holds for the new width too.)
-            if (!measure) lc.recs[lc.cur].key.width = key.width;
+            if (!measure) lc.recs[lc.cur].key.width = lu32(key.width).?;
             break :blk lc.recs[lc.cur];
         } else null;
         if (found) |rec| {
@@ -2399,8 +2593,8 @@ fn layoutBlockContentsQ(ctx: *Ctx, b: *Box, forced_content_height: ?LU, quirky_s
             ctx.next_child = null;
             b.height = rec.height;
             b.intrinsic_content_h = rec.intrinsic_content_h;
-            b.first_baseline = rec.first_baseline;
-            b.last_baseline = rec.last_baseline;
+            b.first_baseline = optLu(rec.first_baseline);
+            b.last_baseline = optLu(rec.last_baseline);
             b.fieldset_border_offset = rec.fieldset_border_offset;
             if (!ctx.intrinsic_pass) for (rec.oof) |e| try ctx.setStaticPosition(e.box, e.pos);
             // The floats it placed.
@@ -2409,7 +2603,7 @@ fn layoutBlockContentsQ(ctx: *Ctx, b: *Box, forced_content_height: ?LU, quirky_s
                 for (io.out) |e| try sp.push(ctx.arena, .{ .box = e.box, .side = e.side, .left = e.left + fa.ox, .right = e.right + fa.ox, .top = e.top + fa.oy, .bottom = e.bottom + fa.oy });
                 sp.last_top = io.out_last_top + fa.oy;
             };
-            return rec.result;
+            return rec.result();
         }
     };
     // Only its forced heights changed: the same content, resized.
@@ -2587,13 +2781,15 @@ fn gridKeptContentHeight(b: *Box, rec: *const LayRecord, key: LayKey, cb_h: ?LU)
 /// subtree holds.
 fn resizeKept(ctx: *Ctx, b: *Box, lc: *LayCache, key: LayKey) Allocator.Error!?FlowResult {
     if (lc.n == 0 or lc.stale) return null;
-    const rec = lc.recs[lc.cur].*;
-    if (rec.floats != null or rec.table != null) return null;
-    if (std.meta.eql(rec.key, key)) return null;
-    var k = rec.key;
-    k.forced = key.forced;
-    k.forced_def = key.forced_def;
-    if (!std.meta.eql(k, key)) return null;
+    const prec = lc.recs[lc.cur];
+    if (prec.floats != null or prec.table != null) return null;
+    if (prec.key.is(&key)) return null;
+    // (The record's inputs with the key's forced heights are the key's.)
+    var k = key;
+    k.forced = optLu(prec.key.forced);
+    k.forced_def = optLu(prec.key.forced_def);
+    if (!prec.key.is(&k)) return null;
+    const rec = prec.unpack();
     if (b.kind != .block_flow or b.marker != null or b.content_shift != 0) return null;
     if (ctx.multicol_inner != null or multicol_mod.isMulticol(b)) return null;
     if (b.isTag(.fieldset)) return null;
@@ -3431,28 +3627,49 @@ pub const Intrinsic = struct { min: LU, max: LU };
 /// Min/max-content widths of a box's content box.
 const IntrinsicKey = struct { box: *Box, multicol: bool, cb_height: ?LU, forced: ?LU };
 
-/// A box's intrinsic widths by the other inputs (Box.imemo).
+/// A box's intrinsic widths by the other inputs (Box.imemo), in 32-bit
+/// units as Blink's LayoutUnit (widths or inputs beyond them are not
+/// kept).
 const IntrinsicMemo = struct {
-    keys: [3]Inputs = undefined,
-    vals: [3]Intrinsic = undefined,
+    keys: [3]Packed = undefined,
+    /// Min- and max-content widths.
+    vals: [3][2]i32 = undefined,
     n: u8 = 0,
     next: u8 = 0,
+    /// Widths were left out (not in 32 bits).
+    left_out: bool = false,
     /// Inline content prepared while measuring it (inline.zig, Kept).
     kept: ?*const anyopaque = null,
-    /// The layout (Ctx.gen) that kept it (older ones may be freed).
+    /// The layout (Ctx.gen) that kept it (in that layout's Ctx.temp: freed
+    /// with it, so only that layout reads it).
     kept_gen: u32 = 0,
 
     const Inputs = struct { multicol: bool, cb_height: ?LU, forced: ?LU };
+    const Packed = struct { multicol: bool, cb_height: ?i32, forced: ?i32 };
+
+    fn pack(k: Inputs) ?Packed {
+        return .{ .multicol = k.multicol, .cb_height = optLu32(k.cb_height) orelse return null, .forced = optLu32(k.forced) orelse return null };
+    }
 
     fn get(m: *const IntrinsicMemo, k: Inputs) ?Intrinsic {
-        for (m.keys[0..m.n], m.vals[0..m.n]) |x, r| if (std.meta.eql(x, k)) return r;
+        for (m.keys[0..m.n], m.vals[0..m.n]) |x, r| {
+            if (x.multicol == k.multicol and optIs(x.cb_height, k.cb_height) and optIs(x.forced, k.forced)) return .{ .min = r[0], .max = r[1] };
+        }
         return null;
     }
 
     fn put(m: *IntrinsicMemo, k: Inputs, r: Intrinsic) void {
+        const pk = pack(k);
+        const lo = lu32(r.min);
+        const hi = lu32(r.max);
+        if (pk == null or lo == null or hi == null) {
+            m.left_out = true;
+            return;
+        }
+        const w: [2]i32 = .{ lo.?, hi.? };
         const i = if (m.n < 3) m.n else m.next;
-        m.keys[i] = k;
-        m.vals[i] = r;
+        m.keys[i] = pk.?;
+        m.vals[i] = w;
         if (m.n < 3) m.n += 1 else m.next = (m.next + 1) % 3;
     }
 };

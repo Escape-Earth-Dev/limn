@@ -520,8 +520,9 @@ pub fn layoutInlineMinMax(ctx: *Ctx, container: *Box, max_width: LU, content_x: 
     var p: Prepared = if (layout.keptInline(ctx, container)) |kp|
         try @as(*const Kept, @ptrCast(@alignCast(kp))).prepared(scratch, false)
     else if (keepable(container)) blk: {
-        const q = try prepare(ctx, container, ctx.arena, scratch, null);
-        const k = try ctx.arena.create(Kept);
+        // (Only this layout reads it: in its temporary memory.)
+        const q = try prepare(ctx, container, ctx.temp, scratch, null);
+        const k = try ctx.temp.create(Kept);
         k.* = .{ .items = q.items, .text = q.text, .map = q.map, .collapsible = q.collapsible, .advances = q.advances, .char_fonts = q.char_fonts, .can_break = q.can_break, .has_tab = q.has_tab, .has_rtl = q.has_rtl, .has_shy = std.mem.indexOfScalar(u21, q.text, 0xAD) != null };
         try layout.keepInline(ctx, container, k);
         break :blk try k.prepared(scratch, false);
