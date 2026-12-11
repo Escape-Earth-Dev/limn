@@ -1,0 +1,196 @@
+| <!DOCTYPE html>
+| <html>
+|   <head>
+|     <title>
+|       "Grid rows with intrinsic maximums"
+|     <style>
+|       "
+/* Rows whose maximum is intrinsic (auto, max-content, fit-content) but whose
+   minimum is fixed grow to their items' contributions when the grid's height is
+   indefinite (the free space is infinite, so tracks are maximized). */
+body { margin: 8px; font: 16px/1.25 sans-serif; }
+.g { display: grid; grid-template-columns: repeat(4, 90px); border: 1px solid #333; margin-bottom: 10px; gap: 4px; }
+.g > div { border: 1px solid #aaa; background: #eef; }
+.tall { height: 140px; background: #ddd !important; }
+.mid { height: 90px; }
+.auto-rows { grid-auto-rows: minmax(60px, auto); }
+.tmpl-rows { grid-template-rows: minmax(40px, auto) minmax(30px, max-content); }
+.fit-rows { grid-auto-rows: minmax(20px, fit-content(100px)); }
+.min-h { grid-auto-rows: minmax(30px, auto); min-height: 400px; }
+.fixed-h { grid-auto-rows: minmax(30px, auto); height: 300px; }
+.span { grid-row: span 2; height: 200px; }
+.fr { grid-template-rows: minmax(50px, auto) 1fr; }
+"
+|   <body>
+|     "
+"
+|     <div>
+|       class="g auto-rows"
+|       "
+  "
+|       <div>
+|         class="tall"
+|         "tall"
+|       "
+  "
+|       <div>
+|         "b"
+|       <div>
+|         "c"
+|       <div>
+|         "d"
+|       "
+  "
+|       <div>
+|         "e"
+|       <div>
+|         class="mid"
+|         "f"
+|       <div>
+|         "g"
+|       <div>
+|         "h"
+|       "
+  "
+|       <div>
+|         "i"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="g tmpl-rows"
+|       "
+  "
+|       <div>
+|         class="tall"
+|         "tall"
+|       <div>
+|         "b"
+|       <div>
+|         "c"
+|       <div>
+|         "d"
+|       "
+  "
+|       <div>
+|         class="mid"
+|         "e"
+|       <div>
+|         "f"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="g fit-rows"
+|       "
+  "
+|       <div>
+|         class="tall"
+|         "fit"
+|       <div>
+|         "b"
+|       <div>
+|         "c"
+|       <div>
+|         "d"
+|       "
+  "
+|       <div>
+|         "Some text that wraps over a few lines in a narrow cell"
+|       <div>
+|         "f"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="g min-h"
+|       "
+  "
+|       <div>
+|         class="tall"
+|         "tall"
+|       <div>
+|         "b"
+|       <div>
+|         "c"
+|       <div>
+|         "d"
+|       "
+  "
+|       <div>
+|         "e"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="g fixed-h"
+|       "
+  "
+|       <div>
+|         class="tall"
+|         "tall"
+|       <div>
+|         "b"
+|       <div>
+|         "c"
+|       <div>
+|         "d"
+|       "
+  "
+|       <div>
+|         "e"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="g auto-rows"
+|       "
+  "
+|       <div>
+|         class="span"
+|         "span"
+|       <div>
+|         "b"
+|       <div>
+|         "c"
+|       <div>
+|         "d"
+|       "
+  "
+|       <div>
+|         "e"
+|       <div>
+|         "f"
+|       <div>
+|         "g"
+|       "
+"
+|     "
+"
+|     <div>
+|       class="g fr"
+|       "
+  "
+|       <div>
+|         class="tall"
+|         "tall"
+|       <div>
+|         "b"
+|       <div>
+|         "c"
+|       <div>
+|         "d"
+|       "
+  "
+|       <div>
+|         "e"
+|       "
+"
+|     "
+
+"

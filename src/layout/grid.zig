@@ -466,13 +466,11 @@ fn sizeTracks(tracks: []Track, items: []Item, axis: Axis, avail: ?LU, gap: LU, s
             const end = @min(tracks.len, start + sp);
             var has_flex = false;
             var sum_base: LU = 0;
-            var sum_limit: LU = 0;
             var n_int_min: LU = 0;
             var n_int_max: LU = 0;
             for (tracks[start..end]) |*t| {
                 if (t.max == .fr) has_flex = true;
                 sum_base += t.base;
-                sum_limit += if (t.limit == inf) t.base else t.limit;
                 if (isIntrinsic(t.min)) n_int_min += 1;
                 if (isIntrinsic(t.max)) n_int_max += 1;
             }
@@ -488,6 +486,10 @@ fn sizeTracks(tracks: []Track, items: []Item, axis: Axis, avail: ?LU, gap: LU, s
                     if (t.limit != inf and t.limit < t.base) t.limit = t.base;
                 };
             }
+            // Growth limits are compared after the base sizes grew (limits
+            // below a base were raised to it).
+            var sum_limit: LU = 0;
+            for (tracks[start..end]) |t| sum_limit += if (t.limit == inf) t.base else t.limit;
             const extra2 = max_c - span_gaps - sum_limit;
             if (extra2 > 0 and n_int_max > 0) {
                 const each = @divTrunc(extra2, n_int_max);
@@ -519,8 +521,10 @@ fn sizeTracks(tracks: []Track, items: []Item, axis: Axis, avail: ?LU, gap: LU, s
             };
         }
     }
-    // 12.6: maximize tracks.
-    if (mode == .max_content) {
+    // 12.6: maximize tracks. The free space is infinite under a max-content
+    // constraint and when the available size is indefinite (e.g. rows of an
+    // auto-height grid), so tracks grow to their growth limits.
+    if (mode == .max_content or (mode == .normal and avail == null)) {
         for (tracks) |*t| if (t.limit != inf) {
             t.base = t.limit;
         };
