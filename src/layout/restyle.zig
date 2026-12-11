@@ -55,13 +55,13 @@ const Checker = struct {
         const os = c.old.get(n) orelse return if (c.new.get(n) == null) .none else .layout;
         const ns = c.new.get(n) orelse return .layout;
         const control = isControl(n);
-        // (A control's backgrounds decide whether its native look is drawn.
-        // Not with appearance: none before and after: a button, field or
-        // select is a CSS box then, its background painted like any
-        // element's. Options and the like are drawn by their control.)
-        const css_box = os.appearance == .none and ns.appearance == .none and
-            (n.isHtml(.button) or n.isHtml(.input) or n.isHtml(.textarea) or n.isHtml(.select));
-        var change = diff.classify(os, ns, control and !css_box);
+        // (A control's backgrounds decide whether its native look is drawn
+        // (control.isStyledControl), which only painting reads: a button,
+        // field or select draws its look, native or not, with its own
+        // decorations, which repaint. Options and the like are drawn by
+        // their control: theirs need the list built anew.)
+        const own_look = n.isHtml(.button) or n.isHtml(.input) or n.isHtml(.textarea) or n.isHtml(.select);
+        var change = diff.classify(os, ns, control and !own_look);
         if (change == .layout) return .layout;
         const op = c.old.pseudoOf(n);
         const np = c.new.pseudoOf(n);

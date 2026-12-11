@@ -1634,7 +1634,7 @@ fn keyDown(v: *View, k: input.Key) !void {
     };
     if (std.mem.eql(u8, k.key, "Tab") and !k.mods.ctrl and !k.mods.alt and !k.mods.meta) {
         // (What's focusable, from the layout as it is now.)
-        try v.flush();
+        try v.flushLayout();
         const r = v.rendering() orelse return;
         const from = ix.focus orelse ix.nav_start;
         const next = focus_mod.next(v.doc, r, from, !k.mods.shift);
@@ -1901,7 +1901,7 @@ fn keyScroll(v: *View, ks: KeyScroll) !void {
 fn scrollIntoView(v: *View, el: *Node) !void {
     // (Moves from the current layout; each scrollTo may lay out again,
     // freeing the boxes: the elements are taken first.)
-    try v.flush();
+    try v.flushLayout();
     const res = v.layoutResult() orelse return;
     const b = res.boxes.get(el) orelse return;
     var moves: std.ArrayList(scroll.Move) = .empty;

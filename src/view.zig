@@ -169,6 +169,10 @@ pub const View = struct {
     list_arena: ChunkArena,
     /// The display list builds' growing lists (capacity kept).
     list_bufs: paint.BuildBuffers = .{},
+    /// The list is behind the layout and is built anew when next needed
+    /// (the frame, a hit test): updates between frames (input handling,
+    /// dialogs, focus) bring the styles and the layout up to date only.
+    list_stale: bool = false,
     chain_checks: u32 = 0,
     /// Commands were rewritten in place (Frame.rewritten).
     acc_rewritten: bool = false,
@@ -577,6 +581,27 @@ pub const View = struct {
     /// Applies the changes made so far (styles, layout and display list up
     /// to date), keeping what changed for the next frame.
     pub fn flush(v: *View) !void {
+        try v.flushLayout();
+        try v.ensureList();
+    }
+
+    /// The display list built anew if it is behind the layout.
+    fn ensureList(v: *View) !void {
+        if (!v.list_stale) return;
+        var mark = v.now();
+        try v.buildList();
+        v.lap(&mark, &v.stats.paint_ns);
+    }
+
+    /// Applies the changes made so far to the styles and the layout (what
+    /// focus, focusability, scrolling and geometry read); a display list
+    /// that has to be built anew waits for the frame or a hit test. (As in
+    /// Blink, where script and focus bring the document to a clean layout,
+    /// hit tests to before painting, LocalFrameView::
+    /// UpdateAllLifecyclePhasesExceptPaint, and only the frame's lifecycle
+    /// update paints.) Opening a dialog, then focusing in it, builds the
+    /// list once.
+    pub fn flushLayout(v: *View) !void {
         bounds_mod.viewport_h = v.height;
         // (Scroll offsets are in the list as translations: rewritten after
         // any update that didn't paint them anew.)
@@ -641,6 +666,8 @@ pub const View = struct {
     fn applyScrolls(v: *View) !void {
         if (v.scroll_changes.items.len == 0) return;
         defer v.scroll_changes.clearRetainingCapacity();
+        // (A list built anew paints them as they are, and the frame is full.)
+        if (v.list_stale) return;
         const l = if (v.list) |*x| x else return;
         v.acc_rewritten = true;
         // (Where the list's scroll and sticky translations are: found once
@@ -748,7 +775,7 @@ pub const View = struct {
     /// Sets a scroll offset (clamped), leaving its animation be (the
     /// animation's own steps).
     pub fn setScroll(v: *View, n: *Node, x: f32, y: f32) !void {
-        try v.flush();
+        try v.flushLayout();
         const b = v.scrollBox(n) orelse return;
         const res = &v.layout.?;
         const max = scroll_mod.maxScroll(res, b);
@@ -780,7 +807,7 @@ pub const View = struct {
         const was = bounds_mod.scroll_epoch;
         bounds_mod.scroll_epoch +%= 1;
         // (Where the runs are, for hit testing: moved along.)
-        if (v.list) |*l| v.hit_cache.scrolled(l, b, dx, dy, was);
+        if (v.list) |*l| if (!v.list_stale) v.hit_cache.scrolled(l, b, dx, dy, was);
         for (v.scroll_changes.items) |x| {
             if (x == n) break;
         } else try v.scroll_changes.append(v.gpa, n);
@@ -843,7 +870,7 @@ pub const View = struct {
     /// Focuses an element (like element.focus(); null blurs), with focus
     /// events. False when it can't be focused.
     pub fn focusElement(v: *View, el: ?*Node) !bool {
-        try v.flush();
+        try v.flushLayout();
         if (el) |e| {
             if (!v.contains(e)) return false;
             const r = v.rendering() orelse return false;
@@ -856,7 +883,7 @@ pub const View = struct {
     /// Clicks an element as an application would (element.click()):
     /// the click event and the element's activation behavior.
     pub fn click(v: *View, el: *Node) !void {
-        try v.flush();
+        try v.flushLayout();
         try engine.syntheticClick(v, el);
     }
 
@@ -1216,7 +1243,7 @@ pub const View = struct {
         v.dialog_return_focus = v.ix.focus;
         try v.setAttribute(dialog, "open", "");
         try v.enterTopLayer(dialog, .modal);
-        try v.flush();
+        try v.flushLayout();
         try engine.dialogFocus(v, dialog);
     }
 
@@ -1243,7 +1270,7 @@ pub const View = struct {
         try engine.queueTask(v, .{ .type = .close, .target = dialog });
         try engine.queueTask(v, .{ .type = .toggle, .target = dialog, .value = "closed" });
         if (was_modal) {
-            try v.flush();
+            try v.flushLayout();
             const back = v.dialog_return_focus;
             v.dialog_return_focus = null;
             const live = if (back) |b| v.doc.root().isInclusiveAncestorOf(b) else false;
@@ -1269,7 +1296,7 @@ pub const View = struct {
         if (isAutoPopover(e)) try v.hideAutoPopoversOutside(el);
         try v.enterTopLayer(el, .popover);
         try engine.queueTask(v, .{ .type = .toggle, .target = el, .value = "open" });
-        try v.flush();
+        try v.flushLayout();
         try engine.popoverFocus(v, el);
     }
 
@@ -1290,7 +1317,7 @@ pub const View = struct {
         const had_focus = if (v.ix.focus) |f| el.isInclusiveAncestorOf(f) else false;
         try v.leaveTopLayer(el);
         if (focus_back and had_focus) if (back) |b| if (v.doc.root().isInclusiveAncestorOf(b)) {
-            try v.flush();
+            try v.flushLayout();
             _ = try v.focusElement(b);
         };
         try engine.queueTask(v, .{ .type = .toggle, .target = el, .value = "closed" });
@@ -1345,6 +1372,9 @@ pub const View = struct {
     /// document.elementFromPoint(). Null before the first frame or outside
     /// the viewport.
     pub fn hitTest(v: *View, x: f32, y: f32) ?Hit {
+        // (Hit testing reads the list's runs: one behind the layout is
+        // built now.)
+        v.ensureList() catch return null;
         const l = v.list orelse return null;
         const res = v.layout orelse return null;
         bounds_mod.viewport_h = v.height;
@@ -1457,6 +1487,7 @@ pub const View = struct {
 
     fn dropLayout(v: *View) void {
         v.list = null;
+        v.list_stale = false;
         v.list_arena.reset();
         v.layout = null;
         for (v.layout_arenas.items) |*a| {
@@ -1513,6 +1544,7 @@ pub const View = struct {
     fn buildList(v: *View) !void {
         v.list_arena.reset();
         v.list = try paint.buildWith(v.list_arena.allocator(), &v.layout.?, v.text, &v.list_bufs);
+        v.list_stale = false;
         v.list_updates = 0;
         v.stats.list_builds += 1;
     }
@@ -1947,6 +1979,8 @@ pub const View = struct {
                         if (x == b) break;
                     } else try boxes.append(gpa, b);
                 };
+                // (A list to be built anew: nothing to update in it.)
+                if (v.list_stale) return true;
                 if (boxes.items.len == 0) return false;
                 // (updateDamage grows its list in the list's arena.)
                 var dmg: std.ArrayList(paint.Damage) = .empty;
@@ -1957,7 +1991,7 @@ pub const View = struct {
                     for (dmg.items) |d| if (d.rect) |r| try v.acc_damage.append(gpa, r);
                     return false;
                 }
-                try v.buildList();
+                v.list_stale = true;
                 return true;
             }
         }
@@ -1980,7 +2014,7 @@ pub const View = struct {
         // Text changed (or styles in ways that decide no layout by
         // themselves) and no node came or went: when the layout comes out
         // with everything where it was, the list is updated in place.
-        const in_place = !structural and v.list_updates < max_list_updates and
+        const in_place = !structural and !v.list_stale and v.list_updates < max_list_updates and
             (if (changed) |c| restyle.paintOnlyChanges(v.layout_styles.?, new_styles, c.items) else false);
         const a = try v.newLayoutArena();
         v.layout = try layout.relayoutDocument(a, v.doc, new_styles, v.viewport(), v.text, v.images, .{ .prev = &prev, .prev_styles = v.layout_styles.?, .touched = touched.items, .track = if (in_place) &v.track else null });
@@ -2002,7 +2036,8 @@ pub const View = struct {
                 return false;
             }
         }
-        try v.buildList();
+        // (Built when next needed: flush(), the frame or a hit test.)
+        v.list_stale = true;
         return true;
     }
 };
