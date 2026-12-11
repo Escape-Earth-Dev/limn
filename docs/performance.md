@@ -827,6 +827,28 @@ cascades and a full layout (2.6 ms of `d1`'s 2.9 ms style stage).
   8.42), `d1` 0.55 → 0.50, `article` 1.63 → 1.54; `bigtable`, `deepnest`,
   `flat1000` and `app` unchanged. Output identical on every test page
   (layout dumps at three widths, pixel hashes in both raster modes).
+- **The shaping cache hashes code points as u32** (`text/engine.zig`).
+  It hashed the bytes of the run's `[]u21`; a u21's fourth byte is
+  padding that a store may leave as it was, so identical runs hashed
+  differently, missed (on `portal` 22 458 of 28 498 misses were runs
+  already cached) and were added again: the cache grew without bound
+  (~1.5 MB per relayout on `portal`). Entries are now one map from the
+  hash, one allocation each.
+- **Inline content prepared while measuring is kept for the layout**
+  (`inline.Kept` on the box's intrinsic memo, for that layout's
+  `Ctx.gen`), as Blink keeps `InlineNodeData` between
+  `ComputeMinMaxSizes` and `Layout`. Stored on the box rather than in a
+  per-context cache (the earlier attempt, below), so forked grid items
+  use it too and `d20` doesn't regress.
+- **Flex and grid containers are resized too** when only their forced
+  heights change and that can't alter their layout (`resizeKept`:
+  `flexKeptContentHeight`, `gridKeptContentHeight`).
+
+  These three together (best of interleaved runs, before → after; one
+  thread in brackets): `dashboard` 5.11 → 4.28 ms (4.62 → 4.01), `portal`
+  21.0 → 18.4 (25.2 → 22.1), `d1` 0.53 → 0.47, `app` 2.27 → 2.14, `d20`
+  8.37 → 7.94, `bigtable` 4.64 → 4.47; the others within 3%. Output
+  identical on every test page.
 
 ### Raster (`harness/raster.zig`)
 
@@ -1213,6 +1235,25 @@ the same executable, and removed (stress page sections and `d1`,
   and layers, and for the planning tasks' coverage masks and blur
   planes: within the noise on every page (the per-thread cache is kept
   for stb_truetype's memory only, where it gives 7-10% on cold text).
+
+Raster changes measured against the build before them (whole page, 16
+threads, best of interleaved runs) and not kept:
+
+- Clearing each band just before drawing it (canvas allocated uncleared,
+  as cc clears each tile at playback): `portal` −22%, `d20` −18%,
+  `dashboard` −11%, but `app` +16% and `flat1000` +13% (mostly blank
+  canvases, where one large parallel fill was cheaper).
+- Skipping whole push/pop groups whose drawn bounds miss a band (cc's
+  R-tree search of op rects): `portal` −4.5%, `d20` −3%, `app` +10%,
+  `bigtable` +7%.
+- An 8-lane glyph blit with the same per-lane IEEE operations: −21% on
+  `article` with one thread, nothing measurable on 16.
+
+Also measured, for later: keeping arena chunks across documents (a
+process-wide chunk cache; page faults on fresh memory are 18-30% of
+layout) gives −17 to −30% layout from the second document on; the
+layout arena's atomic bump protects nothing (no concurrent allocations:
+forks use `ForkAllocator`), worth −2 to −5%.
 
 Not done: evaluating container queries during layout as browsers do
 (container subtrees styled when the container is laid out; it needs
