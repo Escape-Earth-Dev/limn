@@ -46,10 +46,27 @@ pub fn run(init: std.process.Init, args: []const [:0]const u8) !void {
     for (args, 0..) |x, ai| if (std.mem.eql(u8, x, "--chain") and ai + 1 < args.len) {
         lib.view.max_chain = try std.fmt.parseInt(usize, args[ai + 1], 10);
     };
+    var why = false;
+    // (--verify: each frame's list against one built from scratch.)
+    var verify = false;
+    var verify_bad: usize = 0;
+    for (args) |x| if (std.mem.eql(u8, x, "--verify")) {
+        verify = true;
+    };
+    defer if (verify) std.debug.print("verify: {d} differences\n", .{verify_bad});
     for (args) |x| if (std.mem.eql(u8, x, "--why")) {
         lib.view.debug_why = true;
         lib.layout.restyle.debug_why = true;
         lib.paint.debug_why = true;
+        why = true;
+    };
+    // (--no-reuse: lists built anew are painted in full, for comparing.)
+    for (args) |x| if (std.mem.eql(u8, x, "--no-reuse")) {
+        lib.paint.reuse_enabled = false;
+    };
+    defer if (why) {
+        const rs = lib.paint.reuse_stats;
+        std.debug.print("lists built copying from the one before: {d}, commands {d}, copied {d} ({d} parts; moved {d}, not movable {d})\n", .{ rs.builds, rs.cmds, rs.copied_cmds, rs.spans, rs.moved, rs.not_moved });
     };
     const Sampler = @import("sampler.zig").Sampler;
     const sampler: ?*Sampler = if (sample) try Sampler.init(gpa) else null;
@@ -107,6 +124,9 @@ pub fn run(init: std.process.Init, args: []const [:0]const u8) !void {
                     ul += la.queryUsed();
                 }
                 std.debug.print("  of which styles {d} KB ({d} KB used), layouts {d} KB ({d} KB used)\n", .{ sk / 1024, uk / 1024, sl / 1024, ul / 1024 });
+                var lc: usize = 0;
+                for (view.list_chain.items) |*la| lc += la.queryCapacity();
+                std.debug.print("  display lists: {d} KB, and {d} KB in the {d} arenas of those copied from\n", .{ view.list_arena.queryCapacity() / 1024, lc / 1024, view.list_chain.items.len });
             }
             view.deinit();
         }
@@ -258,6 +278,7 @@ pub fn run(init: std.process.Init, args: []const [:0]const u8) !void {
                 try applyOps(view, gpa, a, &ids, fr.array.items);
                 view.setTime(t);
                 try record(&best, gpa, k, try tm.frame());
+                if (verify) verify_bad += try @import("listverify.zig").check(gpa, io, view, &fonts, &images, k);
                 view.clearEvents();
                 k += 1;
             }
@@ -278,6 +299,7 @@ pub fn run(init: std.process.Init, args: []const [:0]const u8) !void {
                 if (std.mem.eql(u8, scenario, "scroll")) try view.input(.{ .wheel = .{ .x = x, .y = y, .dy = dy } });
                 view.setTime(t);
                 try record(&best, gpa, k, try tm.frame());
+                if (verify) verify_bad += try @import("listverify.zig").check(gpa, io, view, &fonts, &images, k);
                 view.clearEvents();
                 k += 1;
                 if (po.get("escape") != null) {
@@ -301,6 +323,7 @@ pub fn run(init: std.process.Init, args: []const [:0]const u8) !void {
                 try view.input(.{ .key_up = .{ .key = ch, .code = "" } });
                 view.setTime(t);
                 try record(&best, gpa, k, try tm.frame());
+                if (verify) verify_bad += try @import("listverify.zig").check(gpa, io, view, &fonts, &images, k);
                 view.clearEvents();
                 k += 1;
             }
@@ -311,6 +334,7 @@ pub fn run(init: std.process.Init, args: []const [:0]const u8) !void {
                 tm.start();
                 view.setTime(t);
                 try record(&best, gpa, k, try tm.frame());
+                if (verify) verify_bad += try @import("listverify.zig").check(gpa, io, view, &fonts, &images, k);
                 view.clearEvents();
                 k += 1;
             }
@@ -322,6 +346,7 @@ pub fn run(init: std.process.Init, args: []const [:0]const u8) !void {
                 try view.input(.{ .key_up = .{ .key = "Tab", .code = "Tab" } });
                 view.setTime(t);
                 try record(&best, gpa, k, try tm.frame());
+                if (verify) verify_bad += try @import("listverify.zig").check(gpa, io, view, &fonts, &images, k);
                 view.clearEvents();
                 k += 1;
             }

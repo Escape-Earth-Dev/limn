@@ -329,6 +329,12 @@ pub const DisplayList = struct {
     fieldset_runs: std.ArrayList(u32) = .empty,
     /// The boxes painted as units (see Box.paint_list).
     units: []const *Box = &.{},
+    /// What subtrees painted (see Span; Box.span_list): empty unless built
+    /// by buildWith() for a live document.
+    spans: []const Span = &.{},
+    /// Updated (or partly, by an update that gave up) since it was built:
+    /// its spans no longer hold.
+    modified: bool = false,
 };
 
 /// Distance between consecutive painting events (beginning or end of a
@@ -356,6 +362,64 @@ pub const Run = struct {
     /// Replaced by the runs of a part painted again.
     dead: bool = false,
 };
+
+/// What the subtree of a box painted in one phase of its stacking
+/// context's painting (see Span): `commands[cmd[0]..cmd[1]]`, with the
+/// runs `run`, the units `unit` (list.units) and the painting events `seq`
+/// (the painter's sequence before and after).
+pub const SpanPart = struct {
+    cmd: [2]u32 = .{ 0, 0 },
+    run: [2]u32 = .{ 0, 0 },
+    unit: [2]u32 = .{ 0, 0 },
+    seq: [2]u64 = .{ 0, 0 },
+    /// The clips pushed when it began: the clipping boxes of the subtree's
+    /// containing block chain (`depth` of them), then `entry` (in the
+    /// inline phase, what was left pushed before); when it ended: the same
+    /// `depth`, then `exit`. (The outline phase: `depth` is all of them,
+    /// and nothing is painted.)
+    depth: u32 = 0,
+    entry: []const *Box = &.{},
+    exit: []const *Box = &.{},
+    /// Recorded, and what it painted depends on the subtree alone (and on
+    /// the clips it began with): it can be copied into a list built again
+    /// when the subtree is the same.
+    ok: bool = false,
+};
+
+/// What a box's subtree painted in a list, phase by phase (blocks: its
+/// backgrounds and borders; inline content; outlines), and the
+/// positioned descendants and stacking contexts it holds: a list built
+/// again from a relayout copies them when the subtree was reused as it
+/// was laid out (Box.gen, Box.clean_gen) and stands where it stood.
+pub const Span = struct {
+    box: *Box,
+    /// The box's span in the list this one was built from (no_span: none).
+    prev: u32 = no_span,
+    /// The box's border box when painted.
+    abs_x: LU,
+    abs_y: LU,
+    width: LU,
+    height: LU,
+    /// The stacking context painting it.
+    sc: *Box,
+    parts: [3]SpanPart = .{ .{}, .{}, .{} },
+    /// Blocks phase: the floats it collected (painted with the context).
+    floats: []const *Box = &.{},
+    /// The descendants that its stacking context paints (Painter.collect),
+    /// by z-index: negative, zero and auto, positive.
+    collected: [3][]const *Box = .{ &.{}, &.{}, &.{} },
+    has_collected: bool = false,
+
+    pub const no_span = std.math.maxInt(u32);
+};
+
+/// Counters of list builds that copied parts of the previous list (for
+/// measuring).
+pub var reuse_stats: struct { builds: u64 = 0, copied_cmds: u64 = 0, cmds: u64 = 0, spans: u64 = 0, moved: u64 = 0, not_moved: u64 = 0 } = .{};
+/// Off: lists are always painted anew (for comparing).
+pub var reuse_enabled = true;
+/// Off: only what stands where it was painted is copied.
+pub var reuse_moved = true;
 
 var next_list_id = std.atomic.Value(u32).init(1);
 
@@ -620,6 +684,7 @@ pub fn updateDamage(arena: Allocator, list: *DisplayList, res: *const layout.Lay
     }
     // Paint them again (at their new positions: earlier parts can change
     // the number of commands), with the runs inside them recorded anew.
+    list.modified = true;
     const Done = struct { part: Part, cmds: []Command, delta: i64, new_start: u32 };
     const done = try arena.alloc(Done, top.items.len);
     var shift: i64 = 0;
@@ -996,6 +1061,7 @@ pub fn updateRelayout(arena: Allocator, scratch: Allocator, list: *DisplayList, 
     }
 
     // The new boxes take over the previous ones' places in the list.
+    list.modified = true;
     const id = list.id;
     var pit = w.pairs.iterator();
     while (pit.next()) |e| {
@@ -1058,40 +1124,77 @@ pub fn updateRelayout(arena: Allocator, scratch: Allocator, list: *DisplayList, 
 }
 
 /// The growing lists of a build, kept between builds (a live document's
-/// lists are built again and again: their capacity is reused).
+/// lists are built again and again: their capacity is reused). The list
+/// built last holds the commands, runs and spans it was built in (`held_*`);
+/// the next build fills the others, and can copy from it.
 pub const BuildBuffers = struct {
     cmds: std.ArrayList(Command) = .empty,
     runs: std.ArrayList(Run) = .empty,
+    spans: std.ArrayList(Span) = .empty,
     fieldset_runs: std.ArrayList(u32) = .empty,
     units: std.ArrayList(*Box) = .empty,
     clips: std.ArrayList(*Box) = .empty,
+    ichain: std.ArrayList(*Box) = .empty,
+    held_cmds: std.ArrayList(Command) = .empty,
+    held_runs: std.ArrayList(Run) = .empty,
+    held_spans: std.ArrayList(Span) = .empty,
 
     pub fn deinit(b: *BuildBuffers) void {
         const grow = std.heap.smp_allocator;
         b.cmds.deinit(grow);
         b.runs.deinit(grow);
+        b.spans.deinit(grow);
         b.fieldset_runs.deinit(grow);
         b.units.deinit(grow);
         b.clips.deinit(grow);
+        b.ichain.deinit(grow);
+        b.held_cmds.deinit(grow);
+        b.held_runs.deinit(grow);
+        b.held_spans.deinit(grow);
     }
 };
 
 pub fn build(arena: Allocator, res: *const layout.LayoutResult, text: text_mod.TextBackend) !DisplayList {
     var bufs: BuildBuffers = .{};
     defer bufs.deinit();
-    return buildWith(arena, res, text, &bufs);
+    var l = try buildInto(arena, res, text, &bufs, null, false);
+    // (The arrays go with the buffers: copied into the arena, with some
+    // room for updates.)
+    const cap = l.commands.len + l.commands.len / 8 + 16;
+    const cmds = try arena.alloc(Command, cap);
+    @memcpy(cmds[0..l.commands.len], l.commands);
+    l.commands = cmds[0..l.commands.len];
+    l.capacity = cap;
+    var runs: std.ArrayList(Run) = .empty;
+    try runs.ensureTotalCapacityPrecise(arena, l.runs.items.len + l.runs.items.len / 8 + 16);
+    runs.appendSliceAssumeCapacity(l.runs.items);
+    l.runs = runs;
+    l.spans = &.{};
+    return l;
 }
 
-/// build(), growing the lists in `bufs` (left empty, with their capacity).
-pub fn buildWith(arena: Allocator, res: *const layout.LayoutResult, text: text_mod.TextBackend, bufs: *BuildBuffers) !DisplayList {
+/// build(), growing the lists in `bufs` (see BuildBuffers: the list holds
+/// some of them until the next build), recording what subtrees painted
+/// (spans); `from`: the list built last (from the layout `res` was laid
+/// out again from, not updated since), whose parts for subtrees reused
+/// as they were are copied instead of painted again (their commands and
+/// what they point to stay where they are: the arenas of `from` and of
+/// the lists it copied from must outlive the new list).
+pub fn buildWith(arena: Allocator, res: *const layout.LayoutResult, text: text_mod.TextBackend, bufs: *BuildBuffers, from: ?*const DisplayList) !DisplayList {
+    return buildInto(arena, res, text, bufs, if (reuse_enabled) from else null, true);
+}
+
+fn buildInto(arena: Allocator, res: *const layout.LayoutResult, text: text_mod.TextBackend, bufs: *BuildBuffers, from: ?*const DisplayList, record: bool) !DisplayList {
     layout.resolvePositions(res);
     const grow = std.heap.smp_allocator;
     var p: Painter = .{
         .cmds = bufs.cmds,
         .runs = bufs.runs,
+        .spans = bufs.spans,
         .fieldset_runs = bufs.fieldset_runs,
         .units = bufs.units,
         .clips = bufs.clips,
+        .ichain = bufs.ichain,
         .arena = arena,
         .grow = grow,
         .text = text,
@@ -1102,20 +1205,40 @@ pub fn buildWith(arena: Allocator, res: *const layout.LayoutResult, text: text_m
         .vp_h = res.viewport.height,
         .sc = undefined,
         .list_id = next_list_id.fetchAdd(1, .monotonic),
+        .record = record,
+        .old = if (from) |f| (if (f.spans.len > 0 and !f.modified) f else null) else null,
+        .gen = res.gen,
     };
     p.cmds.clearRetainingCapacity();
     p.runs.clearRetainingCapacity();
+    p.spans.clearRetainingCapacity();
     p.fieldset_runs.clearRetainingCapacity();
     p.units.clearRetainingCapacity();
     p.clips.clearRetainingCapacity();
+    p.ichain.clearRetainingCapacity();
+    const held_cmds = bufs.held_cmds;
+    const held_runs = bufs.held_runs;
+    const held_spans = bufs.held_spans;
     bufs.* = .{};
+    var done = false;
     defer {
-        p.cmds.clearRetainingCapacity();
-        p.runs.clearRetainingCapacity();
         p.fieldset_runs.clearRetainingCapacity();
         p.units.clearRetainingCapacity();
         p.clips.clearRetainingCapacity();
-        bufs.* = .{ .cmds = p.cmds, .runs = p.runs, .fieldset_runs = p.fieldset_runs, .units = p.units, .clips = p.clips };
+        p.ichain.clearRetainingCapacity();
+        if (done) {
+            // The list holds the arrays it was built in; the next build
+            // fills those of the list before.
+            bufs.* = .{ .cmds = held_cmds, .runs = held_runs, .spans = held_spans, .held_cmds = p.cmds, .held_runs = p.runs, .held_spans = p.spans, .fieldset_runs = p.fieldset_runs, .units = p.units, .clips = p.clips, .ichain = p.ichain };
+            bufs.cmds.clearRetainingCapacity();
+            bufs.runs.clearRetainingCapacity();
+            bufs.spans.clearRetainingCapacity();
+        } else {
+            p.cmds.clearRetainingCapacity();
+            p.runs.clearRetainingCapacity();
+            p.spans.clearRetainingCapacity();
+            bufs.* = .{ .cmds = p.cmds, .runs = p.runs, .spans = p.spans, .held_cmds = held_cmds, .held_runs = held_runs, .held_spans = held_spans, .fieldset_runs = p.fieldset_runs, .units = p.units, .clips = p.clips, .ichain = p.ichain };
+        }
     }
     var bg = Color.white;
     if (res.root) |root| {
@@ -1127,18 +1250,18 @@ pub fn buildWith(arena: Allocator, res: *const layout.LayoutResult, text: text_m
         try p.paintStackingContext(root, true);
         if (root_el != null) try p.add(.pop_transform);
     }
-    // The lists, exactly sized, in the arena.
-    var runs: std.ArrayList(Run) = .empty;
-    // (With room for the runs of updates.)
-    try runs.ensureTotalCapacityPrecise(arena, p.runs.items.len + p.runs.items.len / 8 + 16);
-    runs.appendSliceAssumeCapacity(p.runs.items);
+    if (p.old != null) {
+        reuse_stats.builds += 1;
+        reuse_stats.cmds += p.cmds.items.len;
+    }
+    // (Room for updates.)
+    try p.cmds.ensureUnusedCapacity(grow, p.cmds.items.len / 8 + 16);
+    try p.runs.ensureUnusedCapacity(grow, p.runs.items.len / 8 + 16);
     var fieldset_runs: std.ArrayList(u32) = .empty;
     try fieldset_runs.appendSlice(arena, p.fieldset_runs.items);
-    // (Commands with some room for updates.)
-    const cap = p.cmds.items.len + p.cmds.items.len / 8 + 16;
-    const cmds = try arena.alloc(Command, cap);
-    @memcpy(cmds[0..p.cmds.items.len], p.cmds.items);
-    return .{ .commands = cmds[0..p.cmds.items.len], .capacity = cap, .width = p.doc_w, .height = p.doc_h, .background = bg, .id = p.list_id, .canvas_source = p.canvas_source, .runs = runs, .fieldset_runs = fieldset_runs, .units = try arena.dupe(*Box, p.units.items) };
+    const l: DisplayList = .{ .commands = p.cmds.items, .capacity = p.cmds.capacity, .width = p.doc_w, .height = p.doc_h, .background = bg, .id = p.list_id, .canvas_source = p.canvas_source, .runs = p.runs, .fieldset_runs = fieldset_runs, .units = try arena.dupe(*Box, p.units.items), .spans = p.spans.items };
+    done = true;
+    return l;
 }
 
 const Painter = struct {
@@ -1177,6 +1300,27 @@ const Painter = struct {
     seq_overflow: bool = false,
     /// The unit being painted again (update()).
     again_unit: ?*Box = null,
+    /// Builds: what subtrees paint is recorded (spans)...
+    record: bool = false,
+    spans: std.ArrayList(Span) = .empty,
+    /// ... and copied from this list when they are the same.
+    old: ?*const DisplayList = null,
+    /// The layout's generation (Box.gen: built anew by it).
+    gen: u32 = 0,
+    /// Painted so far that depends on more than the subtree painting it
+    /// (on its ancestors, the viewport, the focus): a part painting any
+    /// isn't recorded as one to copy.
+    taint: u32 = 0,
+    /// The inline phase: the clipping boxes of the containing block chain
+    /// of the box whose children are being painted (`ichain_ok`: known).
+    ichain: std.ArrayList(*Box) = .empty,
+    ichain_base: u32 = 0,
+    ichain_ok: bool = false,
+    /// The last clips recorded for a run (runs share them), and the last
+    /// ones copied runs were given in place of others.
+    last_clips: []const *Box = &.{},
+    remap_from: []const *Box = &.{},
+    remap_to: []const *Box = &.{},
 
     fn nextSeq(p: *Painter) u64 {
         p.seq += p.seq_inc;
@@ -1192,7 +1336,14 @@ const Painter = struct {
     const RunStart = struct { start: u32, clips: []const *Box, seq: u64 };
 
     fn beginRun(p: *Painter) !RunStart {
-        return .{ .start = p.index(), .clips = try p.arena.dupe(*Box, p.clips.items), .seq = p.nextSeq() };
+        return .{ .start = p.index(), .clips = try p.clipsNow(), .seq = p.nextSeq() };
+    }
+
+    /// The clips pushed, as a run keeps them (shared with the run before
+    /// when the same).
+    fn clipsNow(p: *Painter) ![]const *Box {
+        if (!std.mem.eql(*Box, p.last_clips, p.clips.items)) p.last_clips = try p.arena.dupe(*Box, p.clips.items);
+        return p.last_clips;
     }
 
     fn endRun(p: *Painter, rs: RunStart, kind: @FieldType(Run, "kind"), b: *Box, aux: ?*Box) !void {
@@ -1312,6 +1463,27 @@ const Painter = struct {
                 continue;
             }
             if (isPositioned(ch)) try lists.zero.append(p.arena, ch);
+            if (p.record and spanWorthy(ch)) {
+                // (A subtree reused by the layout holds the same.)
+                if (p.oldSpan(ch)) |s| if (s.has_collected and ch.gen != p.gen) {
+                    try lists.neg.appendSlice(p.arena, s.collected[0]);
+                    try lists.zero.appendSlice(p.arena, s.collected[1]);
+                    try lists.pos.appendSlice(p.arena, s.collected[2]);
+                    const ns_idx = try p.spanOf(ch);
+                    const ns = &p.spans.items[ns_idx];
+                    ns.collected = s.collected;
+                    ns.has_collected = true;
+                    continue;
+                };
+                const n0 = [3]usize{ lists.neg.items.len, lists.zero.items.len, lists.pos.items.len };
+                try p.collect(ch, lists);
+                const got: [3][]const *Box = .{ try p.dupeBoxes(lists.neg.items[n0[0]..]), try p.dupeBoxes(lists.zero.items[n0[1]..]), try p.dupeBoxes(lists.pos.items[n0[2]..]) };
+                const ns_idx = try p.spanOf(ch);
+                const ns = &p.spans.items[ns_idx];
+                ns.collected = got;
+                ns.has_collected = true;
+                continue;
+            }
             try p.collect(ch, lists);
         }
     }
@@ -1401,8 +1573,17 @@ const Painter = struct {
                 try p.paintBlocks(b, &floats);
                 // 4. Floats.
                 for (floats.items) |f| try p.paintAtomic(f);
-                // 5. Inline content.
+                // 5. Inline content (the clipping boxes of the containing
+                // block chain followed down: this context's own).
+                const saved_base = p.ichain_base;
+                const saved_ok = p.ichain_ok;
+                p.ichain_base = @intCast(p.ichain.items.len);
+                p.ichain_ok = true;
+                if (clipsContent(b)) try p.ichain.append(p.grow, b);
                 try p.paintInline(b);
+                p.ichain.shrinkRetainingCapacity(p.ichain_base);
+                p.ichain_base = saved_base;
+                p.ichain_ok = saved_ok;
                 // 6. Positioned descendants with z-index auto/0, in tree order.
                 for (lists.zero.items) |c| try p.paintChildContext(c);
                 // 7. Positive z-index stacking contexts.
@@ -1559,6 +1740,265 @@ const Painter = struct {
     }
 
     // ------------------------------------------------------------------
+    // Spans: what subtrees painted, copied from the list built before
+    // when they are the same (as Chromium's paint controller copies the
+    // cached display items of an unchanged subsequence).
+
+    /// Where a part began (see SpanPart).
+    const Mark = struct { cmd: u32, run: u32, unit: u32, seq: u64, depth: u32, taint: u32, floats: u32, entry: []const *Box = &.{}, ok: bool = true };
+
+    fn mark(p: *const Painter, floats: usize, depth: usize) Mark {
+        return .{ .cmd = p.index(), .run = @intCast(p.runs.items.len), .unit = @intCast(p.units.items.len), .seq = p.seq, .depth = @intCast(depth), .taint = p.taint, .floats = @intCast(floats), .ok = depth < 48 };
+    }
+
+    /// Whether what a box's subtree paints is recorded: not leaves (one
+    /// text or none), nor the root's children (the canvas's background and
+    /// the viewport's scrolling follow the root's style).
+    fn spanWorthy(b: *const Box) bool {
+        const c = b.first_child orelse return false;
+        if (c.kind == .text and c.next_sibling == null) return false;
+        if (b.kind == .replaced or b.kind == .control) return false;
+        const parent = b.parent orelse return false;
+        return parent.parent != null;
+    }
+
+    /// The span of `b` in the list copied from.
+    fn oldSpan(p: *const Painter, b: *Box) ?*const Span {
+        const old = p.old orelse return null;
+        var idx = b.span_idx;
+        if (b.span_list == p.list_id) {
+            idx = p.spans.items[idx].prev;
+        } else if (b.span_list != old.id) return null;
+        if (idx >= old.spans.len) return null;
+        const s = &old.spans[idx];
+        return if (s.box == b) s else null;
+    }
+
+    /// Whether the subtree of `b` is as it was painted in `s`: reused by
+    /// the layout with its content layout kept (as when it was painted:
+    /// the list was built from the layout before), as large, painted by a
+    /// stacking context of the same element (where it stands: see
+    /// copyPart()).
+    fn sameSubtree(p: *const Painter, b: *Box, s: *const Span) bool {
+        if (b.gen == p.gen) return false;
+        if (b.width != s.width or b.height != s.height) return false;
+        if (s.sc.node != p.sc.node) return false;
+        var x: ?*Box = b;
+        while (x) |y| : (x = y.parent) {
+            if (y.gen == p.gen) return false;
+            if (y.clean_gen == p.gen) return true;
+        }
+        return false;
+    }
+
+    /// The new span of `b` (made when it has none in this list yet).
+    fn spanOf(p: *Painter, b: *Box) !u32 {
+        if (b.span_list == p.list_id) return b.span_idx;
+        const prev: u32 = if (p.old) |old| (if (b.span_list == old.id) b.span_idx else Span.no_span) else Span.no_span;
+        const idx: u32 = @intCast(p.spans.items.len);
+        try p.spans.append(p.grow, .{ .box = b, .prev = prev, .abs_x = b.abs_x, .abs_y = b.abs_y, .width = b.width, .height = b.height, .sc = p.sc });
+        b.span_list = p.list_id;
+        b.span_idx = idx;
+        return idx;
+    }
+
+    fn dupeBoxes(p: *Painter, items: []const *Box) ![]const *Box {
+        if (items.len == 0) return &.{};
+        return p.arena.dupe(*Box, items);
+    }
+
+    /// Records what `b`'s subtree painted in `phase` since `m`.
+    fn endPart(p: *Painter, b: *Box, phase: usize, m: Mark, floats: []const *Box) !void {
+        var part: SpanPart = .{
+            .cmd = .{ m.cmd, p.index() },
+            .run = .{ m.run, @intCast(p.runs.items.len) },
+            .unit = .{ m.unit, @intCast(p.units.items.len) },
+            .seq = .{ m.seq, p.seq },
+            .depth = m.depth,
+            .entry = m.entry,
+            .ok = m.ok and p.taint == m.taint,
+        };
+        if (phase == 2) {
+            // (Outlines are copied only when there are none.)
+            if (part.cmd[0] != part.cmd[1]) part.ok = false;
+        } else if (p.clips.items.len < m.depth) {
+            part.ok = false;
+        } else part.exit = try p.dupeBoxes(p.clips.items[m.depth..]);
+        const idx = try p.spanOf(b);
+        const s = &p.spans.items[idx];
+        s.parts[phase] = part;
+        if (phase == 0) s.floats = try p.dupeBoxes(floats[m.floats..]);
+    }
+
+    /// `x` moved by `d` (a whole number of layout units) gives what
+    /// painting it at its new place would: both in one binade of at most
+    /// 2^17 px (where `d` is a multiple of two units in the last place, so
+    /// that rounding a sum to it and moving by `d` commute).
+    fn moveExact(x: *f32, d: f32) bool {
+        if (d == 0) return true;
+        const y = x.* + d;
+        const ex: u32 = @as(u32, @bitCast(x.*)) >> 23;
+        const ey: u32 = @as(u32, @bitCast(y)) >> 23;
+        // (Sign and exponent alike; below 2^17.)
+        if (ex != ey or (ex & 0xff) > 127 + 16) return false;
+        x.* = y;
+        return true;
+    }
+
+    fn moveClipAxis(x: *f32, w: f32, d: f32) bool {
+        if (x.* == -1e6 and w == 2e6) return true;
+        return moveExact(x, d);
+    }
+
+    fn moveRect(r: *RectF, dx: f32, dy: f32) bool {
+        return moveExact(&r.x, dx) and moveExact(&r.y, dy);
+    }
+
+    /// Moves a copied command by (dx, dy); false when it can't be (exactly
+    /// as painting it there would).
+    fn moveCommand(c: *Command, dx: f32, dy: f32, whole: bool) bool {
+        switch (c.*) {
+            .rect => |*r| return moveRect(&r.rect, dx, dy),
+            .border => |*r| return moveRect(&r.rect, dx, dy),
+            .shadow => |*r| return moveRect(&r.shape.rect, dx, dy),
+            .text => |*t| return moveExact(&t.x, dx) and moveExact(&t.baseline, dy),
+            .line => |*l| return moveExact(&l.x0, dx) and moveExact(&l.x1, dx) and moveExact(&l.y, dy),
+            .image => |*r| {
+                if (!moveRect(&r.rect, dx, dy)) return false;
+                if (r.tiling) |*t| return whole and moveRect(&t.area, dx, dy) and moveRect(&t.tile, dx, dy);
+                return true;
+            },
+            .border_image => |*r| return whole and moveRect(&r.area, dx, dy),
+            .gradient => |*g| return whole and moveRect(&g.tiling.area, dx, dy) and moveRect(&g.tiling.tile, dx, dy),
+            .video => |*r| return moveRect(&r.rect, dx, dy),
+            .marker => |*r| return moveRect(&r.rect, dx, dy),
+            .control => |*r| return moveRect(&r.rect, dx, dy),
+            .push_clip => |*s| switch (s.*) {
+                // (Overflow clips: pixel-snapped; open sides span 2e6 px
+                // from -1e6.)
+                .rrect => |*r| return whole and moveClipAxis(&r.rect.x, r.rect.w, dx) and moveClipAxis(&r.rect.y, r.rect.h, dy),
+                .rrect_outside => |*r| return whole and moveRect(&r.rect, dx, dy),
+                .ellipse => |*e| return moveExact(&e.cx, dx) and moveExact(&e.cy, dy),
+                .polygon => return false,
+            },
+            .push_layer => |*l| {
+                if (l.masks.len > 0 or l.text_mask.len > 0) return false;
+                if (l.backdrop_shape) |*b| return moveRect(&b.rect, dx, dy);
+                return true;
+            },
+            // (Scrolling: no position. Others depend on where the box is.)
+            .push_transform => |t| return t.scroller != null and !t.fixed and t.sticky == null,
+            .pop_clip, .pop_layer, .pop_transform => return true,
+        }
+    }
+
+    /// A copied run's clips: `prefix` in place of the first `depth`.
+    fn remapClips(p: *Painter, clips: []const *Box, depth: u32, prefix: []const *Box) ![]const *Box {
+        if (clips.ptr == p.remap_from.ptr and clips.len == p.remap_from.len) return p.remap_to;
+        if (depth == prefix.len and std.mem.eql(*Box, clips[0..depth], prefix)) return clips;
+        const out = try p.arena.alloc(*Box, prefix.len + clips.len - depth);
+        @memcpy(out[0..prefix.len], prefix);
+        @memcpy(out[prefix.len..], clips[depth..]);
+        p.remap_from = clips;
+        p.remap_to = out;
+        return out;
+    }
+
+    /// Copies what `b`'s subtree painted in `phase` (`s`, of the list
+    /// copied from): its commands, its runs (given back to their boxes,
+    /// the clips `prefix` in place of the ones it began with) and units;
+    /// the sequence moves on past them. False (nothing done) when its
+    /// units aren't that list's.
+    fn copyPart(p: *Painter, b: *Box, s: *const Span, phase: usize, prefix: []const *Box) !bool {
+        const old = p.old.?;
+        const part = s.parts[phase];
+        const units = old.units[part.unit[0]..part.unit[1]];
+        for (units) |u| if (u.paint_list != old.id) return false;
+        // (The part's own runs began with the clips it began with, the
+        // first `depth` of them replaced by `prefix`; in the outline phase
+        // they are just those. Anything else isn't the part recorded.)
+        for (old.runs.items[part.run[0]..part.run[1]]) |r| if (r.sc == s.sc) {
+            if (r.clips.len < part.depth or (phase == 2 and r.clips.len != part.depth)) return false;
+        };
+        const start = p.index();
+        const off: i64 = @as(i64, start) - @as(i64, part.cmd[0]);
+        const len0 = p.cmds.items.len;
+        try p.cmds.appendSlice(p.grow, old.commands[part.cmd[0]..part.cmd[1]]);
+        // Moved (as a whole: its content layout was kept): the commands
+        // too, when that comes out exactly as painting them there would.
+        if (b.abs_x != s.abs_x or b.abs_y != s.abs_y) {
+            if (!reuse_moved) {
+                p.cmds.shrinkRetainingCapacity(len0);
+                return false;
+            }
+            const dx = unit.toPx(b.abs_x - s.abs_x);
+            const dy = unit.toPx(b.abs_y - s.abs_y);
+            // (Pixel-snapped rectangles move with whole pixels only.)
+            const whole = dx == @round(dx) and dy == @round(dy);
+            for (p.cmds.items[len0..]) |*c| if (!moveCommand(c, dx, dy, whole)) {
+                p.cmds.shrinkRetainingCapacity(len0);
+                reuse_stats.not_moved += 1;
+                return false;
+            };
+            reuse_stats.moved += 1;
+        }
+        const seq0 = p.seq;
+        const run0: u32 = @intCast(p.runs.items.len);
+        const unit0: u32 = @intCast(p.units.items.len);
+        p.remap_from = &.{};
+        const runs = old.runs.items[part.run[0]..part.run[1]];
+        try p.runs.ensureUnusedCapacity(p.grow, runs.len);
+        for (runs) |r0| {
+            var r = r0;
+            r.start = @intCast(@as(i64, r.start) + off);
+            r.end = @intCast(@as(i64, r.end) + off);
+            r.seq = .{ seq0 + (r.seq[0] - part.seq[0]), seq0 + (r.seq[1] - part.seq[0]) };
+            if (r.sc == s.sc) {
+                r.sc = p.sc;
+                r.clips = try p.remapClips(r.clips, part.depth, prefix);
+            }
+            r.next = if (r.box.run_list == p.list_id) r.box.run_head else 0;
+            p.runs.appendAssumeCapacity(r);
+            r.box.run_list = p.list_id;
+            r.box.run_head = @intCast(p.runs.items.len);
+        }
+        // Fieldsets' decorations (their indices in order).
+        if (phase == 0) for (old.fieldset_runs.items) |ri| {
+            if (ri >= part.run[0] and ri < part.run[1]) try p.fieldset_runs.append(p.grow, run0 + (ri - part.run[0]));
+        };
+        for (units) |u| {
+            try p.units.append(p.grow, u);
+            u.paint_list = p.list_id;
+            u.paint_start = @intCast(@as(i64, u.paint_start) + off);
+            u.paint_end = @intCast(@as(i64, u.paint_end) + off);
+            u.paint_seq = .{ seq0 + (u.paint_seq[0] - part.seq[0]), seq0 + (u.paint_seq[1] - part.seq[0]) };
+        }
+        p.seq = seq0 + (part.seq[1] - part.seq[0]);
+        if (phase != 2) {
+            p.clips.shrinkRetainingCapacity(part.depth);
+            try p.clips.appendSlice(p.grow, part.exit);
+        }
+        const idx = try p.spanOf(b);
+        const ns = &p.spans.items[idx];
+        ns.parts[phase] = .{
+            .cmd = .{ start, p.index() },
+            .run = .{ run0, @intCast(p.runs.items.len) },
+            .unit = .{ unit0, @intCast(p.units.items.len) },
+            .seq = .{ seq0, p.seq },
+            // (The clips it began with now: the outline phase's are all
+            // those pushed, as many as there are now.)
+            .depth = @intCast(prefix.len),
+            .entry = part.entry,
+            .exit = part.exit,
+            .ok = true,
+        };
+        if (phase == 0) ns.floats = s.floats;
+        reuse_stats.copied_cmds += part.cmd[1] - part.cmd[0];
+        reuse_stats.spans += 1;
+        return true;
+    }
+
+    // ------------------------------------------------------------------
     // Phases
 
     /// Phase 3: backgrounds and borders of in-flow block-level descendants,
@@ -1588,6 +2028,19 @@ const Painter = struct {
             if (isAtomicInline(ch)) continue; // painted with the inline content
             if (!ch.laid_out) continue;
             try p.applyClipChain(cbParent(ch));
+            if (p.record and spanWorthy(ch)) {
+                if (p.oldSpan(ch)) |s| if (s.parts[0].ok and s.parts[0].depth == p.clips.items.len and p.sameSubtree(ch, s)) {
+                    if (try p.copyPart(ch, s, 0, p.clips.items)) {
+                        try floats.appendSlice(p.arena, s.floats);
+                        continue;
+                    }
+                };
+                const m = p.mark(floats.items.len, p.clips.items.len);
+                try p.paintDecorations(ch);
+                try p.paintBlocks(ch, floats);
+                try p.endPart(ch, 0, m, floats.items);
+                continue;
+            }
             try p.paintDecorations(ch);
             if (ch.kind == .replaced) {
                 try p.applyClipChain(ch);
@@ -1617,8 +2070,46 @@ const Painter = struct {
             if (ch.kind == .text or ch.kind == .marker) continue;
             if (isStackingContext(ch) or isPositioned(ch) or ch.isFloat()) continue;
             if (isAtomicInline(ch)) continue;
-            try p.paintInline(ch);
+            if (!p.record) {
+                try p.paintInline(ch);
+                continue;
+            }
+            try p.paintInlineChild(ch);
         }
+    }
+
+    /// paintInline() of a child of the box whose containing block chain
+    /// is `ichain` (copied, or recorded, when it can be).
+    fn paintInlineChild(p: *Painter, ch: *Box) Allocator.Error!void {
+        const chain_ok = p.ichain_ok;
+        const worthy = spanWorthy(ch);
+        var m: Mark = undefined;
+        if (worthy) {
+            const chain = p.ichain.items[p.ichain_base..];
+            const e = p.clips.items;
+            // (The clips pushed begin with the chain: what the part pushes
+            // and pops is its own.)
+            const starts = chain_ok and e.len >= chain.len and std.mem.eql(*Box, e[0..chain.len], chain);
+            if (starts) if (p.oldSpan(ch)) |s| {
+                const part = s.parts[1];
+                if (part.ok and part.depth == chain.len and std.mem.eql(*Box, e[chain.len..], part.entry) and p.sameSubtree(ch, s)) {
+                    if (try p.copyPart(ch, s, 1, chain)) return;
+                }
+            };
+            m = p.mark(0, chain.len);
+            if (!starts) m.ok = false else m.entry = try p.dupeBoxes(e[chain.len..]);
+        }
+        // The chain of its children.
+        const pushes = chain_ok and clipsContent(ch);
+        if (pushes) {
+            if (p.ichain.items.len - p.ichain_base >= 60) p.ichain_ok = false else try p.ichain.append(p.grow, ch);
+        }
+        try p.paintInline(ch);
+        if (pushes) {
+            if (p.ichain_ok) p.ichain.items.len -= 1;
+            p.ichain_ok = chain_ok;
+        }
+        if (worthy) try p.endPart(ch, 1, m, &.{});
     }
 
     /// Paints the fragments of `container`'s inline formatting context that
@@ -1652,7 +2143,11 @@ const Painter = struct {
                     if (isAtomicInline(ab)) {
                         try p.paintAtomic(ab);
                     } else {
-                        // Block-in-inline: its own inline content.
+                        // Block-in-inline: its own inline content (its
+                        // chain isn't followed).
+                        const saved_ok = p.ichain_ok;
+                        p.ichain_ok = false;
+                        defer p.ichain_ok = saved_ok;
                         try p.paintInline(ab);
                     }
                 },
@@ -1683,6 +2178,21 @@ const Painter = struct {
             if (ch.hidden_content) continue;
             if (ch.kind == .text or ch.kind == .marker or ch.kind == .line_break or ch.kind == .word_break) continue;
             if (isStackingContext(ch) or isPositioned(ch) or ch.isFloat() or isAtomicInline(ch)) continue;
+            if (p.record and spanWorthy(ch)) {
+                // (Copied when it painted no outline: its runs, with the
+                // clips pushed now.)
+                if (p.oldSpan(ch)) |s| {
+                    const part = s.parts[2];
+                    if (part.ok and part.cmd[0] == part.cmd[1] and p.sameSubtree(ch, s)) {
+                        if (try p.copyPart(ch, s, 2, p.clips.items)) continue;
+                    }
+                }
+                const m = p.mark(0, p.clips.items.len);
+                if (ch.laid_out or ch.kind == .inline_box) try p.paintOutline(ch);
+                try p.paintChildOutlines(ch);
+                try p.endPart(ch, 2, m, &.{});
+                continue;
+            }
             if (ch.laid_out or ch.kind == .inline_box) try p.paintOutline(ch);
             if (ch.kind == .control or ch.kind == .replaced) continue;
             try p.paintChildOutlines(ch);
@@ -2119,6 +2629,8 @@ const Painter = struct {
             var c = b.first_child;
             while (c) |lg| : (c = lg.next_sibling) {
                 if (!lg.isTag(.legend) or !lg.laid_out) continue;
+                // (Its color is an ancestor's background.)
+                p.taint += 1;
                 try p.add(.{ .rect = .{ .rect = .{ .x = unit.toPx(lg.abs_x), .y = rect.y, .w = unit.toPx(lg.width), .h = unit.toPx(b.border.top) }, .color = backgroundBehind(b) } });
                 break;
             }
@@ -2211,7 +2723,11 @@ const Painter = struct {
     /// positioning area.
     fn paintLayer(p: *Painter, s: *const ComputedStyle, clip: RRect, origin_in: RectF, img: v.Image, i: usize) !void {
         var origin = origin_in;
-        if (s.background_attachment[i % s.background_attachment.len] == .fixed) origin = .{ .x = 0, .y = 0, .w = p.vp_w, .h = p.vp_h };
+        if (s.background_attachment[i % s.background_attachment.len] == .fixed) {
+            // (Placed by the viewport.)
+            origin = .{ .x = 0, .y = 0, .w = p.vp_w, .h = p.vp_h };
+            p.taint += 1;
+        }
         const tiling = p.tilingFor(
             img,
             s.background_size[i % s.background_size.len],

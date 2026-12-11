@@ -124,6 +124,9 @@ pub var min_chain_bytes: usize = 4 << 20;
 /// Display list updates in place before the list is built anew (its arena
 /// only grows).
 const max_list_updates = 256;
+/// Lists built copying from the one before, at most, before one is built
+/// anew (each holds on to the arenas of those it copied from).
+const max_list_chain = 32;
 
 pub const View = struct {
     gpa: Allocator,
@@ -167,12 +170,22 @@ pub const View = struct {
     /// The display list (in its own arena; it points into the layout).
     list: ?paint.DisplayList = null,
     list_arena: ChunkArena,
+    /// The arenas of the lists it copied parts from (paint.buildWith()),
+    /// which their commands point into.
+    list_chain: std.ArrayList(ChunkArena) = .empty,
     /// The display list builds' growing lists (capacity kept).
     list_bufs: paint.BuildBuffers = .{},
     /// The list is behind the layout and is built anew when next needed
     /// (the frame, a hit test): updates between frames (input handling,
     /// dialogs, focus) bring the styles and the layout up to date only.
     list_stale: bool = false,
+    /// The stale list is to be built copying from the list there is: one
+    /// relayout since it was built, and nothing else that keeps it from
+    /// copying (see relayout).
+    list_copy: bool = false,
+    /// The layout the list was built from (LayoutResult.gen); 0 when the
+    /// list there is no longer paints that layout's styles.
+    list_gen: u32 = 0,
     chain_checks: u32 = 0,
     /// Commands were rewritten in place (Frame.rewritten).
     acc_rewritten: bool = false,
@@ -303,6 +316,8 @@ pub const View = struct {
         v.layout_arenas.deinit(gpa);
         v.kept_chain.deinit(gpa);
         v.list_arena.deinit();
+        for (v.list_chain.items) |*a| a.deinit();
+        v.list_chain.deinit(gpa);
         v.list_bufs.deinit();
         if (v.owned_ua) |ua| {
             ua.deinit();
@@ -589,7 +604,7 @@ pub const View = struct {
     fn ensureList(v: *View) !void {
         if (!v.list_stale) return;
         var mark = v.now();
-        try v.buildList();
+        try v.buildListFrom(v.list_copy);
         v.lap(&mark, &v.stats.paint_ns);
     }
 
@@ -666,8 +681,12 @@ pub const View = struct {
     fn applyScrolls(v: *View) !void {
         if (v.scroll_changes.items.len == 0) return;
         defer v.scroll_changes.clearRetainingCapacity();
-        // (A list built anew paints them as they are, and the frame is full.)
-        if (v.list_stale) return;
+        // (A list built anew paints them as they are, and the frame is full;
+        // not copying the old list's translations, which aren't rewritten.)
+        if (v.list_stale) {
+            v.list_copy = false;
+            return;
+        }
         const l = if (v.list) |*x| x else return;
         v.acc_rewritten = true;
         // (Where the list's scroll and sticky translations are: found once
@@ -1489,6 +1508,7 @@ pub const View = struct {
         v.list = null;
         v.list_stale = false;
         v.list_arena.reset();
+        v.releaseListChain();
         v.layout = null;
         for (v.layout_arenas.items) |*a| {
             a.reset();
@@ -1542,9 +1562,35 @@ pub const View = struct {
     }
 
     fn buildList(v: *View) !void {
-        v.list_arena.reset();
-        v.list = try paint.buildWith(v.list_arena.allocator(), &v.layout.?, v.text, &v.list_bufs);
+        return v.buildListFrom(false);
+    }
+
+    /// The arenas of the lists the list copied from go back to the pool.
+    fn releaseListChain(v: *View) void {
+        for (v.list_chain.items) |*a| {
+            a.reset();
+            v.arena_pool.append(v.gpa, a.*) catch a.deinit();
+        }
+        v.list_chain.clearRetainingCapacity();
+    }
+
+    /// Builds the list; `copy`: copying what subtrees reused as they were
+    /// painted from the list there is (built from the layout before this
+    /// one and not updated since), which holds on to its arena.
+    fn buildListFrom(v: *View, copy: bool) !void {
+        const from: ?*const paint.DisplayList = if (copy and v.list != null and v.list_updates == 0 and v.list_chain.items.len < max_list_chain) &v.list.? else null;
+        if (from != null) {
+            try v.list_chain.append(v.gpa, v.list_arena);
+            v.list_arena = v.arena_pool.pop() orelse ChunkArena.init(v.gpa);
+            v.list = try paint.buildWith(v.list_arena.allocator(), &v.layout.?, v.text, &v.list_bufs, from);
+        } else {
+            v.list_arena.reset();
+            v.list = try paint.buildWith(v.list_arena.allocator(), &v.layout.?, v.text, &v.list_bufs, null);
+            v.releaseListChain();
+        }
+        v.list_gen = v.layout.?.gen;
         v.list_stale = false;
+        v.list_copy = false;
         v.list_updates = 0;
         v.stats.list_builds += 1;
     }
@@ -1703,6 +1749,10 @@ pub const View = struct {
         // Nothing but the time changed (an animation frame): see
         // dropTickStyles().
         const only_time = ended.items.len == 0 and v.muts.items.len == 0 and v.attrs.items.len == 0 and v.value_changes.items.len == 0 and !v.state_changed and !v.images_changed;
+        // Whether a list built anew can copy from the one there is: not
+        // when images changed (backgrounds are tiled by their sizes) or
+        // attributes painted from the DOM (disabled controls...).
+        var copy_ok = !v.images_changed;
         var tick_styles = false;
         // Elements whose styles changed (null: unknown).
         var changed: ?std.ArrayList(*Node) = .empty;
@@ -1810,6 +1860,7 @@ pub const View = struct {
         }
         for (v.attrs.items) |a| {
             if (ByStyle.is(a.name, hidden_by_style)) continue;
+            copy_ok = false;
             const change: containers.Change = blk: {
                 // Anything else can also matter to layout directly (form
                 // control values, image sizes...), and to selectors through
@@ -1979,8 +2030,15 @@ pub const View = struct {
                         if (x == b) break;
                     } else try boxes.append(gpa, b);
                 };
-                // (A list to be built anew: nothing to update in it.)
-                if (v.list_stale) return true;
+                // (A list to be built anew: nothing to update in it; but
+                // not copying what these boxes painted in the old one.)
+                if (v.list_stale) {
+                    if (boxes.items.len != 0) {
+                        v.list_copy = false;
+                        v.list_gen = 0;
+                    }
+                    return true;
+                }
                 if (boxes.items.len == 0) return false;
                 // (updateDamage grows its list in the list's arena.)
                 var dmg: std.ArrayList(paint.Damage) = .empty;
@@ -1991,7 +2049,10 @@ pub const View = struct {
                     for (dmg.items) |d| if (d.rect) |r| try v.acc_damage.append(gpa, r);
                     return false;
                 }
+                // (Painting styles the list doesn't: no copying from it.)
                 v.list_stale = true;
+                v.list_copy = false;
+                v.list_gen = 0;
                 return true;
             }
         }
@@ -2036,8 +2097,18 @@ pub const View = struct {
                 return false;
             }
         }
-        // (Built when next needed: flush(), the frame or a hit test.)
+        // Built when next needed (flush(), the frame or a hit test), copying
+        // what subtrees painted in the list there is when they were reused
+        // as they were laid out (if it was built from the layout before:
+        // one relayout since), but for what is repainted (form controls'
+        // states, carets): the spans around them are forgotten.
+        const copy = copy_ok and !v.list_stale and v.list_gen == prev.gen;
+        if (copy) for (v.repaints.items) |n| if (v.layout.?.boxes.get(n)) |b| {
+            var x: ?*Box = b;
+            while (x) |y| : (x = y.parent) y.span_list = 0;
+        };
         v.list_stale = true;
+        v.list_copy = copy;
         return true;
     }
 };

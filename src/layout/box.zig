@@ -200,6 +200,11 @@ pub const Box = struct {
     /// `run_list` (DisplayList.runs, 1-based head of a chain; 0: none).
     run_list: u32 = 0,
     run_head: u32 = 0,
+    /// Painting: what the box's subtree painted in display list
+    /// `span_list` (DisplayList.spans[span_idx]), for lists built again
+    /// from it.
+    span_list: u32 = 0,
+    span_idx: u32 = 0,
     /// The next box whose style comes from the same element (see
     /// LayoutResult.source_heads).
     next_same_source: ?*Box = null,
