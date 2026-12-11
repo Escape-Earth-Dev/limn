@@ -165,8 +165,9 @@ pub const FontEngine = struct {
     family_arena: std.heap.ArenaAllocator,
     /// Scratch: the face chosen for each code point while shaping.
     run_faces: std.ArrayList(*Face) = .empty,
-    shape_heads: std.AutoHashMapUnmanaged(u64, u32) = .empty,
-    shape_entries: std.ArrayList(ShapeEntry) = .empty,
+    /// Shaped runs by the hash of their key (a run whose hash is taken
+    /// by another key is shaped without the cache).
+    shape_cache: std.AutoHashMapUnmanaged(u64, ShapeEntry) = .empty,
 
     pub fn init(gpa: Allocator, profile: *const Profile, loader: ?Loader) FontEngine {
         return .{ .gpa = gpa, .profile = profile, .loader = loader, .family_arena = .init(gpa) };
@@ -190,14 +191,12 @@ pub const FontEngine = struct {
         }
         f.faces.deinit(f.gpa);
         f.run_faces.deinit(f.gpa);
-        for (f.shape_entries.items) |e| {
+        var sit = f.shape_cache.valueIterator();
+        while (sit.next()) |e| {
             f.gpa.free(e.features);
-            f.gpa.free(e.cps);
-            f.gpa.free(e.advances);
-            f.gpa.free(e.fonts);
+            f.gpa.free(e.data[0 .. 3 * @as(usize, e.len)]);
         }
-        f.shape_entries.deinit(f.gpa);
-        f.shape_heads.deinit(f.gpa);
+        f.shape_cache.deinit(f.gpa);
         f.data.deinit(f.gpa);
         f.missing.deinit(f.gpa);
         f.families.deinit(f.gpa);
@@ -453,37 +452,47 @@ pub const FontEngine = struct {
     /// intrinsic sizes, for each container-query pass and each document.
     pub fn shapeOpts(f: *FontEngine, id: text.FontId, size: f32, cps: []const u21, out: []f32, out_fonts: ?[]text.FontId, opts: text.ShapeOptions) void {
         if (cps.len == 0 or cps.len > 512) return f.shapeUncached(id, size, cps, out, out_fonts, opts);
-        var h = std.hash.Wyhash.init(id);
-        h.update(std.mem.asBytes(&size));
-        h.update(&.{@intFromBool(opts.kerning)});
-        h.update(std.mem.sliceAsBytes(opts.features));
-        h.update(std.mem.sliceAsBytes(cps));
-        const hash = h.final();
-        var next = f.shape_heads.get(hash);
-        while (next) |i| {
-            const e = &f.shape_entries.items[i];
-            next = e.next;
-            if (e.id != id or @as(u32, @bitCast(e.size)) != @as(u32, @bitCast(size)) or e.kerning != opts.kerning) continue;
-            if (!std.mem.eql(u21, e.cps, cps) or !std.mem.eql(u8, std.mem.sliceAsBytes(e.features), std.mem.sliceAsBytes(opts.features))) continue;
-            @memcpy(out, e.advances);
-            if (out_fonts) |of| @memcpy(of, e.fonts);
-            return;
+        // The key holds the code points as u32: the padding bits of a u21
+        // in memory are undefined (a store may write only 3 of its 4
+        // bytes), so the bytes of `cps` can't be hashed: identical runs
+        // hashed differently, missed and were added again.
+        var key_buf: [512]u32 = undefined;
+        const key = key_buf[0..cps.len];
+        for (cps, key) |cp, *k| k.* = cp;
+        const n = cps.len;
+        var seed: u64 = (@as(u64, id) << 32) | @as(u32, @bitCast(size));
+        if (opts.kerning) seed ^= 0x9E3779B97F4A7C15;
+        if (opts.features.len > 0) seed ^= std.hash.Wyhash.hash(1, std.mem.sliceAsBytes(opts.features));
+        const hash = std.hash.Wyhash.hash(seed, std.mem.sliceAsBytes(key));
+        const gop = f.shape_cache.getOrPut(f.gpa, hash) catch return f.shapeUncached(id, size, cps, out, out_fonts, opts);
+        if (gop.found_existing) {
+            const e = gop.value_ptr;
+            if (e.len == n and e.id == id and @as(u32, @bitCast(e.size)) == @as(u32, @bitCast(size)) and e.kerning == opts.kerning and
+                std.mem.eql(u32, e.data[0..n], key) and std.mem.eql(u8, std.mem.sliceAsBytes(e.features), std.mem.sliceAsBytes(opts.features)))
+            {
+                @memcpy(out, @as([*]const f32, @ptrCast(e.data + n))[0..n]);
+                if (out_fonts) |of| @memcpy(of, e.data[2 * n ..][0..n]);
+                return;
+            }
+            return f.shapeUncached(id, size, cps, out, out_fonts, opts);
         }
-        const fonts_buf = f.gpa.alloc(text.FontId, cps.len) catch return f.shapeUncached(id, size, cps, out, out_fonts, opts);
-        f.shapeUncached(id, size, cps, out, fonts_buf, opts);
-        if (out_fonts) |of| @memcpy(of, fonts_buf);
-        const entry: ShapeEntry = .{
-            .id = id,
-            .size = size,
-            .kerning = opts.kerning,
-            .features = f.gpa.dupe(text.Feature, opts.features) catch return f.gpa.free(fonts_buf),
-            .cps = f.gpa.dupe(u21, cps) catch return f.gpa.free(fonts_buf),
-            .advances = f.gpa.dupe(f32, out) catch return f.gpa.free(fonts_buf),
-            .fonts = fonts_buf,
-            .next = f.shape_heads.get(hash),
+        // One block: the key, the advances, the fonts.
+        const data = f.gpa.alloc(u32, 3 * n) catch {
+            f.shape_cache.removeByPtr(gop.key_ptr);
+            return f.shapeUncached(id, size, cps, out, out_fonts, opts);
         };
-        f.shape_entries.append(f.gpa, entry) catch return;
-        f.shape_heads.put(f.gpa, hash, @intCast(f.shape_entries.items.len - 1)) catch {};
+        const features = f.gpa.dupe(text.Feature, opts.features) catch {
+            f.gpa.free(data);
+            f.shape_cache.removeByPtr(gop.key_ptr);
+            return f.shapeUncached(id, size, cps, out, out_fonts, opts);
+        };
+        const adv: []f32 = @as([*]f32, @ptrCast(data.ptr + n))[0..n];
+        const fonts = data[2 * n ..][0..n];
+        f.shapeUncached(id, size, cps, adv, fonts, opts);
+        @memcpy(data[0..n], key);
+        @memcpy(out, adv);
+        if (out_fonts) |of| @memcpy(of, fonts);
+        gop.value_ptr.* = .{ .id = id, .size = size, .kerning = opts.kerning, .len = @intCast(n), .features = features, .data = data.ptr };
     }
 
     pub fn shapeUncached(f: *FontEngine, id: text.FontId, size: f32, cps: []const u21, out: []f32, out_fonts: ?[]text.FontId, opts: text.ShapeOptions) void {
@@ -755,11 +764,10 @@ const ShapeEntry = struct {
     id: text.FontId,
     size: f32,
     kerning: bool,
+    len: u32,
     features: []text.Feature,
-    cps: []u21,
-    advances: []f32,
-    fonts: []text.FontId,
-    next: ?u32,
+    /// The code points, then the advances (f32), then the fonts: `len` each.
+    data: [*]u32,
 };
 
 test "an engine without fonts resolves to nothing" {
