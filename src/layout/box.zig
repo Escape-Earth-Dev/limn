@@ -2283,7 +2283,7 @@ fn parseSpan(attr: ?[]const u8, default: u32, max_value: u32) u32 {
     return @min(n, max_value);
 }
 
-fn inputControlKind(e: *const dom.Element) ControlKind {
+pub fn inputControlKind(e: *const dom.Element) ControlKind {
     const t = e.getAttribute("type") orelse return .text_field;
     const map = std.StaticStringMap(ControlKind).initComptime(.{
         .{ "checkbox", .checkbox },

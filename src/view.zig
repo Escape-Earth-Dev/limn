@@ -2331,6 +2331,34 @@ test "input method edits replace what changed" {
     try testing.expect(v.textInputState() == null);
 }
 
+test "hover and press under :has() restyle what they change, paint-only" {
+    const v = try testView("<style>.card{border:1px solid #ccc;padding:2px} .card:hover{border-color:blue} .card:has(.star:hover){background:#ffe}" ++
+        " .cards:has(.card:hover) .card:not(:hover) .meta{color:gray} .cards:not(:has(.card:hover)) h3{color:green} .cards:has(> .card:hover) p{color:red}" ++
+        " .star{border:0;background:#eee} .star:hover{background:#fd8} .star:active{background:#fa0} button:active{color:red}</style>" ++
+        "<div class=cards><div class=card id=a><div class=meta>m <button class=star id=sa>s</button></div><h3>A</h3><p>p</p></div>" ++
+        "<div class=card id=b><div class=meta>m <button class=star id=sb>s</button></div><h3>B</h3></div><div class=card id=c><button id=n>n</button></div></div><p id=out>x</p>");
+    defer v.deinit();
+    _ = try v.frame();
+    const relayouts = v.stats.relayouts;
+    for ([_]?[]const u8{ "sa", "sb", "b", "c", "sa", null, "sb", "out", "a" }) |id| {
+        v.setState(.{ .hover = if (id) |i| v.elementById(i) else null });
+        _ = try v.frame();
+        try expectFresh(v);
+    }
+    // Pressed and released: the buttons' backgrounds (styled, native) change
+    // without a layout.
+    for ([_][]const u8{ "sb", "n" }) |id| {
+        const el = v.elementById(id).?;
+        v.setState(.{ .hover = el, .active = el });
+        _ = try v.frame();
+        try expectFresh(v);
+        v.setState(.{ .hover = el });
+        _ = try v.frame();
+        try expectFresh(v);
+    }
+    try testing.expectEqual(relayouts, v.stats.relayouts);
+}
+
 test "replaced ranges turn the previous list into the new one" {
     const v = try testView("<style>a:hover{color:red} b:hover{color:blue} div{padding:2px} div:hover{background:#eee}</style><div><a id=x>link</a> <b id=y>bold</b></div><div>other</div>");
     defer v.deinit();

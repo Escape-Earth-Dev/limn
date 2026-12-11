@@ -717,31 +717,32 @@ pub fn updateDamage(arena: Allocator, list: *DisplayList, res: *const layout.Lay
     // The old runs inside the parts are replaced. (The parts are in
     // sequence order and apart: the one a run can be inside is the last
     // that begins at or before it.)
-    if (top.items.len <= 4) {
-        // (A part or two, as for a hover or a keystroke: every run against
-        // each.)
-        for (list.runs.items[0..first_new_run]) |*run| {
-            for (top.items) |part| {
-                if (part.seq[0] <= run.seq[0] and run.seq[1] <= part.seq[1]) {
-                    run.dead = true;
-                    break;
-                }
+    const Inside = struct {
+        fn part(ps: []const Part, run: *const Run) bool {
+            if (ps.len <= 4) {
+                // (A part or two, as for a hover or a keystroke: the run
+                // against each.)
+                for (ps) |p| if (p.seq[0] <= run.seq[0] and run.seq[1] <= p.seq[1]) return true;
+                return false;
             }
+            var lo: usize = 0;
+            var hi: usize = ps.len;
+            while (lo < hi) {
+                const mid = lo + (hi - lo) / 2;
+                if (ps[mid].seq[0] <= run.seq[0]) lo = mid + 1 else hi = mid;
+            }
+            return lo > 0 and run.seq[1] <= ps[lo - 1].seq[1];
         }
-    } else for (list.runs.items[0..first_new_run]) |*run| {
-        if (run.dead) continue;
-        var lo: usize = 0;
-        var hi: usize = top.items.len;
-        while (lo < hi) {
-            const mid = lo + (hi - lo) / 2;
-            if (top.items[mid].seq[0] <= run.seq[0]) lo = mid + 1 else hi = mid;
-        }
-        if (lo > 0 and run.seq[1] <= top.items[lo - 1].seq[1]) run.dead = true;
-    }
+    };
     // The commands.
     const same_sizes = for (done) |d| {
         if (d.delta != 0) break false;
     } else true;
+    // (Otherwise in the pass that moves the runs' positions below: one walk
+    // over the runs.)
+    if (same_sizes) for (list.runs.items[0..first_new_run]) |*run| {
+        if (!run.dead and Inside.part(top.items, run)) run.dead = true;
+    };
     if (same_sizes) {
         for (done) |d| @memcpy(list.commands[d.part.start..d.part.end], d.cmds);
     } else {
@@ -830,6 +831,10 @@ pub fn updateDamage(arena: Allocator, list: *DisplayList, res: *const layout.Lay
         const sh: Shift = .{ .ds = done, .sums = sums };
         for (list.runs.items[0..first_new_run]) |*run| {
             if (run.dead) continue;
+            if (Inside.part(top.items, run)) {
+                run.dead = true;
+                continue;
+            }
             run.start = @intCast(@as(i64, run.start) + sh.before(run.seq[0]));
             run.end = @intCast(@as(i64, run.end) + sh.before(run.seq[1]));
         }

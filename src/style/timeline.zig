@@ -400,6 +400,14 @@ pub const Timeline = struct {
         var started = false;
         const list = new.transition_property;
         if (list.len == 0) return false;
+        // (No duration: none starts, and with none running for the element
+        // none ends. The usual case, cheaper than comparing every
+        // animatable property.)
+        if (!t.transitions.contains(n)) {
+            for (new.transition_duration) |d| {
+                if (d > 0) break;
+            } else return false;
+        }
         // Every property that changed and that a transition-property entry
         // names (the last entry naming it wins).
         inline for (comptime std.meta.tags(Id)) |id| if (comptime animatable(id)) {

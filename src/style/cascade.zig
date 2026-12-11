@@ -3373,6 +3373,14 @@ pub const Dependents = struct {
     /// siblings') matching (rel_any: unknown).
     rel_keys: []const IndexKey = &.{},
     rel_any: bool = false,
+    /// State: the keys of the subject compounds using the input: only an
+    /// element with one can match differently itself when its state flips
+    /// (own_any: unknown; not own_known: not worked out, any element), as
+    /// Blink restyles only elements whose last matching reached the
+    /// pseudo-class (ComputedStyle::AffectedByHover/Active and the like).
+    own_keys: []const IndexKey = &.{},
+    own_any: bool = false,
+    own_known: bool = false,
     /// Structure: :empty in a compound left of a sibling combinator: the
     /// later siblings of a parent whose children change (and their
     /// descendants) can match differently.
@@ -3408,6 +3416,13 @@ pub const Dependents = struct {
     fn relationalAffects(d: *const Dependents, n: *Node) bool {
         if (d.rel_any) return true;
         for (d.rel_keys) |k| if (elementHasKey(n, k)) return true;
+        return false;
+    }
+
+    /// Whether the matching of `n` itself can change when its state flips.
+    fn ownAffects(d: *const Dependents, n: *Node) bool {
+        if (!d.own_known or d.own_any) return true;
+        for (d.own_keys) |k| if (elementHasKey(n, k)) return true;
         return false;
     }
 
@@ -3448,6 +3463,8 @@ const HasEntry = struct {
     /// A sibling combinator between it and the subject: the anchor's later
     /// siblings (and their descendants) can match differently.
     after: bool,
+    /// The compound (for the dynamic state: see hasStateUnchanged()).
+    cp: ?selector.Compound = null,
 
     fn anchors(e: *const HasEntry, n: *Node) bool {
         if (e.any) return true;
@@ -3499,6 +3516,18 @@ fn hasUsage(sel: selector.Complex) HasUsage {
         };
     }
     return u;
+}
+
+/// Whether the state pseudo-classes of the families in `mask` that compound
+/// `cp` uses are :focus and :focus-visible only, none nested.
+fn focusedOnly(cp: selector.Compound, mask: StateMask) bool {
+    for ([2][]const selector.PseudoClass{ cp.pseudos, cp.element_pseudos }) |list| for (list) |pc| switch (pc) {
+        .focus, .focus_visible => {},
+        .not, .is, .where => |l| for (l) |c| if (selectorReach(c, .{ .state = mask }) != .none) return false,
+        .nth_child, .nth_last_child => |n| if (n.of) |l| for (l) |c| if (selectorReach(c, .{ .state = mask }) != .none) return false,
+        else => if (isStatePseudo(pc, mask)) return false,
+    };
+    return true;
 }
 
 fn featureDependents(a: Allocator, sheets: []const *const Stylesheet, f: Feature) !Dependents {
@@ -3566,7 +3595,7 @@ fn featureDependents(a: Allocator, sheets: []const *const Stylesheet, f: Feature
                 for (sel.combinators[0..i]) |comb| {
                     if (comb == .next_sibling or comb == .subsequent_sibling) after = true;
                 }
-                try entries.append(a, .{ .any = !known, .keys = ck.items, .relational = i > 0, .siblings = false, .after = after });
+                try entries.append(a, .{ .any = !known, .keys = ck.items, .relational = i > 0, .siblings = false, .after = after, .cp = cp });
                 if (i > 0) {
                     // (Descendants of an anchor matching the subject.)
                     const mark = keys.items.len;
@@ -3656,6 +3685,26 @@ fn featureDependents(a: Allocator, sheets: []const *const Stylesheet, f: Feature
             }
         };
         d.pos_keys = pos.items;
+    }
+    if (f == .state and d.reach != .outside) {
+        // (The subject compounds using it, directly or nested; :has() using
+        // it is followed to the anchors.)
+        var own: std.ArrayList(IndexKey) = .empty;
+        for (sheets) |sh| for (sh.rules) |rule| for (rule.selectors) |sel| {
+            const cp = sel.compounds[0];
+            if (compoundReach(cp, f) == .none) continue;
+            // (:focus and :focus-visible match the focused element alone,
+            // which restyleState() always restyles: not the elements
+            // `:focus-visible` in the UA sheet would make every one.)
+            if (focusedOnly(cp, f.state)) continue;
+            const mark = own.items.len;
+            if (!try compoundKeys(cp, &own, a)) {
+                own.shrinkRetainingCapacity(mark);
+                d.own_any = true;
+            }
+        };
+        d.own_keys = own.items;
+        d.own_known = true;
     }
     if (f == .state and d.reach == .relational) {
         var rel: std.ArrayList(IndexKey) = .empty;
@@ -3870,29 +3919,96 @@ pub fn restyleState(gpa: Allocator, doc: *dom.Document, sheets: []const *const S
     defer seeds.deinit(gpa);
     if (deps.reach != .none) {
         // (Descendants and siblings only from elements that can match a
-        // compound holding a state pseudo-class left of a subject.)
+        // compound holding a state pseudo-class left of a subject; the
+        // element itself only when it can match a subject compound using
+        // it: a press flips :active for every ancestor of the button, which
+        // `.btn:active` doesn't restyle.)
         for (flipped.items) |n| {
             const rel = deps.reach == .relational and deps.relationalAffects(n);
-            try seeds.append(gpa, .{ .node = n, .subtree = rel });
+            const focused = n == old.focus or n == new.focus;
+            if (rel or focused or deps.ownAffects(n)) try seeds.append(gpa, .{ .node = n, .subtree = rel });
             if (!rel or !deps.siblings) continue;
             try seedSiblings(gpa, &seeds, n, deps.span);
         }
     }
-    // The state inside :has(): the anchors above the elements it flips for.
-    for (flipped.items) |n| try seedAnchors(gpa, &seeds, n, &deps);
+    // The state inside :has(): the anchors above the elements it flips for,
+    // when what their :has() finds changes.
+    var check: StateCheck = .{ .f = .{ .state = mask }, .old = old, .new = new, .flipped = flipped.items };
+    check.old.quirks = doc.mode == .quirks;
+    check.new.quirks = doc.mode == .quirks;
+    for (flipped.items) |n| try seedAnchors(gpa, &seeds, n, &deps, &check);
     return restyleSeedsFiltered(gpa, doc, sheets, ctx, prev, seeds.items, &deps, changed, false);
+}
+
+/// A change of the dynamic state from `old` to `new`, for which the
+/// elements whose state flips are `flipped` (every other element matches
+/// every state pseudo-class as before).
+const StateCheck = struct {
+    f: Feature,
+    old: selector.State,
+    new: selector.State,
+    flipped: []const *Node,
+};
+
+/// Whether every :has() of compound `cp` that uses `sc.f` finds the same
+/// for `anchor` in both states of `sc` (false: it may not). Blink
+/// invalidates every anchor flagged as affected by a pseudo-class in :has()
+/// (StyleEngine::InvalidateElementAffectedByHas, AffectedByPseudoInHas)
+/// with what depends on it; this also leaves out the anchors whose :has()
+/// finds the same, without walking their subtrees: for an argument of one
+/// compound below the anchor (`:has(.card:hover)`), only the flipped
+/// elements can match it differently, so when one of them matches it
+/// before and one after, or none either time, the result is the same
+/// (`.cards:has(.card:hover)` as the pointer moves from card to card).
+fn hasStateUnchanged(cp: selector.Compound, sc: *const StateCheck, anchor: *Node) bool {
+    for ([2][]const selector.PseudoClass{ cp.pseudos, cp.element_pseudos }) |list| for (list) |pc| switch (pc) {
+        .has => |l| for (l) |rel| {
+            if (selectorReach(rel.sel, sc.f) == .none) continue;
+            if (rel.sel.compounds.len != 1 or hasUsage(rel.sel).reach != .none or !usesWithin(rel.sel, sc.f)) return false;
+            if (rel.anchor_comb != .child and rel.anchor_comb != .descendant) return false;
+            var before = false;
+            var after = false;
+            for (sc.flipped) |n| {
+                const below = if (rel.anchor_comb == .child) n.parent == anchor else n != anchor and anchor.isInclusiveAncestorOf(n);
+                if (!below) continue;
+                if (!before) {
+                    selector.state = sc.old;
+                    before = selector.matches(rel.sel, n);
+                }
+                if (!after) {
+                    selector.state = sc.new;
+                    after = selector.matches(rel.sel, n);
+                }
+                if (before and after) break;
+            }
+            if (before != after) return false;
+        },
+        .not, .is, .where => |l| for (l) |c| {
+            if (!anyHolder(c, sc.f)) continue;
+            // (Anchored at the element only with one compound.)
+            if (c.compounds.len != 1 or !hasStateUnchanged(c.compounds[0], sc, anchor)) return false;
+        },
+        .nth_child, .nth_last_child => |n| if (n.of) |l| for (l) |c| if (anyHolder(c, sc.f)) return false,
+        else => {},
+    };
+    return true;
 }
 
 /// The seeds for the anchors of the :has() selectors using an input
 /// (Dependents.has_entries) that changed on `el`: its ancestors that can
 /// hold one, with their subtrees when the :has() is left of the subject,
-/// and their later siblings' when a sibling combinator follows it.
-fn seedAnchors(gpa: Allocator, seeds: *std.ArrayList(Seed), el: *Node, deps: *const Dependents) !void {
+/// and their later siblings' when a sibling combinator follows it. With
+/// `check` (a change of the dynamic state), not the anchors whose :has()
+/// finds the same as before.
+fn seedAnchors(gpa: Allocator, seeds: *std.ArrayList(Seed), el: *Node, deps: *const Dependents, check: ?*const StateCheck) !void {
     if (deps.has == .none) return;
+    const saved = selector.state;
+    defer selector.state = saved;
     var anc: ?*Node = el.parent;
     while (anc) |x| : (anc = x.parent) if (x.isElement()) {
         for (deps.has_entries) |*he| {
             if (!he.anchors(x)) continue;
+            if (check) |sc| if (he.cp) |cp| if (hasStateUnchanged(cp, sc, x)) continue;
             try seeds.append(gpa, .{ .node = x, .subtree = he.relational });
             if (he.after) {
                 var sib = x.next_sibling;
@@ -3920,7 +4036,7 @@ pub fn restyleFormState(gpa: Allocator, doc: *dom.Document, sheets: []const *con
         const rel = deps.reach == .relational and deps.relationalAffects(el);
         try seeds.append(gpa, .{ .node = el, .subtree = rel });
         if (rel and deps.siblings) try seedSiblings(gpa, &seeds, el, deps.span);
-        try seedAnchors(gpa, &seeds, el, &deps);
+        try seedAnchors(gpa, &seeds, el, &deps, null);
     }
     return restyleSeedsFiltered(gpa, doc, sheets, ctx, prev, seeds.items, &deps, changed, false);
 }
@@ -4071,6 +4187,7 @@ const Restyler = struct {
         return st;
     }
 };
+
 
 fn styleEql(a: *const ComputedStyle, b: *const ComputedStyle) bool {
     if (a == b) return true;
@@ -4397,7 +4514,7 @@ pub fn restyleAttributes(gpa: Allocator, doc: *dom.Document, sheets: []const *co
             // selectors.)
             if (class_from == null or d.reach != .none) try seedsFor(gpa, &seeds, &.{ch.element}, d.*);
             // The attribute inside :has(): the anchors above the element.
-            try seedAnchors(gpa, &seeds, ch.element, d);
+            try seedAnchors(gpa, &seeds, ch.element, d, null);
             if (d.any) filter.any = true;
             if (d.keys.len == 0 or std.mem.indexOfScalar([*]const IndexKey, seen.items, d.keys.ptr) != null) continue;
             try seen.append(ta, d.keys.ptr);
