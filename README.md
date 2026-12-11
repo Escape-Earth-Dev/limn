@@ -34,20 +34,20 @@ CSS, style, layout and paint (lower is better).
 
 | page | Limn (ms) | Edge (ms) | Limn vs Edge | Limn (MB) | Edge (MB) | memory |
 |---|---:|---:|---|---:|---:|---|
-| html5-full-render (HTML5 spec) | 338 | 714 | **2.1× faster** | 395 | 502 | **1.3× less** |
-| fixed-grid-lots-of-data | 3.26 | 8.40 | **2.6× faster** | 14.8 | 17.3 | **1.2× less** |
-| fixed-grid-lots-of-stretched-data | 3.30 | 8.16 | **2.5× faster** | 15.4 | 16.8 | **1.1× less** |
-| auto-grid-lots-of-data | 3.34 | 9.43 | **2.8× faster** | 14.9 | 17.4 | **1.2× less** |
-| flexbox-lots-of-data ¹ | 1.06 | 2.17 | **2.1× faster** | 8.30 | 15.5 | **1.9× less** |
-| chapter-reflow | 1.40 | 3.69 | **2.6× faster** | 8.10 | 15.0 | **1.9× less** |
-| complex-columns | 1.51 | 4.13 | **2.7× faster** | 8.20 | 16.2 | **2.0× less** |
-| fixed-pitch-arbitrary-break-long-text | 2.01 | 3.66 | **1.8× faster** | 8.10 | 16.7 | **2.1× less** |
-| JapaneseLineLayout ² | 10.7 | 579 | **54.2× faster** | 13.7 | 32.9 | **2.4× less** |
-| LineLayoutJapanese ² | 0.62 | 3.98 | **6.4× faster** | 7.20 | 16.9 | **2.3× less** |
-| chinese-line-breaking ² | 1.18 | 2.86 | **2.4× faster** | 7.20 | 14.8 | **2.1× less** |
-| ArabicLineLayout ² | 0.56 | 2.91 | **5.2× faster** | 7.30 | 13.9 | **1.9× less** |
+| html5-full-render (HTML5 spec) | 343 | 751 | **2.2× faster** | 395 | 507 | **1.3× less** |
+| fixed-grid-lots-of-data | 2.85 | 10.6 | **3.7× faster** | 14.8 | 17.3 | **1.2× less** |
+| fixed-grid-lots-of-stretched-data | 2.96 | 9.32 | **3.2× faster** | 15.6 | 16.8 | **1.1× less** |
+| auto-grid-lots-of-data | 2.91 | 11.2 | **3.9× faster** | 15.0 | 17.3 | **1.1× less** |
+| flexbox-lots-of-data ¹ | 0.95 | 2.33 | **2.5× faster** | 8.40 | 12.8 | **1.5× less** |
+| chapter-reflow | 1.34 | 4.51 | **3.4× faster** | 8.10 | 14.9 | **1.8× less** |
+| complex-columns | 1.47 | 4.89 | **3.3× faster** | 8.00 | 18.9 | **2.4× less** |
+| fixed-pitch-arbitrary-break-long-text | 1.87 | 4.52 | **2.4× faster** | 8.30 | 16.8 | **2.0× less** |
+| JapaneseLineLayout ² | 9.14 | 602 | **65.8× faster** | 13.6 | 32.0 | **2.4× less** |
+| LineLayoutJapanese ² | 0.53 | 5.09 | **9.6× faster** | 7.30 | 14.2 | **1.9× less** |
+| chinese-line-breaking ² | 1.00 | 3.29 | **3.3× faster** | 7.20 | 14.9 | **2.1× less** |
+| ArabicLineLayout ² | 0.49 | 2.86 | **5.8× faster** | 7.30 | 13.7 | **1.9× less** |
 
-Limn loads every page faster, 1.8× to 2.8× on the pages where both
+Limn loads every page faster, 2.2× to 3.9× on the pages where both
 engines draw the same text, and uses less memory on all 12.
 
 ¹ The test's rows sit in a `display: none` element, so neither engine
@@ -61,21 +61,21 @@ laid out identically, and the ratios on these pages say less.
 
 | page | parse + CSS | style | layout | paint |
 |---|---:|---:|---:|---:|
-| html5-full-render (HTML5 spec) | **52.8** / 68.5 | **25.3** / 146 | **194** / 334 | **65.9** / 165 |
-| fixed-grid-lots-of-data | **1.01** / 2.63 | **0.88** / 2.33 | **0.68** / 1.43 | **0.69** / 2.00 |
-| fixed-grid-lots-of-stretched-data | **1.00** / 2.71 | **0.79** / 2.36 | **0.81** / 1.44 | **0.70** / 1.66 |
-| auto-grid-lots-of-data | **1.02** / 2.76 | **0.94** / 2.34 | **0.68** / 2.62 | **0.70** / 1.72 |
-| flexbox-lots-of-data ¹ | **0.70** / 0.96 | 0.35 / **0.11** | – | – |
-| chapter-reflow | **0.12** / 0.16 | **0.10** / 0.16 | **1.03** / 1.52 | **0.15** / 1.84 |
-| complex-columns | **0.08** / 0.13 | **0.03** / 0.09 | **1.37** / 2.44 | **0.03** / 1.47 |
-| fixed-pitch-arbitrary-break-long-text | **0.11** / 0.15 | **0.06** / 0.08 | **1.66** / 1.73 | **0.18** / 1.69 |
-| JapaneseLineLayout ² | 1.30 / **0.28** | **0.06** / 0.12 | **8.62** / 567 | **0.71** / 12.1 |
-| LineLayoutJapanese ² | **0.09** / 0.10 | **0.05** / 0.10 | **0.42** / 2.09 | **0.06** / 1.69 |
-| chinese-line-breaking ² | 0.16 / **0.09** | **0.06** / 0.08 | **0.84** / 1.27 | **0.12** / 1.41 |
-| ArabicLineLayout ² | **0.10** / 0.12 | **0.05** / 0.11 | **0.38** / 1.11 | **0.03** / 1.57 |
+| html5-full-render (HTML5 spec) | **43.5** / 74.7 | **28.0** / 149 | **201** / 352 | **69.8** / 175 |
+| fixed-grid-lots-of-data | **0.78** / 3.37 | **0.72** / 2.45 | **0.68** / 1.50 | **0.67** / 3.30 |
+| fixed-grid-lots-of-stretched-data | **0.79** / 3.05 | **0.72** / 2.40 | **0.78** / 1.53 | **0.67** / 2.35 |
+| auto-grid-lots-of-data | **0.78** / 3.41 | **0.74** / 2.51 | **0.71** / 2.73 | **0.68** / 2.58 |
+| flexbox-lots-of-data ¹ | **0.57** / 0.95 | 0.37 / **0.13** | – | – |
+| chapter-reflow | **0.07** / 0.26 | **0.10** / 0.18 | **1.03** / 1.98 | **0.14** / 2.09 |
+| complex-columns | **0.02** / 0.18 | **0.03** / 0.11 | **1.39** / 2.81 | **0.03** / 1.80 |
+| fixed-pitch-arbitrary-break-long-text | **0.03** / 0.19 | **0.06** / 0.12 | **1.62** / 1.93 | **0.16** / 2.29 |
+| JapaneseLineLayout ² | **0.11** / 0.36 | **0.06** / 0.14 | **8.27** / 588 | **0.70** / 12.9 |
+| LineLayoutJapanese ² | **0.02** / 0.17 | **0.05** / 0.14 | **0.40** / 2.54 | **0.06** / 2.25 |
+| chinese-line-breaking ² | **0.03** / 0.13 | **0.06** / 0.11 | **0.80** / 1.38 | **0.11** / 1.67 |
+| ArabicLineLayout ² | **0.02** / 0.16 | **0.05** / 0.15 | **0.39** / 1.17 | **0.03** / 1.38 |
 
-Edge is faster at parsing the CJK pages and at styling content inside
-`display: none` (it skips it; Limn doesn't).
+Edge is faster only at styling content inside `display: none` (it skips
+it; Limn doesn't).
 
 </details>
 

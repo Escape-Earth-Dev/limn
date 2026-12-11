@@ -184,20 +184,21 @@ Ours / Edge (medians of 3 runs); ✗ marks where Edge is lower.
 Latest run (2026-12-11, 22 pages: the ones above without `d1`, with
 `portal`, `app` and the newer `tests/pages`; Edge measured again in the
 same run): ours is lower on every page and every metric, and every run
-of ours beat every run of Edge. The highest ratios: parse + CSS 0.90,
-styles 0.81, layout 0.77, paint 0.49, text change 0.55, remove 0.63,
-private working set 0.82, peak 0.74. On WebKit's grid pages (2 000 grid
+of ours beat every run of Edge. The highest ratios: parse + CSS 0.72,
+styles 0.72, layout 0.68, paint 0.44, text change 0.54, remove 0.60,
+private working set 0.83, peak 0.74. On WebKit's grid pages (2 000 grid
 items, each with its own inline style) the private working set went
 from 31.0 to 14.8 MB against Edge's 17.3, with the two changes at the
-end of "Styles" and "Layout and text" below; `portal` is at 55.7 / 67.9 MB. The last three cells to fall:
+end of "Styles" and "Layout and text" below; `portal` is at 55.6 / 66.8 MB. The last three cells to fall:
 `portal`'s private working set (74.8 → 60.0 / 68.0 MB: kept inline
 content and flex lists now live in a per-layout temporary arena, and
 layout records hold 32-bit lengths), `flat1000`'s styles at load (0.700
 → 0.190 / 0.633 ms: parallel styling hands out runs of about 16 siblings,
 as Stylo does, instead of a task per element), and `deepnest`'s text
 change (0.018 → 0.008 / 0.018 ms: a text-only change keeps the box tree
-and lays out the chain above the text). `portal` parse + CSS 7.0 / 7.8
-ms (10.3 before lazy declarations).
+and lays out the chain above the text). `portal` parse + CSS 6.5 / 9.1
+ms (10.3 before lazy declarations, 7.0 before the HTML tokenizer read
+UTF-8 directly).
 
 `tools/benchpages.mjs` also makes `portal.html` (612 KB, 14 500
 elements), for what those pages leave out of the first render: a 240 KB
@@ -613,6 +614,25 @@ position.
 - The executable doesn't import `opengl32.dll`: loading it cost every
   command about 60 ms. GLFW loads OpenGL at run time and the viewer gets its
   OpenGL 1.1 functions through `glfwGetProcAddress`.
+
+### Parsing HTML (`src/html/tokenizer.zig`, `src/html/parser.zig`)
+
+- **The tokenizer reads the page's UTF-8 bytes.** It decoded the whole
+  page into code points first (4 bytes a character: 23 MB for the HTML5
+  spec), validated it as UTF-8 a second time, and encoded each text run
+  back into the document. Now `preprocess` borrows the input when it is
+  valid UTF-8 with no CR (`utf8.isValidNoCr`: 64-byte SIMD blocks,
+  all-ASCII blocks skipped); otherwise it normalizes line endings and
+  replaces invalid bytes as before. The tokenizer decodes a character only
+  where the state machine looks at one, finds the end of a text run with
+  a SIMD scan, and gives the parser slices of the input, which go into
+  the document as they are (`dom.appendValidText`). Text in tables,
+  which can be moved out by foster parenting, still goes through a
+  buffer. `JapaneseLineLayout` parse + CSS 1.28 → 0.11 ms (Edge 0.36),
+  `chinese-line-breaking` 0.15 → 0.03 ms, the HTML5 spec 51 → 41.6 ms,
+  `article` 0.40 → 0.27 ms, the grid pages 0.97 → 0.77 ms. Profiled
+  before it, `JapaneseLineLayout`'s parse was 39% decoding, 14% UTF-8
+  validation and 8% copying.
 
 ### Parsing style sheets (`src/css/parser.zig`, `src/style/stylesheet.zig`)
 
