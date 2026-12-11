@@ -183,12 +183,18 @@ Ours / Edge (medians of 3 runs); ✗ marks where Edge is lower.
 
 Latest run (2026-12-11, 22 pages: the ones above without `d1`, with
 `portal`, `app` and the newer `tests/pages`; Edge measured again in the
-same run): ours is lower on every page and metric except `portal`'s
-private working set (74.8 / 67.3 MB; its peak commit is lower, 86.2 /
-91.1), `flat1000`'s styles at load (0.700 / 0.614 ms; the run before had
-0.590 / 0.641, a tie that swings) and `deepnest`'s text change (0.018 /
-0.017 ms, about a tie). `portal` parse + CSS 7.2 / 8.0 ms (10.3 before
-lazy declarations).
+same run): ours is lower on every page and every metric, and every run
+of ours beat every run of Edge. The highest ratios: parse + CSS 0.90,
+styles 0.84, layout 0.71, paint 0.45, text change 0.60, remove 0.68,
+private working set 0.88, peak 0.77. The last three cells to fall:
+`portal`'s private working set (74.8 → 60.0 / 68.0 MB: kept inline
+content and flex lists now live in a per-layout temporary arena, and
+layout records hold 32-bit lengths), `flat1000`'s styles at load (0.700
+→ 0.190 / 0.633 ms: parallel styling hands out runs of about 16 siblings,
+as Stylo does, instead of a task per element), and `deepnest`'s text
+change (0.018 → 0.008 / 0.018 ms: a text-only change keeps the box tree
+and lays out the chain above the text). `portal` parse + CSS 7.0 / 7.8
+ms (10.3 before lazy declarations).
 
 `tools/benchpages.mjs` also makes `portal.html` (612 KB, 14 500
 elements), for what those pages leave out of the first render: a 240 KB
