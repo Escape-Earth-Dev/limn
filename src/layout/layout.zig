@@ -3375,6 +3375,10 @@ const IntrinsicMemo = struct {
     vals: [3]Intrinsic = undefined,
     n: u8 = 0,
     next: u8 = 0,
+    /// Inline content prepared while measuring it (inline.zig, Kept).
+    kept: ?*const anyopaque = null,
+    /// The layout (Ctx.gen) that kept it (older ones may be freed).
+    kept_gen: u32 = 0,
 
     const Inputs = struct { multicol: bool, cb_height: ?LU, forced: ?LU };
 
@@ -3390,6 +3394,24 @@ const IntrinsicMemo = struct {
         if (m.n < 3) m.n += 1 else m.next = (m.next + 1) % 3;
     }
 };
+
+/// The inline content of `b` prepared while measuring it (inline.zig, Kept).
+pub fn keptInline(ctx: *const Ctx, b: *const Box) ?*const anyopaque {
+    const p = b.imemo orelse return null;
+    const m: *const IntrinsicMemo = @ptrCast(@alignCast(p));
+    return if (m.kept_gen == ctx.gen) m.kept else null;
+}
+
+pub fn keepInline(ctx: *Ctx, b: *Box, k: *const anyopaque) !void {
+    const m: *IntrinsicMemo = if (b.imemo) |p| @ptrCast(@alignCast(p)) else blk: {
+        const nm = try ctx.arena.create(IntrinsicMemo);
+        nm.* = .{};
+        b.imemo = nm;
+        break :blk nm;
+    };
+    m.kept = k;
+    m.kept_gen = ctx.gen;
+}
 
 /// Min- and max-content widths of a box's content box (memoized: flex,
 /// grid, tables and shrink-to-fit ask for the same boxes repeatedly).

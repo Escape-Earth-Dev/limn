@@ -447,8 +447,64 @@ pub fn layoutInlineIn(ctx: *Ctx, container: *Box, avail_width: LU, content_x: LU
     // copied out at the end).
     const scratch = try ctx.scratchBegin();
     defer ctx.scratchEnd();
-    var p = try prepare(ctx, container, scratch, avail_width);
+    if (layout.keptInline(ctx, container)) |kp| {
+        // (Lines change the text and fonts when reordered or hyphenated.)
+        const k: *const Kept = @ptrCast(@alignCast(kp));
+        var p = try k.prepared(scratch, k.has_rtl or k.has_shy or container.style.direction == .rtl);
+        try resolveItems(ctx, p.items, avail_width);
+        return runPrepared(ctx, container, &p, scratch, avail_width, content_x, content_y, collapse_top, persist);
+    }
+    var p = try prepare(ctx, container, scratch, scratch, avail_width);
     return runPrepared(ctx, container, &p, scratch, avail_width, content_x, content_y, collapse_top, persist);
+}
+
+/// Prepared inline content kept from a container's intrinsic sizing for
+/// its layouts that follow in the same layout (Ctx.gen), as Blink keeps
+/// InlineNodeData on the LayoutBlockFlow between ComputeMinMaxSizes and
+/// Layout. Not with floats in the content (measured as atomic inlines,
+/// placed when laid out) or ::first-line.
+pub const Kept = struct {
+    items: []Item,
+    text: []const u21,
+    map: []const DomPos,
+    collapsible: []const bool,
+    advances: []const f32,
+    char_fonts: []const text_mod.FontId,
+    can_break: []bool,
+    has_tab: bool,
+    has_rtl: bool,
+    /// The text has a soft hyphen.
+    has_shy: bool,
+
+    /// The content to break into lines, with a copy of the advances
+    /// (lines set those of tabs and justified spaces), and of the text and
+    /// fonts if `mut`.
+    fn prepared(k: *const Kept, scratch: Allocator, mut: bool) !Prepared {
+        const advances = try scratch.dupe(f32, k.advances);
+        const fonts = if (mut) try scratch.dupe(text_mod.FontId, k.char_fonts) else @constCast(k.char_fonts);
+        return .{
+            .items = k.items,
+            .text = if (mut) try scratch.dupe(u21, k.text) else @constCast(k.text),
+            .map = k.map,
+            .collapsible = k.collapsible,
+            .advances = advances,
+            .char_fonts = fonts,
+            .first_line = null,
+            .fl_advances = advances,
+            .fl_fonts = fonts,
+            .can_break = k.can_break,
+            .has_tab = k.has_tab,
+            .has_rtl = k.has_rtl,
+        };
+    }
+};
+
+/// Whether `container`'s prepared content can be kept (see Kept).
+fn keepable(container: *Box) bool {
+    if (firstLineStyleFor(container) != null) return false;
+    var c = container.first_child;
+    while (c) |ch| : (c = ch.next_sibling) if (ch.has_floats) return false;
+    return true;
 }
 
 /// The max-content (laid out with unlimited room) and min-content (with
@@ -459,7 +515,17 @@ pub fn layoutInlineIn(ctx: *Ctx, container: *Box, avail_width: LU, content_x: LU
 pub fn layoutInlineMinMax(ctx: *Ctx, container: *Box, max_width: LU, content_x: LU) ![2]*InlineLayout {
     const scratch = try ctx.scratchBegin();
     defer ctx.scratchEnd();
-    var p = try prepare(ctx, container, scratch, null);
+    // (Text and fonts stay as they are when measuring: no bidi
+    // reordering or hyphens.)
+    var p: Prepared = if (layout.keptInline(ctx, container)) |kp|
+        try @as(*const Kept, @ptrCast(@alignCast(kp))).prepared(scratch, false)
+    else if (keepable(container)) blk: {
+        const q = try prepare(ctx, container, ctx.arena, scratch, null);
+        const k = try ctx.arena.create(Kept);
+        k.* = .{ .items = q.items, .text = q.text, .map = q.map, .collapsible = q.collapsible, .advances = q.advances, .char_fonts = q.char_fonts, .can_break = q.can_break, .has_tab = q.has_tab, .has_rtl = q.has_rtl, .has_shy = std.mem.indexOfScalar(u21, q.text, 0xAD) != null };
+        try layout.keepInline(ctx, container, k);
+        break :blk try k.prepared(scratch, false);
+    } else try prepare(ctx, container, scratch, scratch, null);
     // (A layout sets the advances of tabs: each starts from the shaped ones.)
     const shaped = try scratch.dupe(f32, p.advances);
     const fl_shaped: []const f32 = if (p.first_line != null) try scratch.dupe(f32, p.fl_advances) else &.{};
@@ -528,15 +594,15 @@ fn contentSize(parent: *const Box, items: *usize) usize {
 /// Collects and shapes the inline content of `container` (`avail_width`:
 /// its items are resolved against it, see resolveItems; null leaves that
 /// to the caller).
-fn prepare(ctx: *Ctx, container: *Box, scratch: Allocator, avail_width: ?LU) !Prepared {
-    var b: Builder = .{ .ctx = ctx, .container = container, .scratch = scratch };
+fn prepare(ctx: *Ctx, container: *Box, mem: Allocator, scratch: Allocator, avail_width: ?LU) !Prepared {
+    var b: Builder = .{ .ctx = ctx, .container = container, .scratch = mem };
     {
         var n_items: usize = 0;
         const size = contentSize(container, &n_items);
-        try b.items.ensureTotalCapacity(scratch, n_items);
-        try b.text.ensureTotalCapacity(scratch, size);
-        try b.map.ensureTotalCapacity(scratch, size);
-        try b.collapsible.ensureTotalCapacity(scratch, size);
+        try b.items.ensureTotalCapacity(mem, n_items);
+        try b.text.ensureTotalCapacity(mem, size);
+        try b.map.ensureTotalCapacity(mem, size);
+        try b.collapsible.ensureTotalCapacity(mem, size);
     }
     // Outside list marker: lives on the first line.
     try b.collect(container);
@@ -544,9 +610,9 @@ fn prepare(ctx: *Ctx, container: *Box, scratch: Allocator, avail_width: ?LU) !Pr
 
     const n = b.text.items.len;
     const text = b.text.items;
-    const advances = try scratch.alloc(f32, n);
+    const advances = try mem.alloc(f32, n);
     @memset(advances, 0);
-    const char_fonts = try scratch.alloc(text_mod.FontId, n);
+    const char_fonts = try mem.alloc(text_mod.FontId, n);
     @memset(char_fonts, 0);
 
     if (avail_width) |aw| try resolveItems(ctx, b.items.items, aw);
@@ -570,7 +636,7 @@ fn prepare(ctx: *Ctx, container: *Box, scratch: Allocator, avail_width: ?LU) !Pr
     shapeItems(ctx, b.items.items, text, advances, char_fonts, null);
 
     // Break opportunities: can_break[i] = may break before text[i].
-    const can_break = try scratch.alloc(bool, n + 1);
+    const can_break = try mem.alloc(bool, n + 1);
     @memset(can_break, false);
     // Item by item (the characters of a text item wrap and break as its
     // style says, an atomic inline as the container's, and so does what is
