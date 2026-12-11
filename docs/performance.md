@@ -181,6 +181,15 @@ Ours / Edge (medians of 3 runs); ✗ marks where Edge is lower.
 | private working set (MB) | 19 | 0 | 19 | 0.94 |
 | peak committed (MB) | 19 | 0 | 19 | 0.86 |
 
+Latest run (2026-12-11, 22 pages: the ones above without `d1`, with
+`portal`, `app` and the newer `tests/pages`; Edge measured again in the
+same run): ours is lower on every page and metric except `portal`'s
+private working set (74.8 / 67.3 MB; its peak commit is lower, 86.2 /
+91.1), `flat1000`'s styles at load (0.700 / 0.614 ms; the run before had
+0.590 / 0.641, a tie that swings) and `deepnest`'s text change (0.018 /
+0.017 ms, about a tie). `portal` parse + CSS 7.2 / 8.0 ms (10.3 before
+lazy declarations).
+
 `tools/benchpages.mjs` also makes `portal.html` (612 KB, 14 500
 elements), for what those pages leave out of the first render: a 240 KB
 style sheet of 3 800 rules of which most match nothing (BEM classes,
@@ -568,22 +577,25 @@ Where the browsers' goes for the application updates (means):
 
 Before, every class change on this page computed all styles again (its
 sheet has `:has(.class)` rules) and with them the layout and the list:
-100 to 200 ms a frame, and 90 ms a hover (`:has(:hover)`). Still slower
-than the browsers:
+100 to 200 ms a frame, and 90 ms a hover (`:has(:hover)`).
 
-- **select, feed** (1.3 to 1.7x): a row's border appears, an item is
-  inserted: boxes move, and the display list of the whole page is built
-  again (8 to 9 ms of the 10 to 11). The browsers repaint what changed.
-- **overlay** on this page (1.2x): opening or closing a dialog builds the
-  list three times (the attribute, the top layer, the focus: each brings
-  the layout up to date for what follows); one build at the frame would
-  do.
-- **click on appgrid-boards**: a button in a card under
-  `.cards:has(.card:hover) .card:not(:hover) .meta` and
-  `.card:has(.star:hover)`: each press and release restyles the 480
-  elements those selectors can match (1.2 ms) and lays the pressed button
-  out (its native look follows its background); the browsers find the
-  `:has()` results unchanged.
+The cases that were slower than Edge (2026-12-11, ms an action, the same
+plans replayed, best of two rounds; Edge's median of 3 runs):
+
+| case | Edge | before | now | what did it |
+|---|---:|---:|---:|---|
+| appgrid select | 5.82 | 7.71 | 1.78 | list copies unchanged subtrees (point 12) |
+| appgrid feed | 6.77 | 9.18 | 2.91 | the same |
+| appgrid overlay | 30.4 | 33.3 | 9.10 | one list a frame (point 11) |
+| appgrid-boards overlay | 4.18 | 9.76 | 0.79 | state inside `:not()` (point 6) |
+| appgrid-form overlay | 5.20 | 9.72 | 0.74 | the same |
+| appgrid-boards click | 0.086 | 2.05 | 0.103 | `:has()` results unchanged, own keys (point 6) |
+
+Still slower: **click on appgrid-boards** (1.2x). Some 30 elements are
+restyled per click, mostly children recomputed because their parent's
+color changed (Blink's matched-properties cache avoids most of that);
+hit testing walks every run and the list update shifts every run's
+position.
 
 ## What makes it fast
 
@@ -592,6 +604,39 @@ than the browsers:
 - The executable doesn't import `opengl32.dll`: loading it cost every
   command about 60 ms. GLFW loads OpenGL at run time and the viewer gets its
   OpenGL 1.1 functions through `glfwGetProcAddress`.
+
+### Parsing style sheets (`src/css/parser.zig`, `src/style/stylesheet.zig`)
+
+- **Declarations parsed when a rule first matches.** Most rules of a large
+  sheet match nothing (89 of `portal`'s 3 711). As Blink does
+  (`CSSParserImpl::ConsumeStyleRule` keeps the offset of a style rule's
+  block when `FindLengthOfDeclarationList` delimits it; the properties are
+  parsed by `ParseDeclarationListForLazyStyle` when first asked for), the
+  tokenizer of a sheet finds the `}` closing a block with a scan of its
+  bytes (`tokenizer.lazyBlockEnd`: no `{`, `@` or escape inside,
+  parentheses and brackets paired, strings, comments and `url()`s
+  skipped) and gives the contents as one `lazy_block` token. A style rule
+  of the sheet's rule lists (group rules such as `@media` are read as rule
+  lists where they are) keeps the text; the cascade parses it the first
+  time the rule matches (`Block.ensure`, one thread per block, the others
+  wait), into an arena of its own. A block that holds nested rules, and
+  every other block (`@font-face`, keyframes), is tokenized and parsed at
+  once.
+- **Selectors from the source text.** A rule's selector is parsed from
+  its text (when it has no comment or escape; runs of whitespace become
+  one space) instead of from its tokens serialized again, and its prelude
+  is not made into component values.
+- **Lists at their size.** Selectors' lists are built on the stack and
+  copied into the sheet's arena at their size, and the rule lists are
+  sized beforehand: grown in the arena they left each smaller copy
+  behind. Sheets and documents use `ChunkArena` (no half-empty last
+  buffer). `portal`: the sheet's arena 19.3 MB → 2.9 MB (+0.4 MB of
+  blocks parsed as they matched), parse + CSS 10.2 → 6.9 ms (−32%;
+  10 to 20% on the other bench pages, a little of it moved into styles),
+  private working set after raster 90.7 → 74.8 MB, peak 102 → 86 MB (`limn memstat <page> --alloc-sheets`
+  shows the sheets' allocations by caller).
+- The document keeps its `<style>` and `<link>` elements: with at most one
+  in the tree, the tree isn't walked to find the sheets.
 
 ### Styles (`src/style/cascade.zig`)
 
@@ -1102,12 +1147,38 @@ them for each change:
    - `:has()` is worked out once per anchor in a restyle
      (`selector.HasCache`): `.cards:has(.card:hover) .card .meta` walked
      the cards' subtree for each `.meta`.
+   - **A state inside `:not()` or `:is()` keeps its compound's keys**
+     (`featureDependents`, `Dependents.rel_keys`): with
+     `.card:not(:hover) .meta`, only a `.card` whose hover flips restyles
+     what's below it, as for `.card:hover .meta` (Blink: only elements
+     that matching tested `:hover` on, `ChildrenOrSiblingsAffectedByHover`).
+     Any element did before: opening or closing a modal dialog on
+     `appgrid-boards` and `-form` takes the hover from the page (`<html>`
+     and `<body>` too), and each did a walk of the 31 000 elements
+     restyling the 5 000 with a hover selector's subject (style 9.6 → 0.4
+     ms an action).
+   - **A state change leaves out the anchors whose `:has()` finds the
+     same** (`cascade.hasStateUnchanged`): for an argument of one compound
+     below the anchor, only the elements whose state flips can match it
+     differently, so when one of them matches before and one after (the
+     pointer moving from card to card under `.cards:has(.card:hover)`), or
+     none either time, the anchor and what depends on it aren't restyled
+     (480 elements on `appgrid-boards`). Blink invalidates such anchors
+     with their dependents (`StyleEngine::InvalidateElementAffectedByHas`).
+   - **A flipped state restyles the element only if a selector can use it
+     there** (`Dependents.own_keys`): the keys of the subject compounds
+     using the state, as Blink's `AffectedByHover`/`AffectedByActive`
+     flags; a press flipped `:active` for every ancestor of the button and
+     restyled them all for `.btn:active`. `:focus` and `:focus-visible`
+     (the UA's focus ring rule) only reach the focused elements, which are
+     always restyled.
 7. **More changes are paint-only** (`style/diff.zig`): outlines (a focus
    ring: every Tab laid the page out and built its list again), `visibility`
    between hidden and visible (row actions shown on hover), text decoration
    lines (links underlined on hover; the inline content below the element
    repaints, `restyle.appendInlineContexts`), `cursor`, `pointer-events`
-   and `user-select`. For that:
+   and `user-select`, and the background of a button, field or select
+   (point 11). For that:
    - An outline's run leaves the clips pushed as it found them
      (`Painter.restoreClips`): a focus ring that comes or goes in a
      scroller changes no command after it, so its run is painted again by
@@ -1146,6 +1217,50 @@ them for each change:
     at every scroll), and moves the hit-test cache's rectangles of what
     scrolled (`hit.Cache.scrolled`) instead of forgetting all of them: the
     hit test after a wheel turn worked every run's rectangle out again.
+11. **One display list a frame for overlays** (`View.flushLayout`).
+    - What updates between frames to read the layout (a dialog or popover
+      opening or closing before its focus moves, `focusElement`, `click`,
+      Tab, scrolling into view) brings the styles and the layout up to
+      date; a list that has to be built anew is marked stale
+      (`View.list_stale`) and built at the frame or at the next hit test
+      (hit testing reads the list's runs), not at each step. As in Blink,
+      where focus and script need a clean layout, hit tests stop before
+      paint (`LocalFrameView::UpdateAllLifecyclePhasesExceptPaint`) and
+      only the frame's lifecycle update paints. Updates while the list is
+      stale don't update it in place.
+    - A button's, field's or select's background is paint-only
+      (`restyle.Checker.compute`): it decides whether the native look is
+      drawn (`control.isStyledControl`), which only painting reads, in the
+      control's own decorations. Hovering and pressing a styled button laid
+      the page out and built its list anew (`appgrid`: 8 ms of list each
+      time). An `<option>`'s still builds the list (its select draws it).
+12. **A list built again copies what didn't change** (`paint.buildWith`
+    with the list before; Chromium's paint controller copies the cached
+    display items of an unchanged subsequence, `PaintController::
+    UseCachedSubsequenceIfPossible`). A build records, for each box with
+    more than one text in it, what its subtree painted in each phase of
+    its stacking context's painting (`Span`: the commands, runs, units
+    and painting events of its backgrounds and borders, of its inline
+    content and of its outlines; the clips pushed as it began and ended;
+    the floats and the positioned descendants it holds). After a relayout
+    (a row's border appears, an item is inserted), the next build copies a
+    part instead of painting it when the subtree was reused by the layout
+    with its content layout kept (`Box.gen`, `clean_gen`), is as large,
+    and begins with the same clips (only the subtree's own are pushed and
+    popped in it): the commands (moved with the box when that is exact: in
+    one binade below 2^17 px, whole pixels for pixel-snapped clips and
+    tiles), the runs given back to their boxes with the clips around them,
+    the units with their ranges. Not copied: parts painting what depends on
+    more than the subtree (fixed backgrounds, legends' backdrops), boxes
+    to repaint (form states, carets), outlines that paint something, the
+    root's children; nothing after an update in place, or when images or
+    non-style attributes changed. The list's arrays are the build's
+    buffers (two, alternating) instead of a copy in its arena, and the
+    arenas of the lists copied from are kept (32 at most, then a list is
+    painted anew). On `appgrid` `select` and `feed` 99% of the commands are
+    copied: an action went from 7.7 / 9.2 ms to 1.8 / 2.9 ms (see
+    `interbench --why`, `--no-reuse` and `--verify`, which compares each
+    frame's list and its records with one built from scratch).
 
 Per change, style + layout + display list (and raster):
 
@@ -1210,10 +1325,9 @@ whole cost disappears):
   layout of an update stayed at 1.2 to 1.6 ms either way.
 
 Not done for live documents: a list updated in place when boxes move
-(inserted or removed rows, a border that appears: the list of a
-31 000-element page is built again in 7 to 10 ms, most of such a frame;
-the commands hold absolute positions and the clips between runs belong to
-no run), text changes in table cells (cells are laid out with their table),
+(it is built again, copying what didn't change: point 12; the commands
+hold absolute positions and the clips between runs belong to no run),
+text changes in table cells (cells are laid out with their table),
 a relayout that only changes a box's forced height (a block with 2 000
 reused children is still walked once per flex or grid pass above it), and
 a command list that isn't one array (a part that changes size moves every
