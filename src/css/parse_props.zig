@@ -3713,7 +3713,8 @@ test "parse declarations" {
     );
     var decls: std.ArrayList(Declaration) = .empty;
     var customs: std.ArrayList(props.CustomDeclaration) = .empty;
-    for (rules[0].qualified.decls) |d| {
+    const q = rules[0].qualified;
+    for (if (q.lazy) |body| try parser.parseLazyDeclarations(a, a, body) else q.decls) |d| {
         const before = decls.items.len;
         try parseDeclaration(.{ .arena = a }, d, .{ .decls = &decls, .customs = &customs });
         if (decls.items.len == before and !std.mem.startsWith(u8, d.name, "--")) {

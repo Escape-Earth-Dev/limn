@@ -1418,6 +1418,10 @@ const Cascader = struct {
                 }
                 const sp = best orelse continue;
                 if (r.media.len > 0 and !c.mediaOk(r.media)) continue;
+                // (A rule parses its declarations when it first matches;
+                // one without valid declarations adds nothing.)
+                r.block.ensure();
+                if (r.block.lazy != null and r.block.isEmpty()) continue;
                 if (r.containers.len > 0) {
                     try c.markDependent(node);
                     if (!c.containerOk(r.containers, node)) continue;
@@ -2629,26 +2633,49 @@ pub fn documentStylesheets(gpa: Allocator, doc: *dom.Document, loader: ?styleshe
     var scratch = std.heap.ArenaAllocator.init(gpa);
     defer scratch.deinit();
     const root = doc.root();
-    var it: ?*Node = root.first_child;
-    while (it) |n| : (it = n.nextInTree(root)) {
-        const e = n.asElement() orelse continue;
-        if (e.namespace != .html) continue;
-        if (e.tag == .style) {
-            if (e.getAttribute("media")) |m| if (!mediaAttrMatches(scratch.allocator(), m)) continue;
-            const text = try n.textContent(scratch.allocator());
-            try list.append(gpa, try Stylesheet.parse(gpa, text, .{ .base_url = base_url, .loader = loader, .media_text = e.getAttribute("media") }));
-        } else if (e.tag == .link) {
-            const rel = e.getAttribute("rel") orelse continue;
-            if (!hasToken(rel, "stylesheet") or hasToken(rel, "alternate")) continue;
-            if (e.hasAttribute("disabled")) continue;
-            const href = e.getAttribute("href") orelse continue;
-            const l = loader orelse continue;
-            const url = try @import("../css/url.zig").resolve(scratch.allocator(), base_url, href);
-            const text = l.load(l.ptr, url) orelse continue;
-            try list.append(gpa, try Stylesheet.parse(gpa, text, .{ .base_url = url, .loader = loader, .media_text = e.getAttribute("media") }));
+    // The document knows the <style> and <link> elements made in it: with
+    // at most one of them in the tree, the tree isn't walked.
+    var in_tree: ?*Node = null;
+    var walk = false;
+    for (doc.sheet_elements.items) |n| {
+        if (!root.isInclusiveAncestorOf(n)) continue;
+        if (in_tree != null) {
+            walk = true;
+            break;
         }
+        in_tree = n;
     }
+    if (!walk) {
+        if (in_tree) |n| try addDocumentSheet(gpa, &list, scratch.allocator(), n, loader, base_url);
+        return list.toOwnedSlice(gpa);
+    }
+    var it: ?*Node = root.first_child;
+    while (it) |n| : (it = n.nextInTree(root)) try addDocumentSheet(gpa, &list, scratch.allocator(), n, loader, base_url);
     return list.toOwnedSlice(gpa);
+}
+
+/// The sheet of `n` when it is a `<style>` or `<link rel=stylesheet>`.
+fn addDocumentSheet(gpa: Allocator, list: *std.ArrayList(Stylesheet), scratch: Allocator, n: *Node, loader: ?stylesheet.Loader, base_url: []const u8) !void {
+    const e = n.asElement() orelse return;
+    if (e.namespace != .html) return;
+    if (e.tag == .style) {
+        if (e.getAttribute("media")) |m| if (!mediaAttrMatches(scratch, m)) return;
+        // (One text child, as the parser makes it: its text as it is.)
+        const text = if (n.first_child != null and n.first_child == n.last_child and n.first_child.?.data == .text)
+            n.first_child.?.data.text.items
+        else
+            try n.textContent(scratch);
+        try list.append(gpa, try Stylesheet.parse(gpa, text, .{ .base_url = base_url, .loader = loader, .media_text = e.getAttribute("media") }));
+    } else if (e.tag == .link) {
+        const rel = e.getAttribute("rel") orelse return;
+        if (!hasToken(rel, "stylesheet") or hasToken(rel, "alternate")) return;
+        if (e.hasAttribute("disabled")) return;
+        const href = e.getAttribute("href") orelse return;
+        const l = loader orelse return;
+        const url = try @import("../css/url.zig").resolve(scratch, base_url, href);
+        const text = l.load(l.ptr, url) orelse return;
+        try list.append(gpa, try Stylesheet.parse(gpa, text, .{ .base_url = url, .loader = loader, .media_text = e.getAttribute("media") }));
+    }
 }
 
 fn mediaAttrMatches(a: Allocator, m: []const u8) bool {

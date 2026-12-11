@@ -282,7 +282,11 @@ const Parser = struct {
         return if (out) |o| o.items else p.s[start..p.i];
     }
 
+    /// `s` in lowercase (itself when it is, as ident() returns names).
     fn lowerDup(p: *Parser, s: []const u8) ![]const u8 {
+        for (s) |c| {
+            if (c >= 'A' and c <= 'Z') break;
+        } else return s;
         const out = try p.arena.alloc(u8, s.len);
         return std.ascii.lowerString(out, s);
     }
@@ -291,10 +295,13 @@ const Parser = struct {
         if (p.depth >= max_depth) return error.InvalidSelector;
         p.depth += 1;
         defer p.depth -= 1;
+        // (Built on the stack, kept at its size: see complex().)
+        var sfa = std.heap.stackFallback(512, p.arena);
+        const tmp = sfa.get();
         var list: std.ArrayList(Complex) = .empty;
         while (true) {
             p.skipWs();
-            try list.append(p.arena, try p.complex(nested));
+            try list.append(tmp, try p.complex(nested));
             p.skipWs();
             if (p.peek() == ',') {
                 p.i += 1;
@@ -302,7 +309,7 @@ const Parser = struct {
             }
             break;
         }
-        return list.items;
+        return p.arena.dupe(Complex, list.items);
     }
 
     /// Like selectorList, but invalid entries are dropped (forgiving
@@ -355,6 +362,11 @@ const Parser = struct {
     /// Parses a complex selector. In nested rules, a selector without `&`
     /// is relative to the parent (`&` is prepended).
     fn complex(p: *Parser, nested: bool) ParseError!Complex {
+        // (The lists are built on the stack and copied into the arena at
+        // their size: grown in the arena they would leave each smaller
+        // copy behind, a large part of a big sheet's memory.)
+        var sfa = std.heap.stackFallback(2048, p.arena);
+        const tmp = sfa.get();
         var compounds: std.ArrayList(Compound) = .empty;
         var combinators: std.ArrayList(Combinator) = .empty;
         p.skipWs();
@@ -366,7 +378,7 @@ const Parser = struct {
             p.skipWs();
         }
         var has_nesting = false;
-        try compounds.append(p.arena, try p.compound(&has_nesting));
+        try compounds.append(tmp, try p.compound(&has_nesting));
         while (true) {
             const before = p.i;
             p.skipWs();
@@ -380,21 +392,21 @@ const Parser = struct {
                 break;
             } else if (p.i == before) break;
             p.skipWs();
-            try combinators.append(p.arena, comb);
-            try compounds.append(p.arena, try p.compound(&has_nesting));
+            try combinators.append(tmp, comb);
+            try compounds.append(tmp, try p.compound(&has_nesting));
         }
         if (nested and !has_nesting) {
             // Implicit `& ` (or `& >` etc.) in front.
             const parent = p.opts.nest_parent orelse &.{};
             const pc: PseudoClass = if (p.opts.scope_mode) .{ .where = parent } else .{ .is = parent };
-            try compounds.insert(p.arena, 0, .{ .pseudos = try p.arena.dupe(PseudoClass, &.{pc}) });
-            try combinators.insert(p.arena, 0, leading orelse .descendant);
+            try compounds.insert(tmp, 0, .{ .pseudos = try p.arena.dupe(PseudoClass, &.{pc}) });
+            try combinators.insert(tmp, 0, leading orelse .descendant);
         }
         std.mem.reverse(Compound, compounds.items);
         std.mem.reverse(Combinator, combinators.items);
         var spec: Specificity = .{};
         for (compounds.items) |cmp| spec = spec.add(compoundSpecificity(cmp));
-        return p.flattenIs(.{ .compounds = compounds.items, .combinators = combinators.items, .specificity = spec });
+        return p.flattenIs(.{ .compounds = try p.arena.dupe(Compound, compounds.items), .combinators = try p.arena.dupe(Combinator, combinators.items), .specificity = spec });
     }
 
     /// `:is(X)` with a single complex selector X in the leftmost compound
@@ -435,6 +447,9 @@ const Parser = struct {
 
     fn compound(p: *Parser, has_nesting: *bool) ParseError!Compound {
         var out: Compound = .{};
+        // (Built on the stack, kept at their sizes: see complex().)
+        var sfa = std.heap.stackFallback(512, p.arena);
+        const tmp = sfa.get();
         var ids: std.ArrayList([]const u8) = .empty;
         var classes: std.ArrayList([]const u8) = .empty;
         var attrs: std.ArrayList(AttrSelector) = .empty;
@@ -459,7 +474,7 @@ const Parser = struct {
                 p.i += 1;
                 any = true;
                 has_nesting.* = true;
-                try pseudos.append(p.arena, .{ .is = p.opts.nest_parent orelse &.{} });
+                try pseudos.append(tmp, .{ .is = p.opts.nest_parent orelse &.{} });
             } else if (p.startsIdent()) {
                 const name = try p.lowerDup(try p.ident());
                 out.tag_name = name;
@@ -472,21 +487,21 @@ const Parser = struct {
             switch (c) {
                 '#' => {
                     p.i += 1;
-                    try ids.append(p.arena, try p.ident());
+                    try ids.append(tmp, try p.ident());
                 },
                 '.' => {
                     p.i += 1;
-                    try classes.append(p.arena, try p.ident());
+                    try classes.append(tmp, try p.ident());
                 },
                 '[' => {
                     p.i += 1;
-                    try attrs.append(p.arena, try p.attribute());
+                    try attrs.append(tmp, try p.attribute());
                 },
                 '&' => {
                     p.i += 1;
                     has_nesting.* = true;
                     const parent = p.opts.nest_parent orelse &.{};
-                    try pseudos.append(p.arena, if (p.opts.scope_mode) .{ .where = parent } else .{ .is = parent });
+                    try pseudos.append(tmp, if (p.opts.scope_mode) .{ .where = parent } else .{ .is = parent });
                 },
                 ':' => {
                     p.i += 1;
@@ -503,11 +518,11 @@ const Parser = struct {
                             if (out.pseudo_element != .none) return error.InvalidSelector;
                             out.pseudo_element = pseudoElementFromName(name);
                         } else if (out.pseudo_element != .none) {
-                            try el_pseudos.append(p.arena, try p.pseudoClass(name));
+                            try el_pseudos.append(tmp, try p.pseudoClass(name));
                         } else {
                             const pc = try p.pseudoClass(name);
                             if (pc == .scope and p.opts.scope_mode) has_nesting.* = true;
-                            try pseudos.append(p.arena, pc);
+                            try pseudos.append(tmp, pc);
                         }
                     }
                 },
@@ -516,11 +531,11 @@ const Parser = struct {
             any = true;
         }
         if (!any) return error.InvalidSelector;
-        out.ids = ids.items;
-        out.classes = classes.items;
-        out.attrs = attrs.items;
-        out.pseudos = pseudos.items;
-        out.element_pseudos = el_pseudos.items;
+        out.ids = try p.arena.dupe([]const u8, ids.items);
+        out.classes = try p.arena.dupe([]const u8, classes.items);
+        out.attrs = try p.arena.dupe(AttrSelector, attrs.items);
+        out.pseudos = try p.arena.dupe(PseudoClass, pseudos.items);
+        out.element_pseudos = try p.arena.dupe(PseudoClass, el_pseudos.items);
         return out;
     }
 

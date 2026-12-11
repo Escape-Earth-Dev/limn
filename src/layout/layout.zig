@@ -2171,9 +2171,10 @@ const TableGeom = struct { width: LU, margin: Edges, border: Edges, padding: Edg
 /// `stale` (the subtree changed since); the others can still answer
 /// measuring layouts.
 const LayCache = struct {
-    /// Room for the records (grown as needed, up to lay_slots); the
-    /// first `n` are in use.
-    recs: []LayRecord = &.{},
+    /// The records, each made when its slot is first used (up to
+    /// lay_slots; an array grown in the arena would leave its smaller
+    /// copies behind); the first `n` are in use.
+    recs: [lay_slots]*LayRecord = undefined,
     /// When each record was stored (the oldest is replaced).
     stamps: [lay_slots]u32 = @splat(0),
     n: u8 = 0,
@@ -2193,12 +2194,8 @@ const LayCache = struct {
             };
             break :blk oldest;
         };
-        if (slot >= lc.recs.len) {
-            const recs = try a.alloc(LayRecord, @min(lay_slots, @max(1, lc.recs.len * 2)));
-            @memcpy(recs[0..lc.n], lc.recs[0..lc.n]);
-            lc.recs = recs;
-        }
-        lc.recs[slot] = rec;
+        if (slot >= lc.n) lc.recs[slot] = try a.create(LayRecord);
+        lc.recs[slot].* = rec;
         lc.clock += 1;
         lc.stamps[slot] = lc.clock;
         if (slot >= lc.n) lc.n = slot + 1;
@@ -2220,7 +2217,7 @@ fn layoutTableKept(ctx: *Ctx, b: *Box, cb_width: LU) Allocator.Error!void {
         const lc: *const LayCache = @ptrCast(@alignCast(p));
         const measure = ctx.measuring or ctx.intrinsic_pass;
         const found: ?*const LayRecord = for (0..lc.n) |i| {
-            const rec = &lc.recs[i];
+            const rec = lc.recs[i];
             const usable = if (i == lc.cur) (measure or !lc.stale) else measure;
             if (usable and std.meta.eql(rec.key, key)) break rec;
         } else null;
@@ -2382,13 +2379,13 @@ fn layoutBlockContentsQ(ctx: *Ctx, b: *Box, forced_content_height: ?LU, quirky_s
         // subtree holds, which the container reads back to split it.)
         const in_multicol = ctx.multicol_inner != null and ctx.multicol_inner != b;
         const found: ?*const LayRecord = for (0..lc.n) |i| {
-            const rec = &lc.recs[i];
+            const rec = lc.recs[i];
             const usable = if (i == lc.cur) (measure or !lc.stale) else measure;
             if (usable and (!in_multicol or (i == lc.cur and !lc.stale)) and std.meta.eql(rec.key, key) and (if (around) |*fa| fa.matches(rec.floats) else true)) break rec;
-        } else if (!lc.stale and (around == null or around.?.n == 0) and lc.recs[lc.cur].floats == null and sameLayoutAtWidth(b, &lc.recs[lc.cur], key)) blk: {
+        } else if (!lc.stale and (around == null or around.?.n == 0) and lc.recs[lc.cur].floats == null and sameLayoutAtWidth(b, lc.recs[lc.cur], key)) blk: {
             // (The record holds for the new width too.)
-            if (!measure) @constCast(lc).recs[lc.cur].key.width = key.width;
-            break :blk &lc.recs[lc.cur];
+            if (!measure) lc.recs[lc.cur].key.width = key.width;
+            break :blk lc.recs[lc.cur];
         } else null;
         if (found) |rec| {
             // (A cell's content moved back within it: not kept in place.)
@@ -2590,7 +2587,7 @@ fn gridKeptContentHeight(b: *Box, rec: *const LayRecord, key: LayKey, cb_h: ?LU)
 /// subtree holds.
 fn resizeKept(ctx: *Ctx, b: *Box, lc: *LayCache, key: LayKey) Allocator.Error!?FlowResult {
     if (lc.n == 0 or lc.stale) return null;
-    const rec = lc.recs[lc.cur];
+    const rec = lc.recs[lc.cur].*;
     if (rec.floats != null or rec.table != null) return null;
     if (std.meta.eql(rec.key, key)) return null;
     var k = rec.key;

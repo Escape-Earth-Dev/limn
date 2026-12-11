@@ -44,6 +44,13 @@ pub const QualifiedRule = struct {
     prelude: []const ComponentValue,
     decls: []const Declaration,
     rules: []const Rule,
+    /// The source text of the block's declarations, parsed when needed
+    /// (decls and rules are then empty): style rules of a sheet's rule
+    /// lists whose block has no nested block (see tokenizer.lazyBlockEnd).
+    lazy: ?[]const u8 = null,
+    /// The prelude's source text, when it reads as a selector as the
+    /// prelude serialized would (see Parser.sourceText).
+    prelude_text: ?[]const u8 = null,
 };
 
 pub const AtRule = struct {
@@ -51,6 +58,10 @@ pub const AtRule = struct {
     prelude: []const ComponentValue,
     /// The `{}` block (null for statement at-rules like @import).
     block: ?[]const ComponentValue,
+    /// The rules in the block of a conditional group rule (@media,
+    /// @supports, @layer, @container, @starting-style) of a sheet's rule
+    /// lists, parsed as a rule list where they are (block is then empty).
+    rules: ?[]const Rule = null,
 };
 
 pub const Rule = union(enum) {
@@ -65,8 +76,24 @@ pub fn parseStylesheet(arena: Allocator, text: []const u8) ![]const Rule {
     const tmp: Allocator = if (text.len >= 4096) std.heap.page_allocator else arena;
     var list: std.ArrayList(Token) = .empty;
     defer if (text.len >= 4096) list.deinit(tmp);
-    try tok.Tokenizer.allInto(arena, tmp, &list, text);
-    var p: Parser = .{ .arena = arena, .toks = list.items };
+    // Where each token starts in the text (for the source text of style
+    // rules' selectors).
+    var pos: std.ArrayList(u32) = .empty;
+    defer if (text.len >= 4096) pos.deinit(tmp);
+    var t = tok.Tokenizer.init(arena, try tok.preprocess(arena, text));
+    // The contents of blocks without nested blocks are left as text
+    // (lazy_block tokens): style rules keep it for later, other blocks are
+    // tokenized when read (Parser.lazyTokens).
+    t.lazy = true;
+    try list.ensureTotalCapacity(tmp, text.len / 8 + 1);
+    try pos.ensureTotalCapacity(tmp, text.len / 8 + 1);
+    while (true) {
+        const tk = try t.next();
+        if (tk == .eof) break;
+        try list.append(tmp, tk);
+        try pos.append(tmp, @intCast(t.start));
+    }
+    var p: Parser = .{ .arena = arena, .toks = list.items, .pos = pos.items, .src = t.s };
     return p.ruleList(true);
 }
 
@@ -79,6 +106,19 @@ pub fn parseDeclarationList(arena: Allocator, text: []const u8) !struct { decls:
     var rules: std.ArrayList(Rule) = .empty;
     try p.blockContents(&decls, &rules);
     return .{ .decls = decls.items, .rules = rules.items };
+}
+
+/// Parses the declarations of a lazy block (QualifiedRule.lazy): what
+/// they hold goes in `arena`, the tokens in `tmp` (freed by the caller).
+pub fn parseLazyDeclarations(arena: Allocator, tmp: Allocator, body: []const u8) ![]const Declaration {
+    var list: std.ArrayList(Token) = .empty;
+    defer list.deinit(tmp);
+    try tok.Tokenizer.allPreprocessed(arena, tmp, &list, body);
+    var p: Parser = .{ .arena = arena, .toks = list.items };
+    var decls: std.ArrayList(Declaration) = .empty;
+    var rules: std.ArrayList(Rule) = .empty;
+    try p.blockContents(&decls, &rules);
+    return decls.items;
 }
 
 /// Parses a list of component values (e.g. a property value).
@@ -144,6 +184,59 @@ const Parser = struct {
     toks: []const Token,
     i: usize = 0,
     depth: usize = 0,
+    /// Where each token starts in `src` (tokens of a sheet's text).
+    pos: ?[]const u32 = null,
+    src: []const u8 = "",
+
+    /// A parser of the tokens from `start` to `end`.
+    fn subParser(p: *const Parser, start: usize, end: usize) Parser {
+        return .{ .arena = p.arena, .toks = p.toks[start..end], .pos = if (p.pos) |ps| ps[start..end] else null, .src = p.src };
+    }
+
+    /// The source text of the tokens from `start` up to (without) `end`,
+    /// when it parses as a selector as the tokens serialized would: no
+    /// comments or escapes (the tokens leave out or rewrite them) and
+    /// whitespace runs made single spaces (null otherwise).
+    fn sourceText(p: *const Parser, start: usize, end: usize) Allocator.Error!?[]const u8 {
+        const ps = p.pos orelse return null;
+        if (end <= start or end >= p.toks.len) return null;
+        for (p.toks[start..end]) |t| switch (t) {
+            .bad_string, .bad_url => return null,
+            else => {},
+        };
+        var s = p.src[ps[start]..ps[end]];
+        s = std.mem.trimEnd(u8, s, " \t\n");
+        s = std.mem.trimStart(u8, s, " \t\n");
+        if (std.mem.indexOfScalar(u8, s, '\\') != null or std.mem.indexOf(u8, s, "/*") != null) return null;
+        // (Spaces, tabs and newlines: whitespace tokens, serialized as one
+        // space; in strings they are kept, so strings with them aren't
+        // read here.)
+        var multi = false;
+        var k: usize = 0;
+        while (k < s.len) : (k += 1) switch (s[k]) {
+            '\t', '\n' => multi = true,
+            ' ' => if (k + 1 < s.len and (s[k + 1] == ' ' or s[k + 1] == '\t' or s[k + 1] == '\n')) {
+                multi = true;
+            },
+            else => {},
+        };
+        if (!multi) return s;
+        if (std.mem.indexOfAny(u8, s, "\"'") != null) return null;
+        const out = try p.arena.alloc(u8, s.len);
+        var n: usize = 0;
+        k = 0;
+        while (k < s.len) {
+            if (tok.isWs(s[k])) {
+                while (k < s.len and tok.isWs(s[k])) k += 1;
+                out[n] = ' ';
+            } else {
+                out[n] = s[k];
+                k += 1;
+            }
+            n += 1;
+        }
+        return out[0..n];
+    }
 
     fn atEnd(p: *const Parser) bool {
         return p.i >= p.toks.len;
@@ -161,6 +254,10 @@ const Parser = struct {
 
     fn ruleList(p: *Parser, top_level: bool) Allocator.Error![]const Rule {
         var rules: std.ArrayList(Rule) = .empty;
+        // (Room for them at once, as many as blocks and `;` at this level:
+        // a list grown one by one leaves each smaller copy of itself in the
+        // arena.)
+        try rules.ensureTotalCapacityPrecise(p.arena, p.countRuleEnds());
         while (!p.atEnd()) {
             const t = p.peek();
             switch (t) {
@@ -172,7 +269,7 @@ const Parser = struct {
                     }
                     if (try p.qualifiedRule(false)) |r| try rules.append(p.arena, .{ .qualified = r });
                 },
-                .at_keyword => try rules.append(p.arena, .{ .at = try p.atRule() }),
+                .at_keyword => try rules.append(p.arena, .{ .at = try p.atRule(false) }),
                 else => {
                     if (try p.qualifiedRule(false)) |r| try rules.append(p.arena, .{ .qualified = r });
                 },
@@ -181,7 +278,24 @@ const Parser = struct {
         return rules.items;
     }
 
-    fn atRule(p: *Parser) Allocator.Error!AtRule {
+    /// The tokens of a lazy block's text (it was left as text because it
+    /// has no nested block: the tokens are the ones its source gives).
+    fn lazyTokens(p: *Parser, body: []const u8) Allocator.Error![]const Token {
+        var list: std.ArrayList(Token) = .empty;
+        try tok.Tokenizer.allPreprocessed(p.arena, p.arena, &list, body);
+        return list.items;
+    }
+
+    /// `@name { <rule-list> }` (the conditional group rules the stylesheet
+    /// compiler reads as rule lists).
+    fn groupRule(name: []const u8) bool {
+        const eq = std.ascii.eqlIgnoreCase;
+        return eq(name, "media") or eq(name, "supports") or eq(name, "layer") or eq(name, "container") or eq(name, "starting-style");
+    }
+
+    /// `nested`: in a declaration list (where conditional group rules hold
+    /// declarations).
+    fn atRule(p: *Parser, nested: bool) Allocator.Error!AtRule {
         const name = p.take().at_keyword;
         var prelude: std.ArrayList(ComponentValue) = .empty;
         while (true) {
@@ -194,6 +308,16 @@ const Parser = struct {
                 },
                 .lbrace => {
                     _ = p.take();
+                    // The rules of a group rule are read where they are,
+                    // as a rule list (the same tokens as the block's items
+                    // made into a list again), so that their style rules
+                    // can be lazy.
+                    if (!nested and groupRule(name) and p.peek() != .lazy_block) if (p.blockEnd()) |end| {
+                        var sub = p.subParser(p.i, end);
+                        const rules = try sub.ruleList(false);
+                        p.i = @min(end + 1, p.toks.len);
+                        return .{ .name = name, .prelude = trimWs(prelude.items), .block = &.{}, .rules = rules };
+                    };
                     const items = try p.blockItems(.rbrace);
                     return .{ .name = name, .prelude = trimWs(prelude.items), .block = items };
                 },
@@ -205,7 +329,13 @@ const Parser = struct {
     /// Consumes a qualified rule. `nested`: inside a declaration block, where
     /// a `;` ends the (invalid) rule.
     fn qualifiedRule(p: *Parser, nested: bool) Allocator.Error!?QualifiedRule {
+        const start = p.i;
         var prelude: std.ArrayList(ComponentValue) = .empty;
+        // A rule of a rule list whose selector is read from its source
+        // text: its prelude isn't made into component values.
+        if (!nested and p.pos != null) if (p.preludeEnd()) |k| if (try p.sourceText(start, k) != null) {
+            p.i = k;
+        };
         try prelude.ensureTotalCapacityPrecise(p.arena, p.countUntil(.lbrace, if (nested) .semicolon else .lbrace));
         while (true) {
             const t = p.peek();
@@ -226,24 +356,36 @@ const Parser = struct {
                     try prelude.append(p.arena, try p.componentValue());
                 },
                 .lbrace => {
+                    const text = try p.sourceText(start, p.i);
                     _ = p.take();
                     var decls: std.ArrayList(Declaration) = .empty;
                     var rules: std.ArrayList(Rule) = .empty;
+                    if (p.peek() == .lazy_block) {
+                        const body = p.take().lazy_block;
+                        if (p.peek() == .rbrace) _ = p.take();
+                        // A style rule of a rule list: its declarations are
+                        // parsed when it first matches. (A nested rule's are
+                        // parsed with its parent's.)
+                        if (!nested) return .{ .prelude = trimWs(prelude.items), .prelude_text = text, .decls = &.{}, .rules = &.{}, .lazy = body };
+                        var sub: Parser = .{ .arena = p.arena, .toks = try p.lazyTokens(body) };
+                        try sub.blockContents(&decls, &rules);
+                        return .{ .prelude = trimWs(prelude.items), .prelude_text = text, .decls = decls.items, .rules = rules.items };
+                    }
                     // The block's tokens are read as declarations and rules
                     // where they are (not made into component values and
                     // back into tokens first, which gives the same tokens).
                     if (p.blockEnd()) |end| {
-                        var sub: Parser = .{ .arena = p.arena, .toks = p.toks[p.i..end] };
+                        var sub = p.subParser(p.i, end);
                         try sub.blockContents(&decls, &rules);
                         p.i = @min(end + 1, p.toks.len);
-                        return .{ .prelude = trimWs(prelude.items), .decls = decls.items, .rules = rules.items };
+                        return .{ .prelude = trimWs(prelude.items), .prelude_text = text, .decls = decls.items, .rules = rules.items };
                     }
                     const items = try p.blockItems(.rbrace);
                     var flat: std.ArrayList(Token) = .empty;
                     try flatten(p.arena, items, &flat);
                     var sub: Parser = .{ .arena = p.arena, .toks = flat.items };
                     try sub.blockContents(&decls, &rules);
-                    return .{ .prelude = trimWs(prelude.items), .decls = decls.items, .rules = rules.items };
+                    return .{ .prelude = trimWs(prelude.items), .prelude_text = text, .decls = decls.items, .rules = rules.items };
                 },
                 else => try prelude.append(p.arena, try p.componentValue()),
             }
@@ -297,6 +439,63 @@ const Parser = struct {
         return p.toks.len;
     }
 
+    /// How many `{` and `;` follow outside blocks and functions (as many
+    /// as rules at most; paired as countUntil() pairs them, an estimate
+    /// past deep nesting).
+    fn countRuleEnds(p: *const Parser) usize {
+        const Tag = std.meta.Tag(Token);
+        var stack: [32]Tag = undefined;
+        var n: usize = 0;
+        var count: usize = 0;
+        var j = p.i;
+        while (j < p.toks.len) : (j += 1) {
+            const tag: Tag = p.toks[j];
+            if (n == 0 and (tag == .lbrace or tag == .semicolon)) count += 1;
+            const close: Tag = switch (tag) {
+                .lbrace => .rbrace,
+                .lbracket => .rbracket,
+                .lparen, .function => .rparen,
+                .rbrace, .rbracket, .rparen => {
+                    if (n > 0 and tag == stack[n - 1]) n -= 1;
+                    continue;
+                },
+                else => continue,
+            };
+            if (n == stack.len) break;
+            stack[n] = close;
+            n += 1;
+        }
+        return count;
+    }
+
+    /// The index of the `{` that ends the prelude of a qualified rule of a
+    /// rule list starting here (outside blocks and functions, paired as
+    /// countUntil() pairs them); null at the end or past deep nesting.
+    fn preludeEnd(p: *const Parser) ?usize {
+        const Tag = std.meta.Tag(Token);
+        var stack: [32]Tag = undefined;
+        var n: usize = 0;
+        var j = p.i;
+        while (j < p.toks.len) : (j += 1) {
+            const tag: Tag = p.toks[j];
+            if (n == 0 and tag == .lbrace) return j;
+            const close: Tag = switch (tag) {
+                .lbrace => .rbrace,
+                .lbracket => .rbracket,
+                .lparen, .function => .rparen,
+                .rbrace, .rbracket, .rparen => {
+                    if (n > 0 and tag == stack[n - 1]) n -= 1;
+                    continue;
+                },
+                else => continue,
+            };
+            if (n == stack.len) return null;
+            stack[n] = close;
+            n += 1;
+        }
+        return null;
+    }
+
     /// How many component values follow up to a `stop` token outside blocks
     /// and functions (or the end): the room a list of them needs (a list
     /// grown one by one is copied again and again). An estimate past deep
@@ -332,6 +531,11 @@ const Parser = struct {
 
     fn blockItems(p: *Parser, close: std.meta.Tag(Token)) Allocator.Error![]const ComponentValue {
         var items: std.ArrayList(ComponentValue) = .empty;
+        if (close == .rbrace and p.peek() == .lazy_block) {
+            // The block's text, as component values.
+            var sub: Parser = .{ .arena = p.arena, .toks = try p.lazyTokens(p.take().lazy_block), .depth = p.depth };
+            while (!sub.atEnd()) try items.append(p.arena, try sub.componentValue());
+        }
         while (true) {
             const t = p.peek();
             if (t == .eof) break;
@@ -376,7 +580,7 @@ const Parser = struct {
             const t = p.peek();
             switch (t) {
                 .whitespace, .semicolon => _ = p.take(),
-                .at_keyword => try rules.append(p.arena, .{ .at = try p.atRule() }),
+                .at_keyword => try rules.append(p.arena, .{ .at = try p.atRule(true) }),
                 .ident => {
                     // Try a declaration; if it fails, it may be a nested rule
                     // (e.g. `div:hover {}`).
@@ -572,6 +776,7 @@ pub fn serializeToken(w: *std.Io.Writer, t: Token) std.Io.Writer.Error!void {
         .lbrace => try w.writeByte('{'),
         .rbrace => try w.writeByte('}'),
         .eof => {},
+        .lazy_block => |s| try w.writeAll(s),
     }
 }
 

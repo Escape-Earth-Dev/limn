@@ -564,6 +564,7 @@ const Parser = struct {
         const el = try p.doc.createElement(t.tag, ns, local_name);
         const e = &el.data.element;
         const a = p.doc.allocator();
+        try e.attributes.ensureTotalCapacityPrecise(a, t.attributes.len);
         for (t.attributes) |attr| {
             var out: dom.Attribute = .{ .name = attr.name, .value = attr.value };
             if (ns == .svg) out.name = svgAttributeName(attr.name);
@@ -733,6 +734,10 @@ const Parser = struct {
             before = null;
         };
         parent.insertBefore(node, before);
+        // (What follows is for <option> and <selectedcontent> elements in
+        // what was inserted: nothing to do for a node without children,
+        // as the parser's mostly are.)
+        if (node.first_child == null and !node.isHtml(.option) and !node.isHtml(.selectedcontent)) return;
         // Insertion steps.
         var it: ?*Node = node;
         while (it) |n| : (it = n.nextInTree(node)) {

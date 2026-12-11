@@ -6,6 +6,7 @@
 const std = @import("std");
 const Allocator = std.mem.Allocator;
 const utf8 = @import("utf8.zig");
+const ChunkArena = @import("chunk_arena.zig").ChunkArena;
 pub const Tag = @import("html/tag.zig").Tag;
 
 pub const Namespace = enum {
@@ -313,7 +314,7 @@ pub const Node = struct {
 };
 
 pub const Document = struct {
-    arena: std.heap.ArenaAllocator,
+    arena: ChunkArena,
     node: Node,
     mode: QuirksMode = .no_quirks,
     /// The id of the next node created (Node.id).
@@ -322,6 +323,10 @@ pub const Document = struct {
     forms: std.ArrayListUnmanaged(*FormState) = .empty,
     /// The top layer, bottom first.
     top_layer: std.ArrayListUnmanaged(TopLayerEntry) = .empty,
+    /// The HTML <style> and <link> elements made in the document (in the
+    /// tree or not): style sheets are looked for in the tree only when
+    /// there is more than one (style.documentStylesheets).
+    sheet_elements: std.ArrayListUnmanaged(*Node) = .empty,
 
     /// Why an element is in the top layer (null: it isn't).
     pub fn topLayerKind(doc: *const Document, n: *const Node) ?TopLayerKind {
@@ -340,13 +345,14 @@ pub const Document = struct {
     }
 
     pub fn destroy(doc: *Document) void {
-        const gpa = doc.arena.child_allocator;
+        const gpa = doc.arena.child;
         for (doc.forms.items) |f| {
             if (f.value) |*val| val.deinit(gpa);
             if (f.value_at_focus) |vf| gpa.free(vf);
         }
         doc.forms.deinit(gpa);
         doc.top_layer.deinit(gpa);
+        doc.sheet_elements.deinit(gpa);
         doc.arena.deinit();
         gpa.destroy(doc);
     }
@@ -358,7 +364,7 @@ pub const Document = struct {
     /// The heap allocator behind the document (for memory that is freed
     /// before the document is: form values).
     pub fn heap(doc: *Document) Allocator {
-        return doc.arena.child_allocator;
+        return doc.arena.child;
     }
 
     /// The form state of an element (made on first use).
@@ -403,11 +409,15 @@ pub const Document = struct {
     }
 
     pub fn createElement(doc: *Document, tag: Tag, ns: Namespace, local_name: []const u8) !*Node {
-        return doc.newNode(.{ .element = .{
+        // (A known tag's name is the static one, not a copy.)
+        const known = tag != .unknown and std.mem.eql(u8, @tagName(tag), local_name);
+        const n = try doc.newNode(.{ .element = .{
             .tag = tag,
             .namespace = ns,
-            .local_name = try doc.allocator().dupe(u8, local_name),
+            .local_name = if (known) @tagName(tag) else try doc.allocator().dupe(u8, local_name),
         } });
+        if (ns == .html and (tag == .style or tag == .link)) try doc.sheet_elements.append(doc.heap(), n);
+        return n;
     }
 
     /// (Text set from outside the parser is made valid UTF-8, as the parser

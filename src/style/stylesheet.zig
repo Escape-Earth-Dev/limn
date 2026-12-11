@@ -13,8 +13,13 @@ const media = @import("../css/media.zig");
 const numeric = @import("../css/numeric.zig");
 const url_mod = @import("../css/url.zig");
 const v = @import("../css/values.zig");
+const ChunkArena = @import("../chunk_arena.zig").ChunkArena;
 
 pub const Origin = enum(u2) { user_agent, author };
+
+/// Memory profiling (limn memstat --alloc-sheets): wraps the allocator
+/// author sheets are parsed with.
+pub var debug_wrap: ?*const fn (Allocator) Allocator = null;
 
 pub const Rule = struct {
     selectors: []const selector.Complex,
@@ -112,7 +117,7 @@ pub const ParseOptions = struct {
 };
 
 pub const Stylesheet = struct {
-    arena: std.heap.ArenaAllocator,
+    arena: ChunkArena,
     rules: []Rule = &.{},
     /// Cascade layer names (dotted), in order of first appearance.
     layers: [][]const u8 = &.{},
@@ -123,14 +128,25 @@ pub const Stylesheet = struct {
     /// The cascade's selector index of the sheet when built with it (the
     /// user-agent sheet, shared by every document).
     index: ?*const anyopaque = null,
+    /// Where the blocks of rules parsed when they first match go (see
+    /// LazyBlock; null when there are none).
+    lazy: ?*LazyArena = null,
 
     pub fn parse(gpa: Allocator, text: []const u8, opts: ParseOptions) !Stylesheet {
         var sheet: Stylesheet = .{ .arena = .init(gpa) };
         errdefer sheet.arena.deinit();
-        const a = sheet.arena.allocator();
+        const a = if (debug_wrap) |w| w(sheet.arena.allocator()) else sheet.arena.allocator();
+        // (Not in the sheet's arena: the sheet is moved when returned.)
+        const lz = try gpa.create(LazyArena);
+        lz.* = .{ .arena = .init(gpa) };
+        sheet.lazy = lz;
+        errdefer {
+            lz.arena.deinit();
+            gpa.destroy(lz);
+        }
         var o = opts;
         o.base_url = try a.dupe(u8, opts.base_url);
-        var c: Compiler = .{ .a = a, .opts = o };
+        var c: Compiler = .{ .a = a, .opts = o, .lazy = lz };
         var ctx: Context = .{};
         if (opts.media_text) |mt| {
             const m = try a.create(media.MediaList);
@@ -163,6 +179,11 @@ pub const Stylesheet = struct {
     }
 
     pub fn deinit(s: *Stylesheet) void {
+        if (s.lazy) |lz| {
+            const gpa = lz.arena.child;
+            lz.arena.deinit();
+            gpa.destroy(lz);
+        }
         s.arena.deinit();
     }
 
@@ -172,6 +193,38 @@ pub const Stylesheet = struct {
         const blk = try arena.create(props.Block);
         blk.* = try compileBlock(arena, r.decls, .{ .base_url = base_url });
         return blk;
+    }
+};
+
+/// Where the lazily parsed blocks of a sheet go (thread-safe: the
+/// parallel cascade parses blocks as they match).
+pub const LazyArena = struct {
+    arena: ChunkArena,
+};
+
+/// A style rule's declarations, parsed when the rule first matches an
+/// element: most rules of a large sheet match nothing. Blink does the same
+/// (CSSLazyParsingState: a style rule without nested rules keeps the
+/// offset of its block in the sheet's text, CSSLazyPropertyParserImpl
+/// parses it when the rule's properties are first asked for).
+const LazyBlock = struct {
+    lazy: props.Block.Lazy = .{ .parse = parseLazy },
+    sheet: *LazyArena,
+    /// The block's contents in the sheet's (preprocessed) text.
+    body: []const u8,
+    opts: *const ParseOptions,
+
+    fn parseLazy(l: *props.Block.Lazy, out: *props.Block) void {
+        const lb: *LazyBlock = @fieldParentPtr("lazy", l);
+        const a = lb.sheet.arena.allocator();
+        var sfa = std.heap.stackFallback(16 * 1024, lb.sheet.arena.child);
+        const tmp = sfa.get();
+        // (On failure the block is left empty.)
+        const decls = parser.parseLazyDeclarations(a, tmp, lb.body) catch return;
+        const b = compileBlock(a, decls, lb.opts.*) catch return;
+        out.decls = b.decls;
+        out.customs = b.customs;
+        out.any_important = b.any_important;
     }
 };
 
@@ -206,6 +259,18 @@ fn compileBlock(a: Allocator, decls: []const parser.Declaration, opts: ParseOpti
     return .{ .decls = out.items, .customs = customs.items, .any_important = important };
 }
 
+/// The qualified rules of a rule list and of the group rules in it.
+fn countStyleRules(rules: []const parser.Rule) usize {
+    var n: usize = 0;
+    for (rules) |r| switch (r) {
+        .qualified => n += 1,
+        .at => |at| if (at.rules) |inner| {
+            n += countStyleRules(inner);
+        },
+    };
+    return n;
+}
+
 const Context = struct {
     media: []const *const media.MediaList = &.{},
     containers: []const *const media.ContainerQuery = &.{},
@@ -228,6 +293,10 @@ const Compiler = struct {
     font_faces: std.ArrayList(FontFace) = .empty,
     properties: std.ArrayList(RegisteredProperty) = .empty,
     counter_styles: std.ArrayList(CounterStyle) = .empty,
+    /// Style rule blocks are parsed when they first match (null: now).
+    lazy: ?*LazyArena = null,
+    /// The options lazy blocks are parsed with (for the current base URL).
+    lazy_opts: ?*const ParseOptions = null,
     anon_layers: u32 = 0,
     order: u32 = 0,
     /// @namespace declarations of the sheet being compiled.
@@ -240,6 +309,9 @@ const Compiler = struct {
         // Tokens reference the source text: keep a copy alive with the sheet.
         const text = try c.a.dupe(u8, text_in);
         const rules = try parser.parseStylesheet(c.a, text);
+        // (Room for the style rules at once: a list grown one by one leaves
+        // each smaller copy of itself in the arena.)
+        try c.rules.ensureUnusedCapacity(c.a, countStyleRules(rules));
         const saved = c.opts.base_url;
         c.opts.base_url = base_url;
         // @namespace applies to the declaring sheet only.
@@ -303,12 +375,29 @@ const Compiler = struct {
     }
 
     fn addStyleRule(c: *Compiler, q: parser.QualifiedRule, ctx: Context) anyerror!void {
-        var aw: std.Io.Writer.Allocating = .init(c.a);
-        try parser.serialize(&aw.writer, q.prelude);
-        const sel = selector.parseListOpts(c.a, aw.written(), .{ .nest_parent = ctx.nest_parent, .ua = c.opts.ua, .namespaces = c.namespaces.items, .scope_mode = ctx.scope_mode }) catch return;
+        // (The selector's source text when it is what the tokens would
+        // serialize to.)
+        const text = q.prelude_text orelse blk: {
+            var aw: std.Io.Writer.Allocating = .init(c.a);
+            try parser.serialize(&aw.writer, q.prelude);
+            break :blk aw.written();
+        };
+        const sel = selector.parseListOpts(c.a, text, .{ .nest_parent = ctx.nest_parent, .ua = c.opts.ua, .namespaces = c.namespaces.items, .scope_mode = ctx.scope_mode }) catch return;
         if (sel.len == 0) return;
         const blk = try c.a.create(props.Block);
-        blk.* = try compileBlock(c.a, q.decls, c.opts);
+        if (q.lazy) |body| {
+            if (c.lazy) |lz| {
+                // Parsed when it first matches.
+                if (c.lazy_opts == null or c.lazy_opts.?.base_url.ptr != c.opts.base_url.ptr or c.lazy_opts.?.base_url.len != c.opts.base_url.len) {
+                    const o = try c.a.create(ParseOptions);
+                    o.* = c.opts;
+                    c.lazy_opts = o;
+                }
+                const lb = try c.a.create(LazyBlock);
+                lb.* = .{ .sheet = lz, .body = body, .opts = c.lazy_opts.? };
+                blk.* = .{ .lazy = &lb.lazy };
+            } else blk.* = try compileBlock(c.a, try parser.parseLazyDeclarations(c.a, c.a, body), c.opts);
+        } else blk.* = try compileBlock(c.a, q.decls, c.opts);
         try c.pushRule(sel, blk, ctx);
         if (q.rules.len > 0) {
             var nctx = ctx;
@@ -319,7 +408,9 @@ const Compiler = struct {
     }
 
     fn pushRule(c: *Compiler, sel: []const selector.Complex, blk: *const props.Block, ctx: Context) !void {
-        if (blk.isEmpty()) return;
+        // (A lazy block is kept: one whose declarations turn out to be
+        // invalid matches and adds nothing, see Cascader.matchRules.)
+        if (blk.lazy == null and blk.isEmpty()) return;
         var has_pseudo = false;
         for (sel) |s| if (s.pseudoElement() != .none) {
             has_pseudo = true;
@@ -415,11 +506,11 @@ const Compiler = struct {
             const block = at.block orelse return;
             const m = try c.a.create(media.MediaList);
             m.* = try media.parseMediaList(c.a, at.prelude);
-            try c.addRules(try parser.parseRuleListItems(c.a, block), try c.withMedia(ctx, m), depth, false);
+            try c.addRules(at.rules orelse try parser.parseRuleListItems(c.a, block), try c.withMedia(ctx, m), depth, false);
         } else if (eq(name, "supports")) {
             const block = at.block orelse return;
             if (!c.supports(at.prelude)) return;
-            try c.addRules(try parser.parseRuleListItems(c.a, block), ctx, depth, false);
+            try c.addRules(at.rules orelse try parser.parseRuleListItems(c.a, block), ctx, depth, false);
         } else if (eq(name, "layer")) {
             if (at.block) |block| {
                 const ln = try c.layerName(ctx, at.prelude) orelse blk: {
@@ -429,7 +520,7 @@ const Compiler = struct {
                 var nctx = ctx;
                 nctx.layer = try c.layerIndex(ln);
                 nctx.layer_prefix = ln;
-                try c.addRules(try parser.parseRuleListItems(c.a, block), nctx, depth, false);
+                try c.addRules(at.rules orelse try parser.parseRuleListItems(c.a, block), nctx, depth, false);
             } else {
                 // @layer a, b.c;
                 for (try parser.splitCommas(c.a, at.prelude)) |part| {
@@ -449,12 +540,12 @@ const Compiler = struct {
             @memcpy(list[0..ctx.containers.len], ctx.containers);
             list[ctx.containers.len] = cp;
             nctx.containers = list;
-            try c.addRules(try parser.parseRuleListItems(c.a, block), nctx, depth, false);
+            try c.addRules(at.rules orelse try parser.parseRuleListItems(c.a, block), nctx, depth, false);
         } else if (eq(name, "starting-style")) {
             const block = at.block orelse return;
             var nctx = ctx;
             nctx.starting_style = true;
-            try c.addRules(try parser.parseRuleListItems(c.a, block), nctx, depth, false);
+            try c.addRules(at.rules orelse try parser.parseRuleListItems(c.a, block), nctx, depth, false);
         } else if (eq(name, "scope")) {
             const block = at.block orelse return;
             // `@scope [(<root>)]? [to (<limit>)]?`
@@ -771,4 +862,28 @@ test "compile stylesheet" {
     try std.testing.expectEqual(@as(usize, 1), sheet.keyframes.len);
     try std.testing.expectEqual(@as(usize, 2), sheet.keyframes[0].frames.len);
     try std.testing.expectEqualStrings("css/foo.woff2", sheet.font_faces[0].sources[0].url.?);
+}
+
+test "lazy blocks" {
+    var sheet = try Stylesheet.parse(std.testing.allocator,
+        \\a { color: red; margin: 1px 2px }
+        \\@media (min-width: 1px) { b { color: var(--x) } c { bogus: 1 } }
+        \\d { color: blue; &:hover { color: green } }
+    , .{});
+    defer sheet.deinit();
+    // (The block of c is kept until it is parsed: it matches and adds
+    // nothing.)
+    try std.testing.expectEqual(@as(usize, 5), sheet.rules.len);
+    const a = sheet.rules[0].block;
+    try std.testing.expect(a.lazy != null);
+    a.ensure();
+    try std.testing.expectEqual(@as(usize, 5), a.decls.len);
+    sheet.rules[1].block.ensure();
+    try std.testing.expectEqual(@as(usize, 1), sheet.rules[1].block.decls.len);
+    try std.testing.expect(sheet.rules[1].block.decls[0].value == .unparsed);
+    sheet.rules[2].block.ensure();
+    try std.testing.expect(sheet.rules[2].block.isEmpty());
+    // A block with nested rules is parsed at once.
+    try std.testing.expect(sheet.rules[3].block.lazy == null);
+    try std.testing.expectEqual(@as(usize, 1), sheet.rules[3].block.decls.len);
 }

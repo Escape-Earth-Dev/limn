@@ -1047,6 +1047,32 @@ fn memStat(init: std.process.Init, args: []const [:0]const u8) !void {
         inline for (std.meta.fields(lib.layout.Box)) |fld| std.debug.print("BOXFIELD {d} {s} @{d}\n", .{ @sizeOf(fld.type), fld.name, @offsetOf(lib.layout.Box, fld.name) });
     };
     std.debug.print("nodes {d}, elements {d}; sizeof Node {d}, Box {d}, ComputedStyle {d}, Fragment {d}\n", .{ nodes, elements, @sizeOf(lib.dom.Node), @sizeOf(lib.layout.Box), @sizeOf(lib.style.ComputedStyle), @sizeOf(lib.layout.inline_layout.Fragment) });
+    {
+        var rules: usize = 0;
+        var sheet_bytes: usize = 0;
+        for (page.author) |*s| {
+            rules += s.rules.len;
+            sheet_bytes += s.arena.queryCapacity();
+        }
+        std.debug.print("author sheets: {d} rules, {d:.1} MB in arenas\n", .{ rules, mb(sheet_bytes) });
+    }
+    for (args[3..]) |arg| if (std.mem.eql(u8, arg, "--alloc-sheets")) {
+        // The author sheets parsed again, their allocations by caller.
+        const SheetWrap = struct {
+            var prof: @import("sampler.zig").AllocProfile = undefined;
+            fn wrap(a: std.mem.Allocator) std.mem.Allocator {
+                prof.child = a;
+                return prof.allocator();
+            }
+        };
+        SheetWrap.prof = .{ .child = gpa, .gpa = gpa };
+        lib.style.stylesheet.debug_wrap = &SheetWrap.wrap;
+        const again = try lib.style.documentStylesheets(gpa, page.doc, page.loader(), "");
+        lib.style.stylesheet.debug_wrap = null;
+        for (again) |*s| s.deinit();
+        gpa.free(again);
+        SheetWrap.prof.report();
+    };
     var style_prof: @import("sampler.zig").AllocProfile = .{ .child = gpa, .gpa = gpa };
     const Wrap = struct {
         var prof: *@import("sampler.zig").AllocProfile = undefined;
@@ -1064,6 +1090,13 @@ fn memStat(init: std.process.Init, args: []const [:0]const u8) !void {
     var styles = try lib.style.computeDocumentWithContainers(gpa, page.scratch.allocator(), page.doc, page.sheets, .{ .viewport_width = width, .viewport_height = 900, .text = fonts.backend(), .state = page.state(), .io = if (serial) null else io }, fonts.backend(), null);
     defer styles.deinit();
     const ws1 = privateWorkingSetMb();
+    {
+        var lazy_bytes: usize = 0;
+        for (page.author) |*s| if (s.lazy) |lz| {
+            lazy_bytes += lz.arena.queryCapacity();
+        };
+        std.debug.print("author sheets: {d:.1} MB of blocks parsed when they first matched\n", .{mb(lazy_bytes)});
+    }
     if (lib.style.cascade.debug_wrap != null) {
         lib.style.cascade.debug_wrap = null;
         style_prof.report();

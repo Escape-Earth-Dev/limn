@@ -544,6 +544,30 @@ pub const Block = struct {
     /// False when no declaration (custom ones included) is !important
     /// (blocks built elsewhere may say true without having any).
     any_important: bool = true,
+    /// Declarations not parsed yet: a style sheet's rule parses its block
+    /// when it first matches an element (see stylesheet.LazyBlock).
+    lazy: ?*Lazy = null,
+
+    pub const Lazy = struct {
+        /// 0: not parsed, 1: being parsed (by another thread), 2: parsed.
+        state: std.atomic.Value(u8) = .init(0),
+        parse: *const fn (lazy: *Lazy, out: *Block) void,
+    };
+
+    /// Parses the declarations if they haven't been (thread-safe: one
+    /// thread parses, the others wait for it).
+    pub inline fn ensure(b: *const Block) void {
+        if (b.lazy) |l| if (l.state.load(.acquire) != 2) ensureSlow(l, @constCast(b));
+    }
+
+    fn ensureSlow(l: *Lazy, b: *Block) void {
+        if (l.state.cmpxchgStrong(0, 1, .acquire, .acquire) == null) {
+            l.parse(l, b);
+            l.state.store(2, .release);
+            return;
+        }
+        while (l.state.load(.acquire) != 2) std.atomic.spinLoopHint();
+    }
 
     pub fn isEmpty(b: Block) bool {
         return b.decls.len == 0 and b.customs.len == 0;

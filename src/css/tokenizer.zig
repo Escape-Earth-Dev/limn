@@ -41,6 +41,10 @@ pub const Token = union(enum) {
     lbrace,
     rbrace,
     eof,
+    /// The source text of a `{}` block's contents left untokenized (between
+    /// the `{` and `}` tokens around it; only from `allInto` with `lazy`,
+    /// see `lazyBlockEnd`).
+    lazy_block: []const u8,
 
     pub fn isDelim(t: Token, c: u21) bool {
         return t == .delim and t.delim == c;
@@ -85,6 +89,13 @@ pub const Tokenizer = struct {
     arena: Allocator,
     s: []const u8,
     i: usize = 0,
+    /// Give the contents of `{}` blocks that lazyBlockEnd() can delimit as
+    /// one `lazy_block` token after the `{`.
+    lazy: bool = false,
+    /// The end of the lazy block that follows the `{` just returned.
+    lazy_end: ?usize = null,
+    /// Where the token next() returned last starts (past comments).
+    start: usize = 0,
 
     pub fn init(arena: Allocator, preprocessed: []const u8) Tokenizer {
         return .{ .arena = arena, .s = preprocessed };
@@ -105,6 +116,17 @@ pub const Tokenizer = struct {
         // (Room for the tokens of dense text at once: a list grown step by
         // step is copied again and again.)
         try list.ensureTotalCapacity(list_gpa, input.len / 2 + 1);
+        while (true) {
+            const tok = try t.next();
+            if (tok == .eof) break;
+            try list.append(list_gpa, tok);
+        }
+    }
+
+    /// Tokenizes text that is already preprocessed (a lazy block's).
+    pub fn allPreprocessed(arena: Allocator, list_gpa: Allocator, list: *std.ArrayList(Token), s: []const u8) !void {
+        var t = Tokenizer.init(arena, s);
+        try list.ensureTotalCapacity(list_gpa, s.len / 2 + 1);
         while (true) {
             const tok = try t.next();
             if (tok == .eof) break;
@@ -149,6 +171,13 @@ pub const Tokenizer = struct {
     }
 
     pub fn next(t: *Tokenizer) Allocator.Error!Token {
+        if (t.lazy_end) |end| {
+            t.lazy_end = null;
+            t.start = t.i;
+            const body = t.s[t.i..end];
+            t.i = end;
+            return .{ .lazy_block = body };
+        }
         // Comments.
         while (t.i + 1 < t.s.len and t.s[t.i] == '/' and t.s[t.i + 1] == '*') {
             if (std.mem.indexOfPos(u8, t.s, t.i + 2, "*/")) |end| {
@@ -157,6 +186,7 @@ pub const Tokenizer = struct {
                 t.i = t.s.len;
             }
         }
+        t.start = t.i;
         if (t.atEof()) return .eof;
         const c = t.cur();
         switch (c) {
@@ -239,6 +269,7 @@ pub const Tokenizer = struct {
             },
             '{' => {
                 _ = t.advance();
+                if (t.lazy) t.lazy_end = lazyBlockEnd(t.s, t.i);
                 return .lbrace;
             },
             '}' => {
@@ -429,6 +460,92 @@ pub const Tokenizer = struct {
     }
 };
 
+/// The index of the `}` that closes the `{}` block whose contents start at
+/// `start` in preprocessed text, found with a scan of the bytes instead of
+/// the tokens (as Blink's FindLengthOfDeclarationList does), when that is
+/// certain to be the `}` token that closes it: the contents hold no `{`,
+/// `@` or escape, their parentheses and brackets pair up (at most 30
+/// deep) and strings, comments and unquoted url()s end before it. Null
+/// otherwise, and for contents that are only whitespace.
+pub fn lazyBlockEnd(s: []const u8, start: usize) ?usize {
+    const V = @Vector(16, u8);
+    var i = start;
+    // Open parentheses (bit 0) and brackets (bit 1), innermost last.
+    var stack: u64 = 0;
+    var depth: u6 = 0;
+    var content = false;
+    while (i < s.len) {
+        // Past the bytes that mean nothing here, 16 at a time.
+        while (i + 16 <= s.len) {
+            const x: V = s[i..][0..16].*;
+            const special = (x == @as(V, @splat('}'))) | (x == @as(V, @splat('{'))) |
+                (x == @as(V, @splat('('))) | (x == @as(V, @splat(')'))) |
+                (x == @as(V, @splat('['))) | (x == @as(V, @splat(']'))) |
+                (x == @as(V, @splat('"'))) | (x == @as(V, @splat('\''))) |
+                (x == @as(V, @splat('/'))) | (x == @as(V, @splat('\\'))) |
+                (x == @as(V, @splat('@')));
+            if (@reduce(.Or, special)) break;
+            if (!content) {
+                const ws = (x == @as(V, @splat(' '))) | (x == @as(V, @splat('\n'))) | (x == @as(V, @splat('\t')));
+                if (!@reduce(.And, ws)) content = true;
+            }
+            i += 16;
+        }
+        if (i >= s.len) break;
+        const c = s[i];
+        switch (c) {
+            '}' => return if (depth == 0 and content) i else null,
+            '{', '@', '\\' => return null,
+            '(', '[' => {
+                if (depth == 30) return null;
+                if (c == '(' and i >= start + 3 and std.ascii.eqlIgnoreCase(s[i - 3 .. i], "url") and
+                    (i == start + 3 or !(isNameCp(s[i - 4]) or s[i - 4] == '#' or s[i - 4] == '@')))
+                {
+                    // url(: a url token unless a string follows.
+                    var j = i + 1;
+                    while (j < s.len and isWs(s[j])) j += 1;
+                    if (j >= s.len) return null;
+                    if (s[j] != '"' and s[j] != '\'') {
+                        while (j < s.len and s[j] != ')') : (j += 1) switch (s[j]) {
+                            '"', '\'', '(', '\\', '{', '}' => return null,
+                            else => {},
+                        };
+                        if (j >= s.len) return null;
+                        content = true;
+                        i = j + 1;
+                        continue;
+                    }
+                }
+                stack = (stack << 1) | @intFromBool(c == '[');
+                depth += 1;
+            },
+            ')', ']' => {
+                if (depth == 0 or (stack & 1) != @intFromBool(c == ']')) return null;
+                stack >>= 1;
+                depth -= 1;
+            },
+            '"', '\'' => {
+                var j = i + 1;
+                while (j < s.len and s[j] != c) : (j += 1) switch (s[j]) {
+                    '\n', '\\' => return null,
+                    else => {},
+                };
+                if (j >= s.len) return null;
+                i = j;
+            },
+            '/' => if (i + 1 < s.len and s[i + 1] == '*') {
+                const end = std.mem.indexOfPos(u8, s, i + 2, "*/") orelse return null;
+                i = end + 2;
+                continue;
+            },
+            else => {},
+        }
+        if (!isWs(c)) content = true;
+        i += 1;
+    }
+    return null;
+}
+
 fn appendCp(a: Allocator, out: *std.ArrayList(u8), c: u21) !void {
     var buf: [4]u8 = undefined;
     const n = std.unicode.utf8Encode(c, &buf) catch {
@@ -543,4 +660,27 @@ test "tokenize" {
         dim_ok = true;
     };
     try std.testing.expect(dim_ok);
+}
+
+test "lazy block end" {
+    const end = struct {
+        fn f(s: []const u8) ?usize {
+            return lazyBlockEnd(s, 0);
+        }
+    }.f;
+    try std.testing.expectEqual(@as(?usize, 10), end("color: red} x"));
+    try std.testing.expectEqual(@as(?usize, 30), end("b: url(a.b) c(d) [e] \"}\" /*}*/}"));
+    try std.testing.expectEqual(@as(?usize, null), end("b: url(a}b) }"));
+    try std.testing.expectEqual(@as(?usize, 21), end("background:url(a.png)}"));
+    try std.testing.expectEqual(@as(?usize, null), end("  \n }"));
+    try std.testing.expectEqual(@as(?usize, null), end("a { b } }"));
+    try std.testing.expectEqual(@as(?usize, null), end("content: \"\\}\" }"));
+    try std.testing.expectEqual(@as(?usize, null), end("a: (b } c) }"));
+    try std.testing.expectEqual(@as(?usize, null), end("a: [b) }"));
+    try std.testing.expectEqual(@as(?usize, null), end("@media x }"));
+    try std.testing.expectEqual(@as(?usize, null), end("a: b /* } "));
+    // `x-url(` is a function: its parentheses pair as usual.
+    try std.testing.expectEqual(@as(?usize, 11), end("a: x-url(b)}"));
+    // Long runs (the 16-byte scan).
+    try std.testing.expectEqual(@as(?usize, 39), end("padding:0 0 0 0;margin:1px 2px 3px 4px;}"));
 }
