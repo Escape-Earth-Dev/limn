@@ -48,12 +48,11 @@ pub fn progress(s: *const ComputedStyle, i: usize, time: f64) ?Progress {
     const direction = at(v.AnimationDirection, s.rare.animation_direction, i, .normal);
     const active_duration = if (duration == 0) 0 else duration * iterations;
     const local = time;
-    var active: f64 = undefined;
+    var active: f64 = 0;
     var before = false;
     var after = false;
     if (local < delay) {
         if (fill != .backwards and fill != .both) return null;
-        active = 0;
         before = true;
     } else if (local >= delay + active_duration) {
         if (fill != .forwards and fill != .both) return null;
@@ -83,10 +82,10 @@ pub fn progress(s: *const ComputedStyle, i: usize, time: f64) ?Progress {
 // ----------------------------------------------------------------------
 // Interpolation
 
-const C = v.computed;
-const TransformList = []const v.TransformFnT(C);
+const TransformFn = v.TransformFnT(v.computed);
+const TransformList = []const TransformFn;
 
-pub const Composite = v.AnimationComposition;
+const Composite = v.AnimationComposition;
 
 /// Interpolates computed values: numbers, lengths, colors, transform lists,
 /// shadows, and structs/arrays/optionals of those; other types switch
@@ -131,7 +130,7 @@ pub fn interp(comptime T: type, a: T, b: T, t: f64, al: Allocator) Allocator.Err
             return if (t < 0.5) a else b;
         },
         .array => |arr| {
-            var out: T = undefined;
+            var out: T = a;
             for (0..arr.len) |k| out[k] = try interp(arr.child, a[k], b[k], t, al);
             return out;
         },
@@ -146,7 +145,7 @@ pub fn interp(comptime T: type, a: T, b: T, t: f64, al: Allocator) Allocator.Err
 }
 
 /// Identity arguments for a transform function (for `none` <-> list).
-fn identityFn(f: v.TransformFnT(C)) v.TransformFnT(C) {
+fn identityFn(f: TransformFn) TransformFn {
     var out = f;
     out.lps = .{ v.LP.zero, v.LP.zero, v.LP.zero };
     switch (f.op) {
@@ -157,7 +156,7 @@ fn identityFn(f: v.TransformFnT(C)) v.TransformFnT(C) {
             out.nums = f.nums;
             out.nums[3] = 0;
         },
-        else => out.nums = @splat(0),
+        .translate, .translate_x, .translate_y, .translate_z, .translate3d, .rotate, .rotate_x, .rotate_y, .rotate_z, .skew, .skew_x, .skew_y, .perspective => out.nums = @splat(0),
     }
     out.persp = null;
     return out;
@@ -167,17 +166,17 @@ fn interpTransforms(a: TransformList, b: TransformList, t: f64, al: Allocator) A
     var la = a;
     var lb = b;
     if (la.len == 0 and lb.len > 0) {
-        const ids = try al.alloc(v.TransformFnT(C), lb.len);
+        const ids = try al.alloc(TransformFn, lb.len);
         for (lb, 0..) |f, k| ids[k] = identityFn(f);
         la = ids;
     } else if (lb.len == 0 and la.len > 0) {
-        const ids = try al.alloc(v.TransformFnT(C), la.len);
+        const ids = try al.alloc(TransformFn, la.len);
         for (la, 0..) |f, k| ids[k] = identityFn(f);
         lb = ids;
     }
     if (la.len != lb.len) return if (t < 0.5) a else b;
     for (la, lb) |fa, fb| if (fa.op != fb.op) return if (t < 0.5) a else b;
-    const out = try al.alloc(v.TransformFnT(C), la.len);
+    const out = try al.alloc(TransformFn, la.len);
     const tf: f32 = @floatCast(t);
     for (la, lb, 0..) |fa, fb, k| {
         var f = fa;
@@ -200,7 +199,7 @@ pub fn compose(comptime T: type, underlying: T, value: T, mode: Composite, al: A
                 same = false;
             };
             if (same) {
-                const out = try al.alloc(v.TransformFnT(C), value.len);
+                const out = try al.alloc(TransformFn, value.len);
                 for (underlying, value, 0..) |x, y, k| {
                     var f = y;
                     for (0..3) |j| f.lps[j] = addLP(x.lps[j], y.lps[j]);
@@ -209,7 +208,7 @@ pub fn compose(comptime T: type, underlying: T, value: T, mode: Composite, al: A
                 return out;
             }
         }
-        const out = try al.alloc(v.TransformFnT(C), underlying.len + value.len);
+        const out = try al.alloc(TransformFn, underlying.len + value.len);
         @memcpy(out[0..underlying.len], underlying);
         @memcpy(out[underlying.len..], value);
         return out;

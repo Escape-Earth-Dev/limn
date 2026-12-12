@@ -766,9 +766,9 @@ cascades and a full layout (2.6 ms of `d1`'s 2.9 ms style stage).
   wrapping column flexbox, a box with an aspect ratio whose height layout
   makes definite (percentage heights, positioned insets) or, for the
   dropped children, `::first-line`/`::first-letter` boxes; then the
-  layout is complete (`layout.zig: trimForMeasure`). The left-out contents
+  layout is complete (`measure.zig: trimForMeasure`). The left-out contents
   aren't even built as boxes: their counter and quote effects are applied
-  (`box.zig: skipChildren`, the same traversal as `buildChildren`) and
+  (`box_element.zig: skipChildren`, the same traversal as `buildChildren`) and
   their floats noted. The trimmed layout runs on one thread (it is small).
 - Grid items in columns whose sizes don't follow from contents (a fixed
   minimum, a fixed or flexible maximum; placed in the explicit grid, row

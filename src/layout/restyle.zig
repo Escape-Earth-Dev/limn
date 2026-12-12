@@ -14,7 +14,10 @@ const cascade = @import("../style/cascade.zig");
 const diff = @import("../style/diff.zig");
 const ComputedStyle = @import("../style/computed.zig").ComputedStyle;
 
-/// Debugging: print why an update isn't paint-only.
+const log = std.log.scoped(.restyle);
+
+/// Debugging: log why an update isn't paint-only.
+// zlinter-disable-next-line no_global_vars - debug knob the harness (interbench) sets for the whole process
 pub var debug_why = false;
 
 const pseudo_fields = .{ "before", "after", "marker", "placeholder", "first_line", "first_letter", "selection", "file_selector_button", "details_content", "backdrop" };
@@ -97,6 +100,7 @@ const Checker = struct {
         const os = c.old.get(n) orelse return null;
         const ns = c.new.get(n) orelse return null;
         @setEvalBranchQuota(100000);
+        // zlinter-disable-next-line no_undefined - a large style filled by fillMarkerStyle/fillAnonymousStyle before it is read
         var tmp: ComputedStyle = undefined;
         if (b.kind == .marker) {
             box_mod.Builder.fillMarkerStyle(a, &tmp, os, op.marker) catch return null;
@@ -118,21 +122,13 @@ const Checker = struct {
 /// differ from `old` to `new` in paint-only ways at most: none decides
 /// layout, or which boxes there are.
 pub fn paintOnlyChanges(old: *const cascade.Styles, new: *const cascade.Styles, changed: []const *Node) bool {
-    var c: Checker = .{ .gpa = undefined, .old = old, .new = new };
+    // compute() does not allocate: only changeOf() caches through gpa.
+    var c: Checker = .{ .gpa = std.mem.Allocator.failing, .old = old, .new = new };
     for (changed) |n| if (c.compute(n) == .layout) {
-        if (debug_why) std.debug.print("  list update: layout change at <{s}>\n", .{if (n.asElement()) |e| e.local_name else "#"});
+        if (debug_why) log.info("  list update: layout change at <{s}>", .{if (n.asElement()) |e| e.local_name else "#"});
         return false;
     };
     return true;
-}
-
-/// Points the boxes of `result` (laid out with `old`) at `new` if all
-/// differences are paint-only and no box uses a derived copy of a changed
-/// style. `changed`: the elements whose styles differ, when known (only
-/// their boxes are visited). Returns the number of boxes updated, or null
-/// (and changes nothing) when a new layout is needed.
-pub fn applyPaintOnly(gpa: std.mem.Allocator, result: *layout.LayoutResult, old: *const cascade.Styles, new: *const cascade.Styles, changed: ?[]const *Node) !?usize {
-    return applyPaintOnlyBoxes(gpa, result, old, new, changed, null);
 }
 
 /// applyPaintOnly(), appending the updated boxes to `boxes_out` (for
@@ -148,7 +144,7 @@ pub fn applyPaintOnlyBoxes(gpa: std.mem.Allocator, result: *layout.LayoutResult,
     defer quiet.deinit(gpa);
     if (changed) |list| {
         for (list) |n| if (try c.changeOf(n) == .layout) {
-            if (debug_why) std.debug.print("  paint-only: layout change at <{s}>\n", .{n.asElement().?.local_name});
+            if (debug_why) log.info("  paint-only: layout change at <{s}>", .{n.asElement().?.local_name});
             return null;
         };
         for (list) |n| {
@@ -163,24 +159,24 @@ pub fn applyPaintOnlyBoxes(gpa: std.mem.Allocator, result: *layout.LayoutResult,
             if (ch != .paint) continue;
             // ::first-line styles are derived during layout.
             if (n.id < result.first_line_sources.len and result.first_line_sources[n.id]) {
-                if (debug_why) std.debug.print("  paint-only: first-line at <{s}>\n", .{n.asElement().?.local_name});
+                if (debug_why) log.info("  paint-only: first-line at <{s}>", .{n.asElement().?.local_name});
                 return null;
             }
             var next = result.source_heads.get(n);
             while (next) |b| : (next = b.next_same_source) {
                 const rs = c.replacement(b, n) orelse {
                     if (debug_why) {
-                        std.debug.print("  paint-only: no replacement for a {s} box (anonymous {}) of <{s}>: box style is old {}, new {}; box {*} old {*} new {*}\n", .{ @tagName(b.kind), b.anonymous, n.asElement().?.local_name, b.style == @as(*const ComputedStyle, c.old.get(n).?), b.style == @as(*const ComputedStyle, c.new.get(n).?), b.style, c.old.get(n).?, c.new.get(n).? });
+                        log.info("  paint-only: no replacement for a {s} box (anonymous {}) of <{s}>: box style is old {}, new {}; box {*} old {*} new {*}", .{ @tagName(b.kind), b.anonymous, n.asElement().?.local_name, b.style == @as(*const ComputedStyle, c.old.get(n).?), b.style == @as(*const ComputedStyle, c.new.get(n).?), b.style, c.old.get(n).?, c.new.get(n).? });
                         const os = c.old.get(n).?;
                         @setEvalBranchQuota(1000000);
                         inline for (std.meta.fields(ComputedStyle)) |fld| {
-                            if (!diff.deepEql(fld.type, @field(b.style.*, fld.name), @field(os.*, fld.name))) std.debug.print("    box vs old differ: {s}\n", .{fld.name});
+                            if (!diff.deepEql(fld.type, @field(b.style.*, fld.name), @field(os.*, fld.name))) log.info("    box vs old differ: {s}", .{fld.name});
                         }
                     }
                     return null;
                 };
                 if (b.first_line_style != null or b.ext().label_style != null or b.ext().button_style != null) {
-                    if (debug_why) std.debug.print("  paint-only: derived style in a box of <{s}>\n", .{n.asElement().?.local_name});
+                    if (debug_why) log.info("  paint-only: derived style in a box of <{s}>", .{n.asElement().?.local_name});
                     return null;
                 }
                 try updates.append(gpa, .{ .b = b, .s = rs });

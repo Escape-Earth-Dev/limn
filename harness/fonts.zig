@@ -10,8 +10,8 @@ pub const Face = tx.Face;
 
 /// The engine with the Windows system fonts (`io` reads files that can't
 /// be mapped).
-pub fn init(gpa: std.mem.Allocator, io: std.Io) Fonts {
-    const l = gpa.create(WinLoader) catch @panic("out of memory");
+pub fn init(gpa: std.mem.Allocator, io: std.Io) std.mem.Allocator.Error!Fonts {
+    const l = try gpa.create(WinLoader);
     l.* = .{ .gpa = gpa, .io = io };
     return Fonts.init(gpa, &tx.windows.profile, .{ .ptr = l, .load = WinLoader.load, .free = WinLoader.free });
 }
@@ -33,7 +33,7 @@ const WinLoader = struct {
 
     fn load(ptr: ?*anyopaque, name: []const u8) ?[]const u8 {
         const l: *WinLoader = @ptrCast(@alignCast(ptr.?));
-        const path = std.fs.path.join(l.gpa, &.{ l.dir, name }) catch return null;
+        const path = std.Io.Dir.path.join(l.gpa, &.{ l.dir, name }) catch return null;
         defer l.gpa.free(path);
         if (mapFile(l.gpa, path)) |d| return d;
         const d = std.Io.Dir.cwd().readFileAlloc(l.io, path, l.gpa, .limited(64 << 20)) catch return null;
@@ -63,21 +63,22 @@ fn mapFile(gpa: std.mem.Allocator, path: []const u8) ?[]u8 {
     if (@import("builtin").os.tag != .windows) return null;
     const wpath = std.unicode.utf8ToUtf16LeAllocZ(gpa, path) catch return null;
     defer gpa.free(wpath);
-    const GENERIC_READ = 0x80000000;
-    const FILE_SHARE_READ = 0x1;
-    const OPEN_EXISTING = 3;
-    // (Read-only: a copy-on-write view is charged to the commit limit in
-    // full; the font data is never written.)
-    const PAGE_READONLY = 0x02;
-    const FILE_MAP_READ = 0x4;
-    const file = CreateFileW(wpath.ptr, GENERIC_READ, FILE_SHARE_READ, null, OPEN_EXISTING, 0, null);
+    // GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING
+    const generic_read = 0x80000000;
+    const file_share_read = 0x1;
+    const open_existing = 3;
+    // PAGE_READONLY, FILE_MAP_READ. (Read-only: a copy-on-write view is
+    // charged to the commit limit in full; the font data is never written.)
+    const page_readonly = 0x02;
+    const file_map_read = 0x4;
+    const file = CreateFileW(wpath.ptr, generic_read, file_share_read, null, open_existing, 0, null);
     if (file == win.INVALID_HANDLE_VALUE) return null;
     defer _ = CloseHandle(file);
     var size: i64 = 0;
     if (GetFileSizeEx(file, &size) == .FALSE or size <= 0) return null;
-    const mapping = CreateFileMappingW(file, null, PAGE_READONLY, 0, 0, null) orelse return null;
+    const mapping = CreateFileMappingW(file, null, page_readonly, 0, 0, null) orelse return null;
     defer _ = CloseHandle(mapping);
-    const p = MapViewOfFile(mapping, FILE_MAP_READ, 0, 0, 0) orelse return null;
+    const p = MapViewOfFile(mapping, file_map_read, 0, 0, 0) orelse return null;
     return p[0..@intCast(size)];
 }
 

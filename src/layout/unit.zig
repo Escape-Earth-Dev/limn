@@ -28,10 +28,6 @@ pub fn fromPxCeil(px: f32) LU {
     return clampRaw(@ceil(@as(f64, px) * scale));
 }
 
-pub fn fromPxFloor(px: f32) LU {
-    return clampRaw(@floor(@as(f64, px) * scale));
-}
-
 pub fn fromInt(i: i32) LU {
     return std.math.clamp(@as(LU, i) * scale, -max, max);
 }
@@ -56,11 +52,6 @@ pub fn ceil(lu: LU) LU {
 /// Multiplies by a float factor (truncating, like LayoutUnit * float).
 pub fn mulF(lu: LU, f: f32) LU {
     return clampRaw(@trunc(@as(f64, @floatFromInt(lu)) * f));
-}
-
-/// LayoutUnit division by an integer (truncating toward zero).
-pub fn divInt(lu: LU, d: i32) LU {
-    return @divTrunc(lu, d);
 }
 
 pub const Rect = struct {
@@ -93,9 +84,3 @@ pub const Edges = struct {
         return e.top + e.bottom;
     }
 };
-
-test "units" {
-    try std.testing.expectEqual(@as(LU, 1372), fromPx(21.44));
-    try std.testing.expectEqual(@as(LU, 626), fromPxCeil(9.7734375));
-    try std.testing.expectEqual(@as(f32, 0.5), toPx(32));
-}

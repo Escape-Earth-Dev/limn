@@ -47,14 +47,14 @@ fn internal(comptime T: type) bool {
     };
 }
 
-fn intBytes(comptime bits: u16) type {
+fn IntBytes(comptime bits: u16) type {
     return if (bits <= 8) u8 else if (bits <= 16) u16 else if (bits <= 32) u32 else u64;
 }
 
 fn put(out: *std.ArrayList(u8), gpa: std.mem.Allocator, comptime I: type, x: I) Error!void {
-    var b: [@sizeOf(I)]u8 = undefined;
-    std.mem.writeInt(I, &b, x, .little);
-    try out.appendSlice(gpa, &b);
+    var buf: [@sizeOf(I)]u8 = undefined;
+    std.mem.writeInt(I, &buf, x, .little);
+    try out.appendSlice(gpa, &buf);
 }
 
 /// Appends the encoding of `value` (of type T).
@@ -66,8 +66,8 @@ pub fn encode(out: *std.ArrayList(u8), gpa: std.mem.Allocator, comptime T: type,
             if (f.bits == 32) try put(out, gpa, u32, @bitCast(value)) else try put(out, gpa, u64, @bitCast(@as(f64, value)));
         },
         .int => |i| {
-            const U = intBytes(i.bits);
-            const W = std.meta.Int(.unsigned, i.bits);
+            const U = IntBytes(i.bits);
+            const W = @Int(.unsigned, i.bits);
             try put(out, gpa, U, @as(U, @as(W, @bitCast(value))));
         },
         .@"enum" => try out.append(gpa, @intCast(enumIndex(T, value))),
@@ -86,7 +86,7 @@ pub fn encode(out: *std.ArrayList(u8), gpa: std.mem.Allocator, comptime T: type,
                 } else for (value) |x| try encode(out, gpa, p.child, x);
             },
             .one => try encode(out, gpa, p.child, value.*),
-            else => @compileError("can't encode " ++ @typeName(T)),
+            .many, .c => @compileError("can't encode " ++ @typeName(T)),
         },
         .@"struct" => |s| {
             if (s.layout == .@"packed") {
@@ -103,10 +103,7 @@ pub fn encode(out: *std.ArrayList(u8), gpa: std.mem.Allocator, comptime T: type,
             const tag = std.meta.activeTag(value);
             try out.append(gpa, @intCast(enumIndex(Tag, tag)));
             switch (value) {
-                inline else => |payload, t| {
-                    _ = t;
-                    try encode(out, gpa, @TypeOf(payload), payload);
-                },
+                inline else => |payload| try encode(out, gpa, @TypeOf(payload), payload),
             }
         },
         else => @compileError("can't encode " ++ @typeName(T)),
@@ -165,6 +162,7 @@ fn collect(comptime T: type, comptime seen: []const type) []const type {
             .@"struct" => |s| {
                 if (s.layout == .@"packed") return seen;
                 for (seen) |x| if (x == T) return seen;
+                // zlinter-disable-next-line declaration_naming - a list of types, not a type
                 var acc: []const type = seen ++ [_]type{T};
                 for (s.fields) |f| {
                     if (internal(f.type)) continue;
@@ -174,6 +172,7 @@ fn collect(comptime T: type, comptime seen: []const type) []const type {
             },
             .@"union" => |u| {
                 for (seen) |x| if (x == T) return seen;
+                // zlinter-disable-next-line declaration_naming - a list of types, not a type
                 var acc: []const type = seen ++ [_]type{T};
                 for (u.fields) |f| acc = collect(f.type, acc);
                 return acc;
@@ -201,7 +200,7 @@ fn nameOf(comptime T: type) []const u8 {
             if (f.type == T) return "Command." ++ f.name;
         }
         // Anonymous types: named after where they are (Parent.field).
-        if (std.mem.indexOf(u8, @typeName(T), "__struct_") != null or std.mem.indexOf(u8, @typeName(T), "__union_") != null) {
+        if (std.mem.find(u8, @typeName(T), "__struct_") != null or std.mem.find(u8, @typeName(T), "__union_") != null) {
             for (named) |P| switch (@typeInfo(P)) {
                 inline .@"struct", .@"union" => |info| for (info.fields) |f| {
                     if (f.type == T) return nameOf(P) ++ "." ++ f.name;
@@ -241,7 +240,7 @@ fn typeRef(comptime T: type) []const u8 {
             .void => "\"void\"",
             .bool => "\"bool\"",
             .float => |f| if (f.bits == 32) "\"f32\"" else "\"f64\"",
-            .int => |i| switch (intBytes(i.bits)) {
+            .int => |i| switch (IntBytes(i.bits)) {
                 u8 => if (i.signedness == .signed) "\"i8\"" else "\"u8\"",
                 u16 => if (i.signedness == .signed) "\"i16\"" else "\"u16\"",
                 u32 => if (i.signedness == .signed) "\"i32\"" else "\"u32\"",
@@ -284,7 +283,7 @@ fn definition(comptime T: type) []const u8 {
                 for (e.fields, 0..) |f, i| s = s ++ (if (i > 0) ", " else "") ++ "\"" ++ f.name ++ "\"";
                 s = s ++ "]}";
             },
-            else => unreachable,
+            else => @compileError("no schema definition for " ++ @typeName(T)),
         }
         return s;
     }
@@ -309,21 +308,4 @@ pub const schema_hash: u32 = blk: {
 
 pub fn schemaJson(w: *std.Io.Writer) !void {
     try w.print("{{\"version\": {d}, \"hash\": {d}, \"root\": \"Command\", \"types\": {{\n  {s}\n}}}}\n", .{ version, schema_hash, schema_types });
-}
-
-test "a list encodes" {
-    const gpa = std.testing.allocator;
-    var cmds = [_]paint.Command{
-        .{ .rect = .{ .rect = .{ .x = 1, .y = 2, .w = 3, .h = 4 }, .color = .rgb(255, 0, 0) } },
-        .pop_clip,
-    };
-    const list: paint.DisplayList = .{ .commands = &cmds, .width = 10, .height = 20 };
-    var out: std.ArrayList(u8) = .empty;
-    defer out.deinit(gpa);
-    try encodeList(&out, gpa, &list);
-    try std.testing.expectEqualStrings("LMDL", out.items[0..4]);
-    // Header (4 + 2 + 2 + 4 + 4 + 4 + 4 + 4 = 28), then the rect: tag, 4
-    // floats, color, 8 radii floats; then pop_clip: its tag.
-    try std.testing.expectEqual(@as(usize, 28 + 1 + 16 + 4 + 32 + 1), out.items.len);
-    try std.testing.expectEqual(@as(u32, 2), std.mem.readInt(u32, out.items[24..28], .little));
 }

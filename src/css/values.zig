@@ -11,7 +11,73 @@ const color_mod = @import("color.zig");
 
 pub const Numeric = numeric.Numeric;
 pub const CssColor = color_mod.CssColor;
-pub const ColorSpec = color_mod.Spec;
+const ColorSpec = color_mod.Spec;
+
+// The values of the files split off from this one, so `values.X` names them all.
+const values_text = @import("values_text.zig");
+const values_graphics = @import("values_graphics.zig");
+const values_anim = @import("values_anim.zig");
+pub const VerticalAlign = values_text.VerticalAlign;
+pub const ComputedVerticalAlign = values_text.ComputedVerticalAlign;
+pub const LineHeight = values_text.LineHeight;
+pub const ComputedLineHeight = values_text.ComputedLineHeight;
+pub const FontSize = values_text.FontSize;
+pub const FontWeight = values_text.FontWeight;
+pub const TextDecorationLine = values_text.TextDecorationLine;
+pub const UnderlinePosition = values_text.UnderlinePosition;
+pub const TextIndentT = values_text.TextIndentT;
+pub const ComputedTextIndent = values_text.ComputedTextIndent;
+pub const AutoOrLP = values_text.AutoOrLP;
+pub const ThicknessT = values_text.ThicknessT;
+pub const TabSizeT = values_text.TabSizeT;
+pub const TextEdge = values_text.TextEdge;
+pub const TextBoxEdge = values_text.TextBoxEdge;
+pub const ListStyleKeyword = values_text.ListStyleKeyword;
+pub const ListStyleType = values_text.ListStyleType;
+pub const ContentItem = values_text.ContentItem;
+pub const Content = values_text.Content;
+pub const Quotes = values_text.Quotes;
+pub const CounterEntry = values_text.CounterEntry;
+pub const FontSizeAdjust = values_text.FontSizeAdjust;
+pub const AspectRatio = values_text.AspectRatio;
+pub const ColorScheme = values_text.ColorScheme;
+pub const FontVariantNumeric = values_text.FontVariantNumeric;
+pub const FontVariantLigatures = values_text.FontVariantLigatures;
+pub const FeatureTag = values_text.FeatureTag;
+pub const Contain = values_text.Contain;
+pub const IntrinsicSize = values_text.IntrinsicSize;
+pub const Cursor = values_text.Cursor;
+pub const ContainIntrinsic = values_text.ContainIntrinsic;
+pub const PosEdge = values_graphics.PosEdge;
+pub const PosComponentT = values_graphics.PosComponentT;
+pub const PositionT = values_graphics.PositionT;
+pub const BgSizeT = values_graphics.BgSizeT;
+pub const GradientKind = values_graphics.GradientKind;
+pub const RadialShape = values_graphics.RadialShape;
+pub const RadialExtent = values_graphics.RadialExtent;
+pub const ColorStopT = values_graphics.ColorStopT;
+pub const GradientT = values_graphics.GradientT;
+pub const ImageT = values_graphics.ImageT;
+pub const ImageSetT = values_graphics.ImageSetT;
+pub const ImageSetOptionT = values_graphics.ImageSetOptionT;
+pub const ShadowT = values_graphics.ShadowT;
+pub const Shadow = values_graphics.Shadow;
+pub const TransformOp = values_graphics.TransformOp;
+pub const TransformFnT = values_graphics.TransformFnT;
+pub const TranslateT = values_graphics.TranslateT;
+pub const Rotate = values_graphics.Rotate;
+pub const Scale = values_graphics.Scale;
+pub const OriginT = values_graphics.OriginT;
+pub const FilterOp = values_graphics.FilterOp;
+pub const FilterFnT = values_graphics.FilterFnT;
+pub const ShapeRadiusT = values_graphics.ShapeRadiusT;
+pub const BasicShapeT = values_graphics.BasicShapeT;
+pub const ClipPathT = values_graphics.ClipPathT;
+pub const ClipShapeT = values_graphics.ClipShapeT;
+pub const StepPosition = values_anim.StepPosition;
+pub const Easing = values_anim.Easing;
+pub const TransitionProperty = values_anim.TransitionProperty;
+pub const IterationCount = values_anim.IterationCount;
 
 /// An 8-bit sRGB color (what the display list carries).
 pub const Color = packed struct(u32) {
@@ -66,7 +132,7 @@ pub const LP = union(enum) {
         };
     }
 
-    pub fn hasPercent(l: LP) bool {
+    fn hasPercent(l: LP) bool {
         return l != .px;
     }
 };
@@ -87,7 +153,7 @@ pub const ComputedSize = union(enum) {
     /// calc-size(fit-content, size) (UA only; the permission element).
     calc_size_fit_content,
 
-    pub fn isAuto(s: ComputedSize) bool {
+    fn isAuto(s: ComputedSize) bool {
         return s == .auto;
     }
 
@@ -188,14 +254,14 @@ pub const Display = enum {
     pub fn isInlineLevel(d: Display) bool {
         return switch (d) {
             .@"inline", .inline_block, .inline_table, .inline_flex, .inline_grid, .inline_list_item, .ruby, .ruby_text, ._webkit_inline_box => true,
-            else => false,
+            .none, .contents, .block, .flow_root, .list_item, .table, .table_row_group, .table_header_group, .table_footer_group, .table_row, .table_cell, .table_column_group, .table_column, .table_caption, .flex, .grid, ._webkit_box => false,
         };
     }
 
     pub fn isTablePart(d: Display) bool {
         return switch (d) {
             .table_row_group, .table_header_group, .table_footer_group, .table_row, .table_cell, .table_column_group, .table_column, .table_caption => true,
-            else => false,
+            .none, .contents, .block, .@"inline", .inline_block, .flow_root, .list_item, .inline_list_item, .table, .inline_table, .flex, .inline_flex, .grid, .inline_grid, .ruby, .ruby_text, ._webkit_box, ._webkit_inline_box => false,
         };
     }
 
@@ -221,19 +287,19 @@ pub const Display = enum {
             .inline_grid => .grid,
             .inline_list_item => .list_item,
             .table_row_group, .table_header_group, .table_footer_group, .table_row, .table_cell, .table_column_group, .table_column, .table_caption => .block,
-            else => d,
+            .none, .contents, .block, .flow_root, .list_item, .table, .flex, .grid, ._webkit_box => d,
         };
     }
 
     /// The inlinified equivalent (for ruby / math contexts; unused mostly).
-    pub fn inlinify(d: Display) Display {
+    fn inlinify(d: Display) Display {
         return switch (d) {
             .block, .flow_root => .inline_block,
             .table => .inline_table,
             .flex => .inline_flex,
             .grid => .inline_grid,
             .list_item => .inline_list_item,
-            else => d,
+            .none, .contents, .@"inline", .inline_block, .inline_list_item, .inline_table, .table_row_group, .table_header_group, .table_footer_group, .table_row, .table_cell, .table_column_group, .table_column, .table_caption, .inline_flex, .inline_grid, .ruby, .ruby_text, ._webkit_box, ._webkit_inline_box => d,
         };
     }
 };
@@ -251,7 +317,7 @@ pub const Float = enum {
         return switch (f) {
             .inline_start => .left,
             .inline_end => .right,
-            else => f,
+            .none, .left, .right => f,
         };
     }
 };
@@ -267,7 +333,7 @@ pub const Clear = enum {
         return switch (c) {
             .inline_start => .left,
             .inline_end => .right,
-            else => c,
+            .none, .left, .right, .both => c,
         };
     }
 };
@@ -354,7 +420,7 @@ pub const WhiteSpace = enum {
     pub fn collapsesSpaces(ws: WhiteSpace) bool {
         return ws == .normal or ws == .nowrap or ws == .pre_line;
     }
-    pub fn preservesNewlines(ws: WhiteSpace) bool {
+    fn preservesNewlines(ws: WhiteSpace) bool {
         return ws != .normal and ws != .nowrap;
     }
     pub fn wraps(ws: WhiteSpace) bool {
@@ -478,317 +544,6 @@ pub const AnimationPlayState = enum { running, paused };
 pub const AnimationComposition = enum { replace, add, accumulate };
 pub const FillRule = enum { nonzero, evenodd };
 
-// ----------------------------------------------------------------------
-// Structured values
-
-pub const VerticalAlign = union(enum) {
-    baseline,
-    sub,
-    super,
-    top,
-    text_top,
-    middle,
-    /// -webkit-baseline-middle (img align=middle)
-    baseline_middle,
-    bottom,
-    text_bottom,
-    length: Numeric,
-};
-
-pub const ComputedVerticalAlign = union(enum) {
-    baseline,
-    sub,
-    super,
-    top,
-    text_top,
-    middle,
-    /// -webkit-baseline-middle (img align=middle)
-    baseline_middle,
-    bottom,
-    text_bottom,
-    px: f32,
-    percent: f32,
-    calc: *const numeric.Node,
-};
-
-pub const LineHeight = union(enum) {
-    normal,
-    number: Numeric,
-    length: Numeric,
-};
-
-pub const ComputedLineHeight = union(enum) {
-    normal,
-    number: f32,
-    px: f32,
-};
-
-pub const FontSize = union(enum) {
-    length: Numeric,
-    smaller,
-    larger,
-    /// Keyword sizes: xx-small .. xxx-large, indexes 1..8 (medium = 4).
-    keyword: u8,
-    /// `font: -webkit-small-control` size.
-    small_control,
-    /// Generic math size (font-size: math).
-    math,
-};
-
-pub const FontWeight = union(enum) {
-    absolute: f32,
-    bolder,
-    lighter,
-};
-
-pub const TextDecorationLine = packed struct(u8) {
-    underline: bool = false,
-    overline: bool = false,
-    line_through: bool = false,
-    blink: bool = false,
-    spelling_error: bool = false,
-    grammar_error: bool = false,
-    _pad: u2 = 0,
-
-    pub fn any(t: TextDecorationLine) bool {
-        return t.underline or t.overline or t.line_through or t.spelling_error or t.grammar_error;
-    }
-};
-
-pub const UnderlinePosition = packed struct(u8) {
-    from_font: bool = false,
-    under: bool = false,
-    left: bool = false,
-    right: bool = false,
-    _pad: u4 = 0,
-};
-
-pub fn TextIndentT(comptime P: Phase) type {
-    return struct {
-        len: P.LP,
-        hanging: bool = false,
-        each_line: bool = false,
-    };
-}
-
-pub const ComputedTextIndent = struct {
-    len: ComputedSize = .{ .px = 0 },
-    hanging: bool = false,
-    each_line: bool = false,
-};
-
-pub fn AutoOrLP(comptime P: Phase) type {
-    return union(enum) { auto, lp: P.LP };
-}
-
-pub fn ThicknessT(comptime P: Phase) type {
-    return union(enum) { auto, from_font, lp: P.LP };
-}
-
-pub fn TabSizeT(comptime P: Phase) type {
-    return union(enum) { number: P.Num, length: P.Len };
-}
-
-/// Text box edge: `auto` or one/two metrics.
-pub const TextEdge = enum { text, cap, ex, ideographic, ideographic_ink, alphabetic };
-pub const TextBoxEdge = struct {
-    auto: bool = true,
-    over: TextEdge = .text,
-    under: ?TextEdge = null,
-};
-
-pub const ListStyleKeyword = enum {
-    none,
-    disc,
-    circle,
-    square,
-    decimal,
-    decimal_leading_zero,
-    lower_roman,
-    upper_roman,
-    lower_alpha,
-    upper_alpha,
-    lower_latin,
-    upper_latin,
-    lower_greek,
-    lower_armenian,
-    upper_armenian,
-    armenian,
-    georgian,
-    hebrew,
-    hiragana,
-    katakana,
-    hiragana_iroha,
-    katakana_iroha,
-    cjk_decimal,
-    cjk_earthly_branch,
-    cjk_heavenly_stem,
-    cjk_ideographic,
-    disclosure_open,
-    disclosure_closed,
-    arabic_indic,
-    bengali,
-    devanagari,
-    persian,
-    thai,
-};
-
-pub const ListStyleType = union(enum) {
-    keyword: ListStyleKeyword,
-    string: []const u8,
-    /// A @counter-style name (rendered as decimal unless defined).
-    custom: []const u8,
-
-    pub const disc: ListStyleType = .{ .keyword = .disc };
-
-    pub fn isNone(t: ListStyleType) bool {
-        return t == .keyword and t.keyword == .none;
-    }
-
-    pub fn kw(t: ListStyleType) ?ListStyleKeyword {
-        return if (t == .keyword) t.keyword else null;
-    }
-
-    pub fn isSymbol(t: ListStyleType) bool {
-        return switch (t) {
-            .keyword => |k| switch (k) {
-                .disc, .circle, .square, .disclosure_open, .disclosure_closed => true,
-                else => false,
-            },
-            else => false,
-        };
-    }
-
-    pub fn isDisclosure(t: ListStyleType) bool {
-        return t == .keyword and (t.keyword == .disclosure_open or t.keyword == .disclosure_closed);
-    }
-
-    pub fn eql(a: ListStyleType, b: ListStyleType) bool {
-        if (std.meta.activeTag(a) != std.meta.activeTag(b)) return false;
-        return switch (a) {
-            .keyword => |k| k == b.keyword,
-            .string => |s| std.mem.eql(u8, s, b.string),
-            .custom => |s| std.mem.eql(u8, s, b.custom),
-        };
-    }
-};
-
-pub const ContentItem = union(enum) {
-    string: []const u8,
-    url: []const u8,
-    counter: struct { name: []const u8, style: ListStyleType },
-    counters: struct { name: []const u8, sep: []const u8, style: ListStyleType },
-    attr: []const u8,
-    open_quote,
-    close_quote,
-    no_open_quote,
-    no_close_quote,
-};
-
-pub const Content = union(enum) {
-    normal,
-    none,
-    list: struct { items: []const ContentItem, alt: []const ContentItem = &.{} },
-
-    pub fn isQuote(c: Content) bool {
-        if (c != .list) return false;
-        for (c.list.items) |it| switch (it) {
-            .open_quote, .close_quote, .no_open_quote, .no_close_quote => return true,
-            else => {},
-        };
-        return false;
-    }
-};
-
-pub const Quotes = union(enum) {
-    auto,
-    none,
-    pairs: []const [2][]const u8,
-};
-
-pub const CounterEntry = struct {
-    name: []const u8,
-    value: i32,
-    /// counter-reset: reversed(name)
-    reversed: bool = false,
-    /// counter-reset: the value was omitted (reversed counters count down from the item count).
-    implicit: bool = false,
-};
-
-pub const FontSizeAdjust = struct {
-    metric: enum { ex_height, cap_height, ch_width, ic_width, ic_height } = .ex_height,
-    value: f32,
-    /// from-font (resolved against the primary font when computed).
-    from_font: bool = false,
-};
-
-pub const AspectRatio = struct {
-    auto: bool = true,
-    ratio: ?[2]f32 = null,
-};
-
-pub const ColorScheme = struct {
-    light: bool = false,
-    dark: bool = false,
-    only: bool = false,
-    /// Order matters for serialization: dark listed first.
-    dark_first: bool = false,
-
-    pub fn isNormal(c: ColorScheme) bool {
-        return !c.light and !c.dark and !c.only;
-    }
-};
-
-pub const FontVariantNumeric = packed struct(u16) {
-    lining_nums: bool = false,
-    oldstyle_nums: bool = false,
-    proportional_nums: bool = false,
-    tabular_nums: bool = false,
-    diagonal_fractions: bool = false,
-    stacked_fractions: bool = false,
-    ordinal: bool = false,
-    slashed_zero: bool = false,
-    _pad: u8 = 0,
-};
-
-pub const FontVariantLigatures = struct {
-    none: bool = false,
-    /// null = default; true = enabled; false = disabled ("no-…").
-    common: ?bool = null,
-    discretionary: ?bool = null,
-    historical: ?bool = null,
-    contextual: ?bool = null,
-};
-
-pub const FeatureTag = struct { tag: [4]u8, value: f32 };
-
-pub const Contain = packed struct(u8) {
-    size: bool = false,
-    inline_size: bool = false,
-    layout: bool = false,
-    style: bool = false,
-    paint: bool = false,
-    _pad: u3 = 0,
-
-    pub fn isNone(c: Contain) bool {
-        return !c.size and !c.inline_size and !c.layout and !c.style and !c.paint;
-    }
-};
-
-pub const IntrinsicSize = union(enum) {
-    none,
-    length: f32,
-    auto_length: f32,
-    auto_none,
-};
-
-pub const Cursor = struct {
-    images: []const struct { url: []const u8, hotspot: ?[2]f32 } = &.{},
-    keyword: CursorKeyword = .auto,
-};
-
-pub const ContainIntrinsic = IntrinsicSize;
-
 // --- Alignment
 
 pub const AlignKeyword = enum {
@@ -824,241 +579,11 @@ pub const Align = struct {
     first: bool = false,
 };
 
-// --- Background and masks
-
-pub const PosEdge = enum { left, center, right, top, bottom };
-
-pub fn PosComponentT(comptime P: Phase) type {
-    return struct {
-        /// The edge the offset is measured from (left/top = start).
-        edge: PosEdge,
-        offset: P.LP,
-        /// The edge keyword was written explicitly (affects serialization).
-        explicit_edge: bool = false,
-    };
-}
-
-pub fn PositionT(comptime P: Phase) type {
-    return struct {
-        x: PosComponentT(P),
-        y: PosComponentT(P),
-    };
-}
-
-pub fn BgSizeT(comptime P: Phase) type {
-    return union(enum) {
-        cover,
-        contain,
-        explicit: [2]AutoOrLP(P),
-    };
-}
-
-// --- Images and gradients
-
-pub const GradientKind = enum { linear, radial, conic };
-pub const RadialShape = enum { circle, ellipse };
-pub const RadialExtent = enum { closest_side, closest_corner, farthest_side, farthest_corner };
-
-pub fn ColorStopT(comptime P: Phase) type {
-    return struct {
-        /// null for a color hint (interpolation midpoint).
-        color: ?P.Color,
-        /// Position (percent/length; angles for conic as degrees in `px`).
-        pos: ?P.LP = null,
-        /// Second position (`red 10% 20%` is two stops).
-        pos2: ?P.LP = null,
-    };
-}
-
-pub fn GradientT(comptime P: Phase) type {
-    return struct {
-        kind: GradientKind,
-        repeating: bool = false,
-        /// linear: angle in degrees (to-side forms resolved later unless corner).
-        angle: f32 = 180,
-        /// linear: `to top right` corner form (resolved with the box aspect ratio).
-        to_corner: ?[2]PosEdge = null,
-        /// The direction was written as a keyword side (`to left`).
-        to_side: bool = false,
-        /// The gradient line direction was specified at all.
-        has_direction: bool = false,
-        radial_shape: RadialShape = .ellipse,
-        radial_extent: RadialExtent = .farthest_corner,
-        /// Explicit radial size: radius (circle) or radii (ellipse).
-        radial_size: ?[2]P.LP = null,
-        shape_explicit: bool = false,
-        position: ?PositionT(P) = null,
-        conic_from: f32 = 0,
-        interpolation: color_mod.Space = .srgb,
-        hue: color_mod.HueMethod = .shorter,
-        /// The interpolation method was written explicitly.
-        has_interpolation: bool = false,
-        stops: []const ColorStopT(P),
-    };
-}
-
-pub fn ImageT(comptime P: Phase) type {
-    return union(enum) {
-        none,
-        /// URL as written (resolved against the stylesheet's base URL at parse time).
-        url: []const u8,
-        gradient: *const GradientT(P),
-        /// image-set(): the candidates, and the one chosen for a 1x display.
-        image_set: *const ImageSetT(P),
-
-        /// The image to use (an image-set()'s chosen candidate).
-        pub fn resolved(img: @This()) @This() {
-            return switch (img) {
-                .image_set => |s| s.options[s.chosen].image,
-                else => img,
-            };
-        }
-    };
-}
-
-pub fn ImageSetT(comptime P: Phase) type {
-    return struct {
-        options: []const ImageSetOptionT(P),
-        chosen: usize = 0,
-    };
-}
-
-pub fn ImageSetOptionT(comptime P: Phase) type {
-    return struct {
-        image: ImageT(P),
-        /// Resolution in dppx.
-        res: f32 = 1,
-    };
-}
-
-
-pub fn ShadowT(comptime P: Phase) type {
-    return struct {
-        x: P.Len,
-        y: P.Len,
-        blur: P.Len,
-        spread: P.Len,
-        color: P.Color,
-        inset: bool = false,
-    };
-}
-
-pub const Shadow = ShadowT(computed);
-
-// --- Transforms
-
-pub const TransformOp = enum {
-    matrix,
-    matrix3d,
-    translate,
-    translate_x,
-    translate_y,
-    translate_z,
-    translate3d,
-    scale,
-    scale_x,
-    scale_y,
-    scale_z,
-    scale3d,
-    rotate,
-    rotate_x,
-    rotate_y,
-    rotate_z,
-    rotate3d,
-    skew,
-    skew_x,
-    skew_y,
-    perspective,
-};
-
-pub fn TransformFnT(comptime P: Phase) type {
-    return struct {
-        op: TransformOp,
-        /// translate*: lengths/percentages.
-        lps: [3]P.LP = .{ zeroOf(P.LP), zeroOf(P.LP), zeroOf(P.LP) },
-        /// Numbers (scale, matrix, rotate3d axis) and angles in degrees.
-        nums: [16]f32 = @splat(0),
-        n_nums: u8 = 0,
-        /// perspective(): length or none (null).
-        persp: ?P.Len = null,
-    };
-}
-
-fn zeroOf(comptime T: type) T {
-    if (T == Numeric) return Numeric.px(0);
-    if (T == LP) return LP.zero;
-    if (T == f32) return 0;
-    @compileError("zeroOf");
-}
-
-pub fn TranslateT(comptime P: Phase) type {
-    return struct { x: P.LP, y: P.LP, z: P.Len, n: u8 };
-}
-
-pub const Rotate = struct {
-    axis: [3]f32 = .{ 0, 0, 1 },
-    /// The axis was written (x/y/z keyword or vector).
-    axis_kw: enum { none, x, y, z, vector } = .none,
-    angle: f32,
-};
-
-pub const Scale = struct { v: [3]f32, n: u8 };
-
-pub fn OriginT(comptime P: Phase) type {
-    return struct { x: P.LP, y: P.LP, z: P.Len };
-}
-
-// --- Filters
-
-pub const FilterOp = enum { blur, brightness, contrast, grayscale, hue_rotate, invert, opacity, saturate, sepia, drop_shadow, url };
-
-pub fn FilterFnT(comptime P: Phase) type {
-    return struct {
-        op: FilterOp,
-        /// blur radius (length), amounts (numbers), hue-rotate (deg).
-        amount: P.Num,
-        shadow: ?ShadowT(P) = null,
-        url: []const u8 = "",
-    };
-}
-
-// --- Clip path
-
-pub fn ShapeRadiusT(comptime P: Phase) type {
-    return union(enum) { lp: P.LP, closest_side, farthest_side };
-}
-
-pub fn BasicShapeT(comptime P: Phase) type {
-    return union(enum) {
-        inset: struct { offsets: [4]P.LP, radii: [4][2]P.LP },
-        circle: struct { r: ShapeRadiusT(P), at: ?PositionT(P) },
-        ellipse: struct { rx: ShapeRadiusT(P), ry: ShapeRadiusT(P), at: ?PositionT(P) },
-        polygon: struct { fill: FillRule, points: []const [2]P.LP },
-        path: struct { fill: FillRule, d: []const u8 },
-        /// rect()/xywh(): converted to an inset with these source values.
-        rect: struct { edges: [4]AutoOrLP(P), radii: [4][2]P.LP },
-        xywh: struct { v: [4]P.LP, radii: [4][2]P.LP },
-    };
-}
-
-pub fn ClipPathT(comptime P: Phase) type {
-    return union(enum) {
-        none,
-        url: []const u8,
-        /// (Boxed: a shape is large, and rare.)
-        shape: *const ClipShapeT(P),
-    };
-}
-
-pub fn ClipShapeT(comptime P: Phase) type {
-    return struct { shape: ?BasicShapeT(P), box: ?BoxEdge };
-}
-
 // --- Grid
 
-pub fn BreadthT(comptime P: Phase) type {
+pub fn BreadthT(comptime phase: Phase) type {
     return union(enum) {
-        lp: P.LP,
+        lp: phase.LP,
         fr: f32,
         auto,
         min_content,
@@ -1066,37 +591,37 @@ pub fn BreadthT(comptime P: Phase) type {
     };
 }
 
-pub fn TrackSizeT(comptime P: Phase) type {
+pub fn TrackSizeT(comptime phase: Phase) type {
     return union(enum) {
-        breadth: BreadthT(P),
-        minmax: [2]BreadthT(P),
-        fit_content: P.LP,
+        breadth: BreadthT(phase),
+        minmax: [2]BreadthT(phase),
+        fit_content: phase.LP,
     };
 }
 
-pub fn TrackEntryT(comptime P: Phase) type {
+pub fn TrackEntryT(comptime phase: Phase) type {
     return union(enum) {
         names: []const []const u8,
-        size: TrackSizeT(P),
+        size: TrackSizeT(phase),
         repeat: struct {
             /// 0 = auto-fill, -1 = auto-fit, >0 count.
             count: i32,
-            entries: []const TrackEntryNoRepeat(P),
+            entries: []const TrackEntryNoRepeat(phase),
         },
     };
 }
 
-pub fn TrackEntryNoRepeat(comptime P: Phase) type {
+pub fn TrackEntryNoRepeat(comptime phase: Phase) type {
     return union(enum) {
         names: []const []const u8,
-        size: TrackSizeT(P),
+        size: TrackSizeT(phase),
     };
 }
 
-pub fn TrackListT(comptime P: Phase) type {
+pub fn TrackListT(comptime phase: Phase) type {
     return union(enum) {
         none,
-        list: []const TrackEntryT(P),
+        list: []const TrackEntryT(phase),
         subgrid: []const []const []const u8,
         masonry,
     };
@@ -1123,135 +648,12 @@ pub const GridAutoFlow = struct {
     dense: bool = false,
 };
 
-// --- Transitions and animations
-
-pub const StepPosition = enum { jump_start, jump_end, jump_none, jump_both, start, end };
-
-pub const Easing = union(enum) {
-    linear,
-    ease,
-    ease_in,
-    ease_out,
-    ease_in_out,
-    step_start,
-    step_end,
-    cubic_bezier: [4]f32,
-    steps: struct { n: i32, pos: StepPosition },
-    /// linear(): points with output and input progress (input filled in).
-    linear_fn: []const [2]f32,
-
-    pub fn eql(a: Easing, b: Easing) bool {
-        if (std.meta.activeTag(a) != std.meta.activeTag(b)) return false;
-        return switch (a) {
-            .cubic_bezier => |x| std.mem.eql(f32, &x, &b.cubic_bezier),
-            .steps => |x| x.n == b.steps.n and x.pos == b.steps.pos,
-            .linear_fn => |x| x.len == b.linear_fn.len,
-            else => true,
-        };
-    }
-
-    /// Applies the timing function to progress `t` in [0, 1].
-    pub fn apply(e: Easing, t: f64, before_flag: bool) f64 {
-        return switch (e) {
-            .linear => t,
-            .ease => cubicBezier(.{ 0.25, 0.1, 0.25, 1 }, t),
-            .ease_in => cubicBezier(.{ 0.42, 0, 1, 1 }, t),
-            .ease_out => cubicBezier(.{ 0, 0, 0.58, 1 }, t),
-            .ease_in_out => cubicBezier(.{ 0.42, 0, 0.58, 1 }, t),
-            .cubic_bezier => |c| cubicBezier(c, t),
-            .step_start => steps(1, .jump_start, t, before_flag),
-            .step_end => steps(1, .jump_end, t, before_flag),
-            .steps => |s| steps(s.n, s.pos, t, before_flag),
-            .linear_fn => |pts| linearFn(pts, t),
-        };
-    }
-};
-
-fn cubicBezier(c: [4]f32, t: f64) f64 {
-    if (t <= 0 or t >= 1) {
-        // Extrapolate linearly using the end tangents.
-        if (t <= 0) {
-            if (c[0] > 0) return t * c[1] / c[0];
-            if (c[1] == 0 and c[2] > 0) return t * c[3] / c[2];
-            return 0;
-        }
-        if (c[2] < 1) return 1 + (t - 1) * (c[3] - 1) / (c[2] - 1);
-        if (c[2] == 1 and c[0] < 1) return 1 + (t - 1) * (c[1] - 1) / (c[0] - 1);
-        return 1;
-    }
-    const x1: f64 = c[0];
-    const y1: f64 = c[1];
-    const x2: f64 = c[2];
-    const y2: f64 = c[3];
-    const bx = struct {
-        fn f(u: f64, a: f64, b: f64) f64 {
-            return 3 * a * u * (1 - u) * (1 - u) + 3 * b * u * u * (1 - u) + u * u * u;
-        }
-    }.f;
-    // Solve x(u) = t by bisection + Newton.
-    var lo: f64 = 0;
-    var hi: f64 = 1;
-    var u: f64 = t;
-    for (0..40) |_| {
-        const x = bx(u, x1, x2);
-        if (@abs(x - t) < 1e-9) break;
-        if (x < t) lo = u else hi = u;
-        u = (lo + hi) / 2;
-    }
-    return bx(u, y1, y2);
-}
-
-fn steps(n_in: i32, pos: StepPosition, t: f64, before_flag: bool) f64 {
-    const n: f64 = @floatFromInt(@max(n_in, 1));
-    var current = @floor(t * n);
-    if (pos == .jump_start or pos == .start or pos == .jump_both) current += 1;
-    if (before_flag and @mod(t * n, 1) == 0) current -= 1;
-    if (t >= 0 and current < 0) current = 0;
-    var jumps = n;
-    if (pos == .jump_none) jumps = n - 1 else if (pos == .jump_both) jumps = n + 1;
-    if (t <= 1 and current > jumps) current = jumps;
-    return current / jumps;
-}
-
-fn linearFn(pts: []const [2]f32, t: f64) f64 {
-    if (pts.len == 0) return t;
-    if (pts.len == 1) return pts[0][0];
-    var i: usize = 0;
-    while (i + 2 < pts.len and t > pts[i + 1][1]) i += 1;
-    const a = pts[i];
-    const b = pts[i + 1];
-    if (b[1] == a[1]) return b[0];
-    return a[0] + (b[0] - a[0]) * (t - a[1]) / (b[1] - a[1]);
-}
-
-pub const TransitionProperty = union(enum) {
-    all,
-    none,
-    /// A property name (as written, lowercased) or custom ident.
-    name: []const u8,
-};
-
-pub const IterationCount = union(enum) { infinite, count: f32 };
-
 /// Box sides in physical order.
 pub const Side = enum(u2) { top, right, bottom, left };
 
-pub fn Sides(comptime T: type) type {
-    return struct {
-        top: T,
-        right: T,
-        bottom: T,
-        left: T,
-
-        pub fn all(v: T) @This() {
-            return .{ .top = v, .right = v, .bottom = v, .left = v };
-        }
-    };
-}
-
 // Border image.
-pub fn NumOrLP(comptime P: Phase) type {
-    return union(enum) { number: f32, lp: P.LP, auto };
+pub fn NumOrLP(comptime phase: Phase) type {
+    return union(enum) { number: f32, lp: phase.LP, auto };
 }
 
 pub const BorderImageSlice = struct {
@@ -1261,8 +663,8 @@ pub const BorderImageSlice = struct {
     fill: bool = false,
 };
 
-pub fn OutsetT(comptime P: Phase) type {
-    return union(enum) { number: f32, length: P.Len };
+pub fn OutsetT(comptime phase: Phase) type {
+    return union(enum) { number: f32, length: phase.Len };
 }
 
 pub const OverflowClipMargin = struct {
@@ -1270,12 +672,6 @@ pub const OverflowClipMargin = struct {
     len: f32 = 0,
 };
 
-pub const TextOverflowValue = TextOverflow;
-
-pub fn ScrollbarColorT(comptime P: Phase) type {
-    return ?[2]P.Color;
-}
-
-test {
-    _ = Easing;
+pub fn ScrollbarColorT(comptime phase: Phase) type {
+    return ?[2]phase.Color;
 }

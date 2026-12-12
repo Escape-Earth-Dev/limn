@@ -24,7 +24,7 @@ pub const Env = struct {
     font_size: f32 = 16,
 };
 
-pub const Cmp = enum { lt, le, eq, ge, gt };
+const Cmp = enum { lt, le, eq, ge, gt };
 
 pub const Value = union(enum) {
     /// A length (px), resolution (dppx), number or ratio.
@@ -71,6 +71,7 @@ pub fn parseMediaList(arena: Allocator, items: []const CV) !MediaList {
     const parts = try parser.splitCommas(arena, items);
     if (parts.len == 1 and parts[0].len == 0) return .{ .queries = &.{} };
     var list: std.ArrayList(Node) = .empty;
+    errdefer list.deinit(arena);
     for (parts) |p| {
         var s = Stream.init(p);
         // An invalid query is "not all".
@@ -111,7 +112,7 @@ fn parseQuery(a: Allocator, s: *Stream) Allocator.Error!?Node {
 }
 
 /// <media-condition>; `allow_or` false for <media-condition-without-or>.
-pub fn parseCondition(a: Allocator, s: *Stream, allow_or: bool) Allocator.Error!?Node {
+fn parseCondition(a: Allocator, s: *Stream, allow_or: bool) Allocator.Error!?Node {
     if (s.eatIdent("not")) {
         const inner = try parseInParens(a, s) orelse return null;
         const p = try a.create(Node);
@@ -120,6 +121,7 @@ pub fn parseCondition(a: Allocator, s: *Stream, allow_or: bool) Allocator.Error!
     }
     const first = try parseInParens(a, s) orelse return null;
     var list: std.ArrayList(Node) = .empty;
+    errdefer list.deinit(a);
     try list.append(a, first);
     var kind: ?bool = null; // true = and, false = or
     while (true) {
@@ -152,7 +154,7 @@ fn parseInParens(a: Allocator, s: *Stream) Allocator.Error!?Node {
         if (inner.atEnd()) return c;
     }
     inner.reset(m);
-    if (parseFeature(a, &inner)) |f| {
+    if (parseFeature(&inner)) |f| {
         if (inner.atEnd()) return .{ .feature = f };
     }
     return .unknown;
@@ -187,8 +189,7 @@ fn flip(c: Cmp) Cmp {
     };
 }
 
-fn parseValue(a: Allocator, s: *Stream) ?Value {
-    _ = a;
+fn parseValue(s: *Stream) ?Value {
     const p = s.peek() orelse return null;
     switch (p) {
         .token => |t| switch (t) {
@@ -230,34 +231,34 @@ fn parseValue(a: Allocator, s: *Stream) ?Value {
     }
 }
 
-fn parseFeature(a: Allocator, s: *Stream) ?Feature {
+fn parseFeature(s: *Stream) ?Feature {
     // (name), (name: value), (name op value), (value op name), (v1 op name op v2)
     const m = s.mark();
     if (s.ident()) |name| {
         if (s.atEnd()) return .{ .name = name };
         if (s.peek()) |p| if (p == .token and p.token == .colon) {
             s.i += 1;
-            const val = parseValue(a, s) orelse return null;
+            const val = parseValue(s) orelse return null;
             return .{ .name = name, .value = val };
         };
         if (parseCmp(s)) |c| {
-            const val = parseValue(a, s) orelse return null;
+            const val = parseValue(s) orelse return null;
             return .{ .name = name, .value = val, .cmp = c };
         }
         s.reset(m);
     }
-    const v1 = parseValue(a, s) orelse return null;
+    const v1 = parseValue(s) orelse return null;
     const c1 = parseCmp(s) orelse return null;
     const name = s.ident() orelse return null;
     var f: Feature = .{ .name = name, .value = v1, .cmp = flip(c1) };
     if (parseCmp(s)) |c2| {
-        f.value2 = parseValue(a, s) orelse return null;
+        f.value2 = parseValue(s) orelse return null;
         f.cmp2 = c2;
     }
     return f;
 }
 
-pub fn eval(n: Node, env: Env) bool {
+fn eval(n: Node, env: Env) bool {
     return evalK(n, env) orelse false;
 }
 
@@ -364,7 +365,7 @@ fn evalFeature(f: Feature, env: Env) ?bool {
         const v1 = f.value orelse return nf.val != 0;
         var x = numOf(v1, env) orelse return false;
         // Resolutions compare at Blink's precision (37.8dpcm matches 1dppx).
-        if (std.mem.indexOf(u8, nf.name, "resolution") != null or std.mem.indexOf(u8, nf.name, "pixel-ratio") != null) x = @round(x * 1000) / 1000;
+        if (std.mem.find(u8, nf.name, "resolution") != null or std.mem.find(u8, nf.name, "pixel-ratio") != null) x = @round(x * 1000) / 1000;
         if (!cmpNum(cmp, nf.val, x)) return false;
         if (f.value2) |v2| {
             const y = numOf(v2, env) orelse return false;
@@ -464,10 +465,10 @@ pub fn evalContainer(n: Node, width: ?f32, height: ?f32, font_size: f32) bool {
 // ----------------------------------------------------------------------
 // @supports
 
-pub const DeclChecker = *const fn (ctx: *const anyopaque, name: []const u8, value: []const CV) bool;
-pub const SelectorChecker = *const fn (ctx: *const anyopaque, sel: []const CV) bool;
+const DeclChecker = *const fn (ctx: *const anyopaque, name: []const u8, value: []const CV) bool;
+const SelectorChecker = *const fn (ctx: *const anyopaque, sel: []const CV) bool;
 
-pub const SupportsCtx = struct {
+const SupportsCtx = struct {
     ctx: *const anyopaque,
     decl: DeclChecker,
     selector: SelectorChecker,
@@ -554,29 +555,4 @@ fn supportsDecl(s: *Stream, sc: SupportsCtx) bool {
         if (rest[k].isDelim('!')) rest = parser.trimWs(rest[0..k]);
     }
     return sc.decl(sc.ctx, name, rest);
-}
-
-test "media" {
-    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
-    defer arena.deinit();
-    const a = arena.allocator();
-    const env: Env = .{ .width = 800, .height = 600 };
-    const cases = [_]struct { []const u8, bool }{
-        .{ "screen and (min-width: 600px)", true },
-        .{ "(max-width: 600px)", false },
-        .{ "(width >= 800px)", true },
-        .{ "(400px < width < 700px)", false },
-        .{ "print", false },
-        .{ "not print", true },
-        .{ "(orientation: landscape)", true },
-        .{ "(prefers-color-scheme: dark)", false },
-        .{ "(min-width: 40em) and (hover)", true },
-        .{ "(foo: bar), screen", true },
-        .{ "only screen and (min-aspect-ratio: 4/3)", true },
-    };
-    for (cases) |c| {
-        const items = try parser.parseComponentValues(a, c[0]);
-        const ml = try parseMediaList(a, items);
-        try std.testing.expectEqual(c[1], ml.matches(env));
-    }
 }

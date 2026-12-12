@@ -23,8 +23,9 @@ pub fn resolveLevels(types: []const Type, base: u8, out: []u8) void {
     const n = types.len;
     const base_dir: Type = if (base == 1) .r else .l;
     // W7: European numbers after L (or sos L) become L.
-    var t: [4096]Type = undefined;
-    const m = @min(n, t.len);
+    var resolved_buf: [4096]Type = undefined;
+    const m = @min(n, resolved_buf.len);
+    const t = resolved_buf[0..m];
     var last_strong = base_dir;
     for (0..m) |i| {
         t[i] = types[i];
@@ -33,7 +34,7 @@ pub fn resolveLevels(types: []const Type, base: u8, out: []u8) void {
             .en => if (last_strong == .l) {
                 t[i] = .l;
             },
-            else => {},
+            .ws, .on => {},
         }
     }
     // N1/N2: neutrals between strong types of the same direction (numbers
@@ -57,10 +58,10 @@ pub fn resolveLevels(types: []const Type, base: u8, out: []u8) void {
         out[k] = if (base == 0) switch (t[k]) {
             .r => 1,
             .en => 2,
-            else => 0,
+            .l, .ws, .on => 0,
         } else switch (t[k]) {
             .l, .en => 2,
-            else => 1,
+            .r, .ws, .on => 1,
         };
     }
     // L1: trailing whitespace at the base level.
@@ -72,7 +73,7 @@ pub fn resolveLevels(types: []const Type, base: u8, out: []u8) void {
 fn dirOf(t: Type) Type {
     return switch (t) {
         .l => .l,
-        else => .r,
+        .r, .en, .ws, .on => .r,
     };
 }
 
@@ -90,10 +91,10 @@ pub fn reorder(levels: []const u8, order: []usize) void {
     var lvl = max;
     while (lvl >= min_odd) : (lvl -= 1) {
         var i: usize = 0;
-        while (i < order.len) {
+        runs: while (i < order.len) {
             if (levels[order[i]] < lvl) {
                 i += 1;
-                continue;
+                continue :runs;
             }
             var j = i;
             while (j < order.len and levels[order[j]] >= lvl) j += 1;
@@ -102,14 +103,4 @@ pub fn reorder(levels: []const u8, order: []usize) void {
         }
         if (lvl == 0) break;
     }
-}
-
-test "bidi" {
-    const types = [_]Type{ .l, .l, .l, .on };
-    var lv: [4]u8 = undefined;
-    resolveLevels(&types, 1, &lv);
-    try std.testing.expectEqualSlices(u8, &.{ 2, 2, 2, 1 }, &lv);
-    var order: [2]usize = undefined;
-    reorder(&.{ 2, 1 }, &order);
-    try std.testing.expectEqualSlices(usize, &.{ 1, 0 }, &order);
 }

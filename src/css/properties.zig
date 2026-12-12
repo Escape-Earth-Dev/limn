@@ -8,8 +8,6 @@ const numeric = @import("numeric.zig");
 const parser = @import("parser.zig");
 const color = @import("color.zig");
 
-const S = v.specified;
-
 /// Longhand properties. Field names are CSS names with '-' as '_'; the
 /// computed style has a field with the same name for each.
 pub const Id = enum(u16) {
@@ -261,14 +259,14 @@ pub fn name(id: Id) []const u8 {
 
 const names = blk: {
     @setEvalBranchQuota(100000);
-    var out: [count][]const u8 = undefined;
+    var out: [count][]const u8 = @splat("");
     for (@typeInfo(Id).@"enum".fields, 0..) |f, i| out[i] = numeric.kebab(f.name);
     break :blk out;
 };
 
 const name_map = blk: {
     @setEvalBranchQuota(100000);
-    var kvs: [count]struct { []const u8, Id } = undefined;
+    var kvs: [count]struct { []const u8, Id } = @splat(.{ "", .display });
     for (@typeInfo(Id).@"enum".fields, 0..) |f, i| kvs[i] = .{ numeric.kebab(f.name), @enumFromInt(f.value) };
     break :blk std.StaticStringMap(Id).initComptime(kvs);
 };
@@ -278,6 +276,7 @@ pub fn fromName(n: []const u8) ?Id {
 }
 
 pub fn isInherited(id: Id) bool {
+    // zlinter-disable-next-line require_exhaustive_enum_switch - the inherited properties are the few listed; every other longhand is not
     return switch (id) {
         .visibility,
         .color,
@@ -343,6 +342,15 @@ pub fn isInherited(id: Id) bool {
 
 /// The specified value type of each property.
 pub fn Spec(comptime id: Id) type {
+    const i = @intFromEnum(id);
+    if (i < @intFromEnum(Id.font_family)) return BoxSpec(id);
+    if (i < @intFromEnum(Id.flex_direction)) return TextSpec(id);
+    return LayoutSpec(id);
+}
+
+/// Spec for the box, border, background and color properties (`display` to `isolation`).
+fn BoxSpec(comptime id: Id) type {
+    // zlinter-disable-next-line require_exhaustive_enum_switch - Spec routes only this group's ids here
     return switch (id) {
         .display => v.Display,
         .position => v.Position,
@@ -352,35 +360,43 @@ pub fn Spec(comptime id: Id) type {
         .visibility => v.Visibility,
         .overflow_x, .overflow_y => v.Overflow,
         .overflow_clip_margin => struct { box: ?v.VisualBox, len: numeric.Numeric },
-        .top, .right, .bottom, .left, .width, .height, .min_width, .min_height, .max_width, .max_height, .margin_top, .margin_right, .margin_bottom, .margin_left, .padding_top, .padding_right, .padding_bottom, .padding_left, .flex_basis => v.Size,
-        .z_index, .column_count => ?i32,
+        .top, .right, .bottom, .left, .width, .height, .min_width, .min_height, .max_width, .max_height, .margin_top, .margin_right, .margin_bottom, .margin_left, .padding_top, .padding_right, .padding_bottom, .padding_left => v.Size,
+        .z_index => ?i32,
         .aspect_ratio => v.AspectRatio,
-        .border_top_width, .border_right_width, .border_bottom_width, .border_left_width, .outline_width, .column_rule_width, .outline_offset => numeric.Numeric,
-        .border_top_style, .border_right_style, .border_bottom_style, .border_left_style, .column_rule_style => v.BorderStyle,
+        .border_top_width, .border_right_width, .border_bottom_width, .border_left_width, .outline_width, .outline_offset => numeric.Numeric,
+        .border_top_style, .border_right_style, .border_bottom_style, .border_left_style => v.BorderStyle,
         .outline_style => v.OutlineStyle,
-        .border_top_color, .border_right_color, .border_bottom_color, .border_left_color, .outline_color, .column_rule_color, .background_color, .color, .text_decoration_color => color.Spec,
+        .border_top_color, .border_right_color, .border_bottom_color, .border_left_color, .outline_color, .background_color, .color => color.Spec,
         .accent_color, .caret_color => ?color.Spec,
         .border_top_left_radius, .border_top_right_radius, .border_bottom_right_radius, .border_bottom_left_radius => [2]numeric.Numeric,
-        .border_image_source, .list_style_image => v.SpecImage,
+        .border_image_source => v.SpecImage,
         .border_image_slice => v.BorderImageSlice,
-        .border_image_width => [4]v.NumOrLP(S),
-        .border_image_outset => [4]v.OutsetT(S),
+        .border_image_width => [4]v.NumOrLP(v.specified),
+        .border_image_outset => [4]v.OutsetT(v.specified),
         .border_image_repeat => [2]v.ImageRepeat,
-        .box_shadow, .text_shadow => []const v.ShadowT(S),
-        .background_image, .mask_image => []const v.SpecImage,
-        .background_position_x, .background_position_y => []const v.PosComponentT(S),
-        .background_size, .mask_size => []const v.BgSizeT(S),
-        .background_repeat, .mask_repeat => []const [2]v.RepeatStyle,
-        .background_origin, .background_clip, .mask_clip, .mask_origin => []const v.BoxEdge,
+        .box_shadow => []const v.ShadowT(v.specified),
+        .background_image => []const v.SpecImage,
+        .background_position_x, .background_position_y => []const v.PosComponentT(v.specified),
+        .background_size => []const v.BgSizeT(v.specified),
+        .background_repeat => []const [2]v.RepeatStyle,
+        .background_origin, .background_clip => []const v.BoxEdge,
         .background_attachment => []const v.Attachment,
         .background_blend_mode => []const v.BlendMode,
-        .mask_mode => []const v.MaskMode,
-        .mask_composite => []const v.CompositeOp,
-        .mask_position => []const v.PositionT(S),
-        .opacity, .flex_grow, .flex_shrink => numeric.Numeric,
+        .opacity => numeric.Numeric,
         .color_scheme => v.ColorScheme,
         .mix_blend_mode => v.BlendMode,
         .isolation => v.Isolation,
+        else => @compileError("BoxSpec: " ++ @tagName(id) ++ " is in another group"),
+    };
+}
+
+/// Spec for the font, text and list properties (`font_family` to `counter_set`).
+fn TextSpec(comptime id: Id) type {
+    // zlinter-disable-next-line require_exhaustive_enum_switch - Spec routes only this group's ids here
+    return switch (id) {
+        .text_decoration_color => color.Spec,
+        .list_style_image => v.SpecImage,
+        .text_shadow => []const v.ShadowT(v.specified),
         .font_family => []const []const u8,
         .font_size => v.FontSize,
         .font_weight => v.FontWeight,
@@ -397,7 +413,7 @@ pub fn Spec(comptime id: Id) type {
         .font_size_adjust => ?v.FontSizeAdjust,
         .text_align => v.TextAlign,
         .text_align_last => v.TextAlignLast,
-        .text_indent => v.TextIndentT(S),
+        .text_indent => v.TextIndentT(v.specified),
         .text_transform => v.TextTransform,
         .letter_spacing, .word_spacing => ?numeric.Numeric,
         .white_space_collapse => v.WhiteSpaceCollapse,
@@ -413,8 +429,8 @@ pub fn Spec(comptime id: Id) type {
         .vertical_align => v.VerticalAlign,
         .text_decoration_line => v.TextDecorationLine,
         .text_decoration_style => v.TextDecorationStyle,
-        .text_decoration_thickness => v.ThicknessT(S),
-        .text_underline_offset => v.AutoOrLP(S),
+        .text_decoration_thickness => v.ThicknessT(v.specified),
+        .text_underline_offset => v.AutoOrLP(v.specified),
         .text_underline_position => v.UnderlinePosition,
         .text_decoration_skip_ink => v.TextDecorationSkipInk,
         .text_rendering => v.TextRendering,
@@ -426,14 +442,35 @@ pub fn Spec(comptime id: Id) type {
         .list_style_type => v.ListStyleType,
         .list_style_position => v.ListStylePosition,
         .counter_reset, .counter_increment, .counter_set => []const v.CounterEntry,
+        else => @compileError("TextSpec: " ++ @tagName(id) ++ " is in another group"),
+    };
+}
+
+/// Spec for the layout, effect and interaction properties (`flex_direction` on).
+fn LayoutSpec(comptime id: Id) type {
+    // zlinter-disable-next-line require_exhaustive_enum_switch - Spec routes only this group's ids here
+    return switch (id) {
+        .flex_basis => v.Size,
+        .column_count => ?i32,
+        .column_rule_width => numeric.Numeric,
+        .column_rule_style => v.BorderStyle,
+        .column_rule_color => color.Spec,
+        .mask_image => []const v.SpecImage,
+        .mask_size => []const v.BgSizeT(v.specified),
+        .mask_repeat => []const [2]v.RepeatStyle,
+        .mask_clip, .mask_origin => []const v.BoxEdge,
+        .mask_mode => []const v.MaskMode,
+        .mask_composite => []const v.CompositeOp,
+        .mask_position => []const v.PositionT(v.specified),
+        .flex_grow, .flex_shrink => numeric.Numeric,
         .flex_direction => v.FlexDirection,
         .flex_wrap => v.FlexWrap,
         .order => i32,
         .justify_content, .align_content, .align_items, .align_self, .justify_items, .justify_self => v.Align,
         .row_gap, .column_gap => ?numeric.Numeric,
-        .grid_template_columns, .grid_template_rows => v.TrackListT(S),
+        .grid_template_columns, .grid_template_rows => v.TrackListT(v.specified),
         .grid_template_areas => ?v.GridAreas,
-        .grid_auto_columns, .grid_auto_rows => []const v.TrackSizeT(S),
+        .grid_auto_columns, .grid_auto_rows => []const v.TrackSizeT(v.specified),
         .grid_auto_flow => v.GridAutoFlow,
         .grid_row_start, .grid_row_end, .grid_column_start, .grid_column_end => v.GridLine,
         .column_width => ?numeric.Numeric,
@@ -445,20 +482,20 @@ pub fn Spec(comptime id: Id) type {
         .table_layout => v.TableLayout,
         .empty_cells => v.EmptyCells,
         .object_fit => v.ObjectFit,
-        .object_position => v.PositionT(S),
+        .object_position => v.PositionT(v.specified),
         .image_rendering => v.ImageRendering,
-        .transform => []const v.TransformFnT(S),
-        .transform_origin => v.OriginT(S),
-        .translate => ?v.TranslateT(S),
+        .transform => []const v.TransformFnT(v.specified),
+        .transform_origin => v.OriginT(v.specified),
+        .translate => ?v.TranslateT(v.specified),
         .rotate => ?v.Rotate,
         .scale => ?v.Scale,
         .transform_box => v.TransformBox,
         .transform_style => v.TransformStyle,
         .perspective => ?numeric.Numeric,
-        .perspective_origin => [2]v.PosComponentT(S),
+        .perspective_origin => [2]v.PosComponentT(v.specified),
         .backface_visibility => v.BackfaceVisibility,
-        .filter, .backdrop_filter => []const v.FilterFnT(S),
-        .clip_path => v.ClipPathT(S),
+        .filter, .backdrop_filter => []const v.FilterFnT(v.specified),
+        .clip_path => v.ClipPathT(v.specified),
         .transition_property => []const v.TransitionProperty,
         .transition_duration, .transition_delay, .animation_delay => []const f32,
         .animation_duration => []const ?f32,
@@ -476,7 +513,7 @@ pub fn Spec(comptime id: Id) type {
         .resize => v.Resize,
         .scroll_behavior => v.ScrollBehavior,
         .scrollbar_width => v.ScrollbarWidth,
-        .scrollbar_color => v.ScrollbarColorT(S),
+        .scrollbar_color => v.ScrollbarColorT(v.specified),
         .scrollbar_gutter => v.ScrollbarGutter,
         .container_type => v.ContainerType,
         .container_name => []const []const u8,
@@ -488,6 +525,7 @@ pub fn Spec(comptime id: Id) type {
         .direction => v.Direction,
         .unicode_bidi => v.UnicodeBidi,
         .writing_mode => v.WritingMode,
+        else => @compileError("LayoutSpec: " ++ @tagName(id) ++ " is in another group"),
     };
 }
 
@@ -495,6 +533,7 @@ pub fn Spec(comptime id: Id) type {
 /// much larger than the others (and rare), and every declaration of any
 /// property would otherwise take their room (376 bytes instead of 64).
 pub fn boxedSpec(comptime id: Id) bool {
+    // zlinter-disable-next-line require_exhaustive_enum_switch - only the listed large values are boxed; every other longhand is held inline
     return switch (id) {
         .border_image_width, .border_image_outset, .translate, .transform_origin, .perspective_origin, .object_position, .scrollbar_color => true,
         else => false,
@@ -502,7 +541,7 @@ pub fn boxedSpec(comptime id: Id) bool {
 }
 
 /// The type Specified holds for `id`.
-pub fn SpecField(comptime id: Id) type {
+fn SpecField(comptime id: Id) type {
     return if (boxedSpec(id)) *const Spec(id) else Spec(id);
 }
 
@@ -516,8 +555,8 @@ pub inline fn specValue(comptime id: Id, sp: *const Specified) Spec(id) {
 pub const Specified = blk: {
     @setEvalBranchQuota(100000);
     const fields = @typeInfo(Id).@"enum".fields;
-    var field_names: [fields.len][]const u8 = undefined;
-    var types: [fields.len]type = undefined;
+    var field_names: [fields.len][]const u8 = @splat("");
+    var types: [fields.len]type = @splat(void);
     for (fields, 0..) |f, i| {
         field_names[i] = f.name;
         types[i] = SpecField(@enumFromInt(f.value));
@@ -668,7 +707,7 @@ pub const Shorthand = enum {
 const shorthand_map = blk: {
     @setEvalBranchQuota(100000);
     const fields = @typeInfo(Shorthand).@"enum".fields;
-    var kvs: [fields.len]struct { []const u8, Shorthand } = undefined;
+    var kvs: [fields.len]struct { []const u8, Shorthand } = @splat(.{ "", .margin });
     for (fields, 0..) |f, i| kvs[i] = .{ numeric.kebab(f.name), @enumFromInt(f.value) };
     break :blk std.StaticStringMap(Shorthand).initComptime(kvs);
 };
@@ -680,27 +719,26 @@ pub fn shorthandFromName(n: []const u8) ?Shorthand {
 /// Logical longhands, mapped to physical ones (horizontal-tb, ltr).
 pub fn logicalAlias(n: []const u8) ?Id {
     const map = std.StaticStringMap(Id).initComptime(.{
-        .{ "margin-block-start", .margin_top },             .{ "margin-block-end", .margin_bottom },
-        .{ "margin-inline-start", .margin_left },           .{ "margin-inline-end", .margin_right },
-        .{ "padding-block-start", .padding_top },           .{ "padding-block-end", .padding_bottom },
-        .{ "padding-inline-start", .padding_left },         .{ "padding-inline-end", .padding_right },
-        .{ "inset-block-start", .top },                     .{ "inset-block-end", .bottom },
-        .{ "inset-inline-start", .left },                   .{ "inset-inline-end", .right },
-        .{ "border-block-start-width", .border_top_width }, .{ "border-block-end-width", .border_bottom_width },
-        .{ "border-inline-start-width", .border_left_width }, .{ "border-inline-end-width", .border_right_width },
-        .{ "border-block-start-style", .border_top_style }, .{ "border-block-end-style", .border_bottom_style },
-        .{ "border-inline-start-style", .border_left_style }, .{ "border-inline-end-style", .border_right_style },
-        .{ "border-block-start-color", .border_top_color }, .{ "border-block-end-color", .border_bottom_color },
-        .{ "border-inline-start-color", .border_left_color }, .{ "border-inline-end-color", .border_right_color },
-        .{ "border-start-start-radius", .border_top_left_radius }, .{ "border-start-end-radius", .border_top_right_radius },
-        .{ "border-end-start-radius", .border_bottom_left_radius }, .{ "border-end-end-radius", .border_bottom_right_radius },
-        .{ "inline-size", .width },                         .{ "block-size", .height },
-        .{ "min-inline-size", .min_width },                 .{ "min-block-size", .min_height },
-        .{ "max-inline-size", .max_width },                 .{ "max-block-size", .max_height },
+        .{ "margin-block-start", .margin_top },                         .{ "margin-block-end", .margin_bottom },
+        .{ "margin-inline-start", .margin_left },                       .{ "margin-inline-end", .margin_right },
+        .{ "padding-block-start", .padding_top },                       .{ "padding-block-end", .padding_bottom },
+        .{ "padding-inline-start", .padding_left },                     .{ "padding-inline-end", .padding_right },
+        .{ "inset-block-start", .top },                                 .{ "inset-block-end", .bottom },
+        .{ "inset-inline-start", .left },                               .{ "inset-inline-end", .right },
+        .{ "border-block-start-width", .border_top_width },             .{ "border-block-end-width", .border_bottom_width },
+        .{ "border-inline-start-width", .border_left_width },           .{ "border-inline-end-width", .border_right_width },
+        .{ "border-block-start-style", .border_top_style },             .{ "border-block-end-style", .border_bottom_style },
+        .{ "border-inline-start-style", .border_left_style },           .{ "border-inline-end-style", .border_right_style },
+        .{ "border-block-start-color", .border_top_color },             .{ "border-block-end-color", .border_bottom_color },
+        .{ "border-inline-start-color", .border_left_color },           .{ "border-inline-end-color", .border_right_color },
+        .{ "border-start-start-radius", .border_top_left_radius },      .{ "border-start-end-radius", .border_top_right_radius },
+        .{ "border-end-start-radius", .border_bottom_left_radius },     .{ "border-end-end-radius", .border_bottom_right_radius },
+        .{ "inline-size", .width },                                     .{ "block-size", .height },
+        .{ "min-inline-size", .min_width },                             .{ "min-block-size", .min_height },
+        .{ "max-inline-size", .max_width },                             .{ "max-block-size", .max_height },
         .{ "contain-intrinsic-inline-size", .contain_intrinsic_width }, .{ "contain-intrinsic-block-size", .contain_intrinsic_height },
         // Aliases.
-        .{ "-webkit-appearance", .appearance },
-        .{ "-webkit-user-select", .user_select },
+        .{ "-webkit-appearance", .appearance },                         .{ "-webkit-user-select", .user_select },
         .{ "-webkit-box-sizing", .box_sizing },
     });
     return map.get(n);
@@ -780,7 +818,7 @@ pub fn longhands(sh: Shorthand) []const Id {
 /// Every longhand except direction and unicode-bidi (what `all` resets).
 const all_longhands = blk: {
     @setEvalBranchQuota(100000);
-    var out: [count - 2]Id = undefined;
+    var out: [count - 2]Id = @splat(.display);
     var k: usize = 0;
     for (@typeInfo(Id).@"enum".fields) |f| {
         const id: Id = @enumFromInt(f.value);

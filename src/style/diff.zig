@@ -141,9 +141,9 @@ const Mixer = struct {
 
     fn add(m: *Mixer, comptime T: type, v: T) void {
         switch (@typeInfo(T)) {
-            .float => m.mix(@as(std.meta.Int(.unsigned, @bitSizeOf(T)), @bitCast(v))),
-            .int => m.mix(@as(u64, @truncate(@as(u128, @bitCast(@as(i128, v))))) ),
-            .@"enum" => m.mix(@intCast(@as(std.meta.Int(.unsigned, @bitSizeOf(@typeInfo(T).@"enum".tag_type)), @bitCast(@intFromEnum(v))))),
+            .float => m.mix(@as(@Int(.unsigned, @bitSizeOf(T)), @bitCast(v))),
+            .int => m.mix(@as(u64, @truncate(@as(u128, @bitCast(@as(i128, v)))))),
+            .@"enum" => m.mix(@intCast(@as(@Int(.unsigned, @bitSizeOf(@typeInfo(T).@"enum".tag_type)), @bitCast(@intFromEnum(v))))),
             .bool => m.mix(@intFromBool(v)),
             .optional => |o| if (v) |x| {
                 m.mix(1);
@@ -178,7 +178,7 @@ const Mixer = struct {
 pub fn deepHash(comptime T: type, h: *std.hash.Wyhash, v: T) void {
     switch (@typeInfo(T)) {
         .float => {
-            const bits: std.meta.Int(.unsigned, @bitSizeOf(T)) = @bitCast(v);
+            const bits: @Int(.unsigned, @bitSizeOf(T)) = @bitCast(v);
             h.update(std.mem.asBytes(&bits));
         },
         .int, .@"enum" => h.update(std.mem.asBytes(&v)),
@@ -204,7 +204,7 @@ pub fn deepHash(comptime T: type, h: *std.hash.Wyhash, v: T) void {
                     h.update(std.mem.asBytes(&@intFromPtr(v)));
                 } else deepHash(p.child, h, v.*);
             },
-            else => h.update(std.mem.asBytes(&@intFromPtr(v))),
+            .many, .c => h.update(std.mem.asBytes(&@intFromPtr(v))),
         },
         .@"struct" => |s| {
             if (s.layout == .@"packed") {
@@ -253,7 +253,7 @@ pub fn differsOnlyInOwn(a: *const ComputedStyle, b: *const ComputedStyle) bool {
 
 pub fn deepEql(comptime T: type, a: T, b: T) bool {
     switch (@typeInfo(T)) {
-        .float => return @as(std.meta.Int(.unsigned, @bitSizeOf(T)), @bitCast(a)) == @as(std.meta.Int(.unsigned, @bitSizeOf(T)), @bitCast(b)),
+        .float => return @as(@Int(.unsigned, @bitSizeOf(T)), @bitCast(a)) == @as(@Int(.unsigned, @bitSizeOf(T)), @bitCast(b)),
         .int, .bool, .@"enum", .comptime_int, .void, .null, .enum_literal => return a == b,
         .optional => |o| {
             if (a == null or b == null) return a == null and b == null;
@@ -276,7 +276,7 @@ pub fn deepEql(comptime T: type, a: T, b: T) bool {
                 if (@typeInfo(p.child) == .@"opaque" or @typeInfo(p.child) == .@"fn") return false;
                 return deepEql(p.child, a.*, b.*);
             },
-            else => return a == b,
+            .many, .c => return a == b,
         },
         .@"struct" => |s| {
             if (s.layout == .@"packed") return std.meta.eql(a, b);

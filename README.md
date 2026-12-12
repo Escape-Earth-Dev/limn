@@ -13,6 +13,7 @@ Needs Zig 0.16.0+.
 zig build test                                              # run the tests
 zig build run -- view tests/pages/destiny2-inventory.html   # open a page
 zig build lib                                               # build the C library
+zig build lint                                              # zig fmt + zlinter + house rules
 ```
 
 ## Performance
@@ -90,3 +91,4 @@ timings and how each stage is made fast.
 - [Drawing the display list](docs/renderer.md)
 - [Input and events](docs/interaction.md)
 - [Supported CSS](docs/css-properties.md) and [HTML](docs/html-elements.md)
+- [Lint rules](docs/linting.md)

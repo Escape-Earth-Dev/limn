@@ -3,7 +3,7 @@
 //! style before its animations and transitions apply (its "base": the
 //! cascade's result, which time doesn't change) and its keyframes' computed
 //! values. A frame's style is the base with the values interpolated at the
-//! frame's time (cascade.zig: Cascader.tickAnimated), the same operations on
+//! frame's time (cascade_animation.zig: tickAnimated), the same operations on
 //! the same values as computing the style in full, without the selector
 //! matching, the cascade and the keyframes computed again.
 //!

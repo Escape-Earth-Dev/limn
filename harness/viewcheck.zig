@@ -12,25 +12,34 @@ const Images = @import("images.zig").Images;
 const raster = @import("raster.zig");
 const Page = @import("page.zig").Page;
 
+const Options = struct {
+    width: f32 = 1366,
+    limit: usize = 40,
+    pixels: bool = true,
+    all_classes: bool = false,
+};
+
+fn parseOptions(args: []const [:0]const u8) !Options {
+    var o: Options = .{};
+    var i: usize = 3;
+    while (i < args.len) : (i += 1) {
+        if (std.mem.eql(u8, args[i], "--no-pixels")) o.pixels = false;
+        if (std.mem.eql(u8, args[i], "--all-classes")) o.all_classes = true;
+        if (i + 1 >= args.len) continue;
+        if (std.mem.eql(u8, args[i], "--width")) o.width = try std.fmt.parseFloat(f32, args[i + 1]);
+        if (std.mem.eql(u8, args[i], "--limit")) o.limit = try std.fmt.parseInt(usize, args[i + 1], 10);
+    }
+    return o;
+}
+
 pub fn run(init: std.process.Init, args: []const [:0]const u8) !void {
     const gpa = init.gpa;
     const io = init.io;
-    var width: f32 = 1366;
-    var limit: usize = 40;
-    var pixels = true;
-    var all_classes = false;
-    var i: usize = 3;
-    while (i < args.len) : (i += 1) {
-        if (std.mem.eql(u8, args[i], "--no-pixels")) pixels = false;
-        if (std.mem.eql(u8, args[i], "--all-classes")) all_classes = true;
-        if (i + 1 >= args.len) continue;
-        if (std.mem.eql(u8, args[i], "--width")) width = try std.fmt.parseFloat(f32, args[i + 1]);
-        if (std.mem.eql(u8, args[i], "--limit")) limit = try std.fmt.parseInt(usize, args[i + 1], 10);
-    }
+    const opt = try parseOptions(args);
     const height: f32 = 900;
     const html = try std.Io.Dir.cwd().readFileAlloc(io, args[2], gpa, .limited(64 << 20));
     defer gpa.free(html);
-    var fonts = fonts_mod.init(gpa, io);
+    var fonts = try fonts_mod.init(gpa, io);
     defer fonts_mod.deinit(&fonts);
     var ua = try lib.style.Stylesheet.userAgent(gpa);
     defer ua.deinit();
@@ -40,27 +49,15 @@ pub fn run(init: std.process.Init, args: []const [:0]const u8) !void {
     var images = Images.init(gpa, io, page.base_dir);
     defer images.deinit();
     images.preload(page.doc, io);
-    const view = try lib.View.initHtml(gpa, html, .{ .width = width, .height = height, .text = fonts.backend(), .images = images.backend(), .loader = page.loader(), .io = io, .ua = &ua });
+    const view = try lib.View.initHtml(gpa, html, .{ .width = opt.width, .height = height, .text = fonts.backend(), .images = images.backend(), .loader = page.loader(), .io = io, .ua = &ua });
     defer view.deinit();
 
-    var c: Checker = .{ .gpa = gpa, .io = io, .view = view, .fonts = &fonts, .images = &images, .pixels = pixels };
+    var c: Checker = .{ .gpa = gpa, .io = io, .view = view, .fonts = &fonts, .images = &images, .pixels = opt.pixels };
     defer c.deinit();
     try c.step("first", null);
 
-    // Targets spread over the body.
-    const doc = view.doc;
-    var targets: std.ArrayList(*lib.dom.Node) = .empty;
+    var targets = try spreadTargets(gpa, view.doc, opt.limit);
     defer targets.deinit(gpa);
-    {
-        var all: std.ArrayList(*lib.dom.Node) = .empty;
-        defer all.deinit(gpa);
-        const body = doc.body() orelse return error.NoBody;
-        var it: ?*lib.dom.Node = body.first_child;
-        while (it) |n| : (it = n.nextInTree(body)) if (n.isElement()) try all.append(gpa, n);
-        const step = @max(1, all.items.len / @min(limit, @max(all.items.len, 1)));
-        var k: usize = 0;
-        while (k < all.items.len and targets.items.len < limit) : (k += step) try targets.append(gpa, all.items[k]);
-    }
     // Class names the page's selectors use.
     // (Copied: the view reloads its sheets when a <style> changes.)
     var names = std.heap.ArenaAllocator.init(gpa);
@@ -73,91 +70,11 @@ pub fn run(init: std.process.Init, args: []const [:0]const u8) !void {
         } else try classes.append(gpa, try names.allocator().dupe(u8, cl));
     };
 
-    var buf: [256]u8 = undefined;
     for (targets.items, 0..) |e, ti| {
-        // Hover and focus.
-        view.setState(.{ .hover = e });
-        try c.step("hover", e);
-        view.setState(.{ .hover = e, .active = e, .focus = e, .focus_visible = true });
-        try c.step("active+focus", e);
-        view.setState(.{});
-        try c.step("state off", e);
-        // Attributes.
-        const el = e.asElement().?;
-        const old_style = if (el.getAttribute("style")) |s| try gpa.dupe(u8, s) else null;
-        defer if (old_style) |s| gpa.free(s);
-        try view.setAttribute(e, "style", try std.fmt.bufPrint(&buf, "{s};color:rgb(200,0,0)", .{old_style orelse ""}));
-        try c.step("style color", e);
-        try view.setAttribute(e, "style", try std.fmt.bufPrint(&buf, "{s};padding:3px", .{old_style orelse ""}));
-        try c.step("style padding", e);
-        if (old_style) |s| try view.setAttribute(e, "style", s) else try view.removeAttribute(e, "style");
-        try c.step("style back", e);
-        if (classes.items.len > 0) {
-            const old_class = if (el.getAttribute("class")) |s| try gpa.dupe(u8, s) else null;
-            defer if (old_class) |s| gpa.free(s);
-            // One of the page's classes (--all-classes: each of them in
-            // turn): added, or taken away from an element that has it.
-            for (0..if (all_classes) classes.items.len else 1) |ci| {
-                const cl = classes.items[(ti + ci) % classes.items.len];
-                var w: std.Io.Writer = .fixed(&buf);
-                var had = false;
-                var toks = std.mem.tokenizeAny(u8, old_class orelse "", " \t\n\r\x0C");
-                while (toks.next()) |tok| {
-                    if (std.mem.eql(u8, tok, cl)) {
-                        had = true;
-                        continue;
-                    }
-                    w.print("{s} ", .{tok}) catch break;
-                }
-                if (!had) w.print("{s}", .{cl}) catch {};
-                if (!had and !all_classes) {
-                    // (As it always was: the class after the others.)
-                    try view.setAttribute(e, "class", try std.fmt.bufPrint(&buf, "{s} {s}", .{ old_class orelse "", cl }));
-                } else try view.setAttribute(e, "class", w.buffered());
-                try c.step(if (had) "class off" else "class", e);
-                if (old_class) |s| try view.setAttribute(e, "class", s) else try view.removeAttribute(e, "class");
-                try c.step("class back", e);
-            }
-        }
-        // Hidden and shown again; disabled and enabled again (controls,
-        // and the fieldsets, forms and labels around them).
-        if (!el.hasAttribute("hidden")) {
-            try view.setAttribute(e, "hidden", "");
-            try c.step("hidden", e);
-            try view.removeAttribute(e, "hidden");
-            try c.step("hidden back", e);
-        }
-        if (e.isHtml(.input) or e.isHtml(.button) or e.isHtml(.select) or e.isHtml(.textarea) or e.isHtml(.fieldset) or e.isHtml(.option) or e.isHtml(.optgroup)) {
-            const was = el.hasAttribute("disabled");
-            if (was) try view.removeAttribute(e, "disabled") else try view.setAttribute(e, "disabled", "");
-            try c.step("disabled", e);
-            if (was) try view.setAttribute(e, "disabled", "") else try view.removeAttribute(e, "disabled");
-            try c.step("disabled back", e);
-        }
-        // Text.
-        var tc = e.first_child;
-        while (tc) |t| : (tc = t.next_sibling) if (t.data == .text) break;
-        if (tc) |t| {
-            const old = try gpa.dupe(u8, t.textData());
-            defer gpa.free(old);
-            try view.setText(t, try std.fmt.bufPrint(&buf, "{s} changed", .{old[0..@min(old.len, 200)]}));
-            try c.step("text", e);
-            try view.setText(t, old);
-            try c.step("text back", e);
-            // The same characters in another order (ASCII): often as wide
-            // as before, when the layout comes out the same around it and
-            // the list is updated in place.
-            const ascii = for (old) |ch| {
-                if (ch >= 0x80) break false;
-            } else true;
-            if (ascii and old.len > 1 and old.len <= buf.len) {
-                for (old, 0..) |ch, k| buf[old.len - 1 - k] = ch;
-                try view.setText(t, buf[0..old.len]);
-                try c.step("text reversed", e);
-                try view.setText(t, old);
-                try c.step("text rev. back", e);
-            }
-        }
+        try checkStateAndStyle(&c, e);
+        if (classes.items.len > 0) try checkClasses(&c, e, classes.items, ti, opt.all_classes);
+        try checkHiddenAndDisabled(&c, e);
+        try checkText(&c, e);
         // Removed and put back.
         if (e.parent) |p| {
             const next = e.next_sibling;
@@ -167,15 +84,138 @@ pub fn run(init: std.process.Init, args: []const [:0]const u8) !void {
             try c.step("insert", e);
         }
     }
-    // Scrolling: the viewport and the page's scroll containers.
+    try checkScrolling(&c);
+    c.report();
+}
+
+/// Up to `limit` elements spread over the body.
+pub fn spreadTargets(gpa: std.mem.Allocator, doc: *lib.Document, limit: usize) !std.ArrayList(*lib.dom.Node) {
+    var targets: std.ArrayList(*lib.dom.Node) = .empty;
+    errdefer targets.deinit(gpa);
+    var all: std.ArrayList(*lib.dom.Node) = .empty;
+    defer all.deinit(gpa);
+    const body = doc.body() orelse return error.NoBody;
+    var it: ?*lib.dom.Node = body.first_child;
+    while (it) |n| : (it = n.nextInTree(body)) if (n.isElement()) try all.append(gpa, n);
+    const step = @max(1, all.items.len / @min(limit, @max(all.items.len, 1)));
+    var k: usize = 0;
+    while (k < all.items.len and targets.items.len < limit) : (k += step) try targets.append(gpa, all.items[k]);
+    return targets;
+}
+
+/// Hover and focus, then the style attribute.
+fn checkStateAndStyle(c: *Checker, e: *lib.dom.Node) !void {
+    const view = c.view;
+    const gpa = c.gpa;
+    view.setState(.{ .hover = e });
+    try c.step("hover", e);
+    view.setState(.{ .hover = e, .active = e, .focus = e, .focus_visible = true });
+    try c.step("active+focus", e);
+    view.setState(.{});
+    try c.step("state off", e);
+    var buf: [256]u8 = undefined;
+    const el = e.asElement().?;
+    const old_style = if (el.getAttribute("style")) |s| try gpa.dupe(u8, s) else null;
+    defer if (old_style) |s| gpa.free(s);
+    try view.setAttribute(e, "style", try std.fmt.bufPrint(&buf, "{s};color:rgb(200,0,0)", .{old_style orelse ""}));
+    try c.step("style color", e);
+    try view.setAttribute(e, "style", try std.fmt.bufPrint(&buf, "{s};padding:3px", .{old_style orelse ""}));
+    try c.step("style padding", e);
+    if (old_style) |s| try view.setAttribute(e, "style", s) else try view.removeAttribute(e, "style");
+    try c.step("style back", e);
+}
+
+/// One of the page's classes (--all-classes: each of them in turn): added,
+/// or taken away from an element that has it.
+fn checkClasses(c: *Checker, e: *lib.dom.Node, classes: []const []const u8, ti: usize, all_classes: bool) !void {
+    const view = c.view;
+    const gpa = c.gpa;
+    const old_class = if (e.asElement().?.getAttribute("class")) |s| try gpa.dupe(u8, s) else null;
+    defer if (old_class) |s| gpa.free(s);
+    var buf: [256]u8 = undefined;
+    for (0..if (all_classes) classes.len else 1) |ci| {
+        const cl = classes[(ti + ci) % classes.len];
+        var w: std.Io.Writer = .fixed(&buf);
+        var had = false;
+        var toks = std.mem.tokenizeAny(u8, old_class orelse "", " \t\n\r\x0C");
+        tokens: while (toks.next()) |tok| {
+            if (std.mem.eql(u8, tok, cl)) {
+                had = true;
+                continue :tokens;
+            }
+            w.print("{s} ", .{tok}) catch break;
+        }
+        // (A class list longer than the buffer is cut short.)
+        if (!had and cl.len <= w.unusedCapacityLen()) try w.writeAll(cl);
+        if (!had and !all_classes) {
+            // (As it always was: the class after the others.)
+            try view.setAttribute(e, "class", try std.fmt.bufPrint(&buf, "{s} {s}", .{ old_class orelse "", cl }));
+        } else try view.setAttribute(e, "class", w.buffered());
+        try c.step(if (had) "class off" else "class", e);
+        if (old_class) |s| try view.setAttribute(e, "class", s) else try view.removeAttribute(e, "class");
+        try c.step("class back", e);
+    }
+}
+
+/// Hidden and shown again; disabled and enabled again (controls, and the
+/// fieldsets, forms and labels around them).
+fn checkHiddenAndDisabled(c: *Checker, e: *lib.dom.Node) !void {
+    const view = c.view;
+    const el = e.asElement().?;
+    if (!el.hasAttribute("hidden")) {
+        try view.setAttribute(e, "hidden", "");
+        try c.step("hidden", e);
+        try view.removeAttribute(e, "hidden");
+        try c.step("hidden back", e);
+    }
+    if (e.isHtml(.input) or e.isHtml(.button) or e.isHtml(.select) or e.isHtml(.textarea) or e.isHtml(.fieldset) or e.isHtml(.option) or e.isHtml(.optgroup)) {
+        const was = el.hasAttribute("disabled");
+        if (was) try view.removeAttribute(e, "disabled") else try view.setAttribute(e, "disabled", "");
+        try c.step("disabled", e);
+        if (was) try view.setAttribute(e, "disabled", "") else try view.removeAttribute(e, "disabled");
+        try c.step("disabled back", e);
+    }
+}
+
+/// The element's first text child changed, and put back.
+fn checkText(c: *Checker, e: *lib.dom.Node) !void {
+    const view = c.view;
+    var tc = e.first_child;
+    while (tc) |t| : (tc = t.next_sibling) if (t.data == .text) break;
+    const t = tc orelse return;
+    var buf: [256]u8 = undefined;
+    const old = try c.gpa.dupe(u8, t.textData());
+    defer c.gpa.free(old);
+    try view.setText(t, try std.fmt.bufPrint(&buf, "{s} changed", .{old[0..@min(old.len, 200)]}));
+    try c.step("text", e);
+    try view.setText(t, old);
+    try c.step("text back", e);
+    // The same characters in another order (ASCII): often as wide
+    // as before, when the layout comes out the same around it and
+    // the list is updated in place.
+    const ascii = for (old) |ch| {
+        if (ch >= 0x80) break false;
+    } else true;
+    if (ascii and old.len > 1 and old.len <= buf.len) {
+        for (old, 0..) |ch, k| buf[old.len - 1 - k] = ch;
+        try view.setText(t, buf[0..old.len]);
+        try c.step("text reversed", e);
+        try view.setText(t, old);
+        try c.step("text rev. back", e);
+    }
+}
+
+/// Scrolling: the viewport and the page's scroll containers.
+fn checkScrolling(c: *Checker) !void {
+    const view = c.view;
     try view.scrollTo(null, 0, 123);
     try c.step("scroll viewport", null);
     var scrollers: usize = 0;
     if (view.layoutResult()) |res| {
         var bit = res.boxes.iterator();
         var list: std.ArrayList(*lib.dom.Node) = .empty;
-        defer list.deinit(gpa);
-        while (bit.next()) |e| if (lib.paint.geometry.isScrollContainer(e.value_ptr.*)) try list.append(gpa, e.key_ptr.*);
+        defer list.deinit(c.gpa);
+        while (bit.next()) |e| if (lib.paint.geometry.isScrollContainer(e.value_ptr.*)) try list.append(c.gpa, e.key_ptr.*);
         for (list.items) |n| {
             if (scrollers >= 6) break;
             const max = view.maxScroll(n);
@@ -189,7 +229,6 @@ pub fn run(init: std.process.Init, args: []const [:0]const u8) !void {
     }
     try view.scrollTo(null, 0, 0);
     try c.step("scroll back", null);
-    c.report();
 }
 
 pub const Checker = struct {
@@ -205,7 +244,7 @@ pub const Checker = struct {
     hit_mismatches: usize = 0,
     pixel_mismatches: usize = 0,
     full_frames: usize = 0,
-    by_kind: std.StringArrayHashMapUnmanaged(struct { n: usize, ms: f64, full: usize }) = .empty,
+    by_kind: std.array_hash_map.String(struct { n: usize, ms: f64, full: usize }) = .empty,
 
     pub fn deinit(c: *Checker) void {
         if (c.canvas) |*cv| cv.deinit();
@@ -234,7 +273,7 @@ pub const Checker = struct {
         const v = c.view;
         // (The view's context: its state, time and timeline.)
         const ctx = v.ctx();
-        var k = try lib.style.containers.computeKept(c.gpa, scratch.allocator(), v.doc, v.sheets, ctx, c.fonts.backend(), c.images.backend());
+        var k = try lib.style.containers.computeKept(.{ .gpa = c.gpa, .scratch = scratch.allocator(), .doc = v.doc, .sheets = v.sheets, .text = c.fonts.backend(), .images = c.images.backend() }, ctx);
         defer k.deinit();
         const res = try lib.layout.layoutDocument(a, v.doc, &k.styles, .{ .width = v.width, .height = v.height, .io = c.io }, c.fonts.backend(), c.images.backend());
         const fresh = try lib.paint.build(a, &res, c.fonts.backend());

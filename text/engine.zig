@@ -36,7 +36,7 @@ pub const Face = struct {
     bbox_width: f32,
     underline_position: f32,
     underline_thickness: f32,
-    kern: Kern = undefined,
+    kern: Kern = .{},
     /// Synthetic faces share the kerning tables (and cache) of their base.
     kern_owner: ?*Face = null,
     /// GSUB single substitutions.
@@ -78,7 +78,7 @@ pub const Face = struct {
 
     /// Advance of `glyph` in px. Like Skia's DirectWrite backend, sizes with
     /// an embedded bitmap strike are measured GDI-classic (whole pixels).
-    pub fn advancePx(fc: *const Face, glyph: c_int, size: f32) f32 {
+    fn advancePx(fc: *const Face, glyph: c_int, size: f32) f32 {
         var adv: c_int = 0;
         var lsb: c_int = 0;
         c.stbtt_GetGlyphHMetrics(&fc.info, glyph, &adv, &lsb);
@@ -123,10 +123,10 @@ pub const Profile = struct {
     /// family name; other names are returned unchanged.
     generic: *const fn (name: []const u8) []const u8 = noGeneric,
     /// Tried in order for characters the primary font lacks (after
-    /// script_fallback's).
+    /// scriptFallback's).
     fallback_chain: []const FallbackFile = &.{},
     /// The fallback fonts for a character, in order of preference.
-    script_fallback: *const fn (cp: u21) []const FallbackFile = noScriptFallback,
+    scriptFallback: *const fn (cp: u21) []const FallbackFile = noScriptFallback,
 
     fn noGeneric(name: []const u8) []const u8 {
         return name;
@@ -235,8 +235,9 @@ pub const FontEngine = struct {
         const l = f.loader orelse return null;
         if (f.missing.contains(name)) return null;
         const d = l.load(l.ptr, name) orelse {
+            // Without memory to remember the name, the loader is asked again next time.
             const key = f.family_arena.allocator().dupe(u8, name) catch return null;
-            f.missing.put(f.gpa, key, {}) catch {};
+            f.missing.put(f.gpa, key, {}) catch return null;
             return null;
         };
         return .{ .bytes = d, .loaded = true };
@@ -250,7 +251,7 @@ pub const FontEngine = struct {
         const data = src.bytes;
         const key = f.gpa.dupe(u8, file) catch return null;
         const fc = f.gpa.create(Face) catch return null;
-        fc.* = .{ .id = @intCast(f.faces.items.len), .key = key, .index = index, .data = data, .loaded = src.loaded, .info = undefined, .upem = 0, .ascent = 0, .descent = 0, .line_gap = 0, .x_height = 0, .bbox_width = 0, .underline_position = 0, .underline_thickness = 0 };
+        fc.* = .{ .id = @intCast(f.faces.items.len), .key = key, .index = index, .data = data, .loaded = src.loaded, .info = std.mem.zeroes(c.stbtt_fontinfo), .upem = 0, .ascent = 0, .descent = 0, .line_gap = 0, .x_height = 0, .bbox_width = 0, .underline_position = 0, .underline_thickness = 0 };
         const offset = c.stbtt_GetFontOffsetForIndex(data.ptr, @intCast(index));
         if (offset < 0 or c.stbtt_InitFont(&fc.info, data.ptr, offset) == 0 or !hasTables(data, @intCast(offset))) {
             if (src.loaded) if (f.loader.?.free) |free| free(f.loader.?.ptr, data);
@@ -295,7 +296,7 @@ pub const FontEngine = struct {
 
     /// The system fallback font for `cp` (like DirectWrite's MapCharacters).
     fn systemFallback(f: *FontEngine, cp: u21, bold: bool) ?*Face {
-        for (f.profile.script_fallback(cp)) |sf| {
+        for (f.profile.scriptFallback(cp)) |sf| {
             if (f.fallbackFace(sf, bold)) |fc| if (hasGlyph(fc, cp)) return fc;
         }
         for (f.profile.fallback_chain) |ff| {
@@ -314,12 +315,10 @@ pub const FontEngine = struct {
             if (name.len > buf.len) continue;
             const lower = f.profile.generic(std.ascii.lowerString(&buf, name));
             for (f.families.items) |fam| for (fam.names) |n| {
-                if (!std.mem.eql(u8, n, lower)) continue;
-                if (f.familyFace(fam, q)) |id| return id;
+                if (std.mem.eql(u8, n, lower)) if (f.familyFace(fam, q)) |id| return id;
             };
             for (f.profile.families) |fam| for (fam.names) |n| {
-                if (!std.mem.eql(u8, n, lower)) continue;
-                if (f.familyFace(fam, q)) |id| return id;
+                if (std.mem.eql(u8, n, lower)) if (f.familyFace(fam, q)) |id| return id;
             };
         }
         // Default: the profile's first family (or the application's).
@@ -410,32 +409,32 @@ pub const FontEngine = struct {
             // The segment [i, j): common characters join the current run.
             var cls: Segment = .common;
             var j = i;
-            while (j < cps.len) : (j += 1) {
+            segment: while (j < cps.len) : (j += 1) {
                 const s = segmentOf(cps[j]);
                 if (cls == .emoji and s != .emoji) break;
                 if (s == .emoji and cls != .emoji and j > i) break;
-                if (s == .common) continue;
+                if (s == .common) continue :segment;
                 if (cls == .common) {
                     cls = s;
                 } else if (s != cls) break;
             }
             for (i..j) |k| faces[k] = primary;
-            var resolved: [16]u21 = undefined;
+            var resolved_buf: [16]u21 = undefined;
             var n_resolved: usize = 0;
-            while (n_resolved < resolved.len) {
+            fallbacks: while (n_resolved < resolved_buf.len) {
                 // First character still needing a font (that we have not
                 // already failed to find one for).
                 var hint: ?u21 = null;
                 outer: for (i..j) |k| {
-                    if (faces[k] != primary or !needsFallback(primary, cps[k], cls)) continue;
-                    for (resolved[0..n_resolved]) |r| if (r == cps[k]) continue :outer;
+                    if (faces[k] != primary or !needsFallback(primary, cps[k], cls)) continue :outer;
+                    for (resolved_buf[0..n_resolved]) |r| if (r == cps[k]) continue :outer;
                     hint = cps[k];
                     break;
                 }
                 const h = hint orelse break;
-                resolved[n_resolved] = h;
+                resolved_buf[n_resolved] = h;
                 n_resolved += 1;
-                const fb = f.systemFallback(h, bold) orelse continue;
+                const fb = f.systemFallback(h, bold) orelse continue :fallbacks;
                 for (i..j) |k| {
                     if (faces[k] == primary and needsFallback(primary, cps[k], cls) and hasGlyph(fb, cps[k])) faces[k] = fb;
                 }
@@ -445,13 +444,13 @@ pub const FontEngine = struct {
     }
 
     pub fn shape(f: *FontEngine, id: text.FontId, size: f32, cps: []const u21, out: []f32, out_fonts: ?[]text.FontId) void {
-        f.shapeOpts(id, size, cps, out, out_fonts, .{});
+        f.shapeOpts(id, size, cps, .{ .advances = out, .fonts = out_fonts }, .{});
     }
 
     /// shapeUncached() memoized: layout shapes the same runs again for
     /// intrinsic sizes, for each container-query pass and each document.
-    pub fn shapeOpts(f: *FontEngine, id: text.FontId, size: f32, cps: []const u21, out: []f32, out_fonts: ?[]text.FontId, opts: text.ShapeOptions) void {
-        if (cps.len == 0 or cps.len > 512) return f.shapeUncached(id, size, cps, out, out_fonts, opts);
+    fn shapeOpts(f: *FontEngine, id: text.FontId, size: f32, cps: []const u21, dst: ShapeOut, opts: text.ShapeOptions) void {
+        if (cps.len == 0 or cps.len > 512) return f.shapeUncached(id, size, cps, dst, opts);
         // The key holds the code points as u32: the padding bits of a u21
         // in memory are undefined (a store may write only 3 of its 4
         // bytes), so the bytes of `cps` can't be hashed: identical runs
@@ -464,38 +463,38 @@ pub const FontEngine = struct {
         if (opts.kerning) seed ^= 0x9E3779B97F4A7C15;
         if (opts.features.len > 0) seed ^= std.hash.Wyhash.hash(1, std.mem.sliceAsBytes(opts.features));
         const hash = std.hash.Wyhash.hash(seed, std.mem.sliceAsBytes(key));
-        const gop = f.shape_cache.getOrPut(f.gpa, hash) catch return f.shapeUncached(id, size, cps, out, out_fonts, opts);
+        const gop = f.shape_cache.getOrPut(f.gpa, hash) catch return f.shapeUncached(id, size, cps, dst, opts);
         if (gop.found_existing) {
             const e = gop.value_ptr;
             if (e.len == n and e.id == id and @as(u32, @bitCast(e.size)) == @as(u32, @bitCast(size)) and e.kerning == opts.kerning and
                 std.mem.eql(u32, e.data[0..n], key) and std.mem.eql(u8, std.mem.sliceAsBytes(e.features), std.mem.sliceAsBytes(opts.features)))
             {
-                @memcpy(out, @as([*]const f32, @ptrCast(e.data + n))[0..n]);
-                if (out_fonts) |of| @memcpy(of, e.data[2 * n ..][0..n]);
+                @memcpy(dst.advances, @as([*]const f32, @ptrCast(e.data + n))[0..n]);
+                if (dst.fonts) |of| @memcpy(of, e.data[2 * n ..][0..n]);
                 return;
             }
-            return f.shapeUncached(id, size, cps, out, out_fonts, opts);
+            return f.shapeUncached(id, size, cps, dst, opts);
         }
         // One block: the key, the advances, the fonts.
         const data = f.gpa.alloc(u32, 3 * n) catch {
             f.shape_cache.removeByPtr(gop.key_ptr);
-            return f.shapeUncached(id, size, cps, out, out_fonts, opts);
+            return f.shapeUncached(id, size, cps, dst, opts);
         };
         const features = f.gpa.dupe(text.Feature, opts.features) catch {
             f.gpa.free(data);
             f.shape_cache.removeByPtr(gop.key_ptr);
-            return f.shapeUncached(id, size, cps, out, out_fonts, opts);
+            return f.shapeUncached(id, size, cps, dst, opts);
         };
         const adv: []f32 = @as([*]f32, @ptrCast(data.ptr + n))[0..n];
         const fonts = data[2 * n ..][0..n];
-        f.shapeUncached(id, size, cps, adv, fonts, opts);
+        f.shapeUncached(id, size, cps, .{ .advances = adv, .fonts = fonts }, opts);
         @memcpy(data[0..n], key);
-        @memcpy(out, adv);
-        if (out_fonts) |of| @memcpy(of, fonts);
+        @memcpy(dst.advances, adv);
+        if (dst.fonts) |of| @memcpy(of, fonts);
         gop.value_ptr.* = .{ .id = id, .size = size, .kerning = opts.kerning, .len = @intCast(n), .features = features, .data = data.ptr };
     }
 
-    pub fn shapeUncached(f: *FontEngine, id: text.FontId, size: f32, cps: []const u21, out: []f32, out_fonts: ?[]text.FontId, opts: text.ShapeOptions) void {
+    fn shapeUncached(f: *FontEngine, id: text.FontId, size: f32, cps: []const u21, dst: ShapeOut, opts: text.ShapeOptions) void {
         f.run_faces.resize(f.gpa, cps.len) catch return;
         const faces = f.run_faces.items;
         f.assignFaces(f.faces.items[id], cps, faces);
@@ -504,16 +503,16 @@ pub const FontEngine = struct {
         for (cps, 0..) |cp, i| {
             var gf: struct { face: *Face, glyph: c_int } = .{ .face = faces[i], .glyph = faces[i].glyphIndex(cp) };
             if (opts.features.len > 0 and gf.glyph != 0) gf.glyph = f.applyFeatures(gf.face, gf.glyph, opts.features);
-            if (out_fonts) |of| of[i] = gf.face.id;
-            out[i] = gf.face.advancePx(gf.glyph, size);
+            if (dst.fonts) |of| of[i] = gf.face.id;
+            dst.advances[i] = gf.face.advancePx(gf.glyph, size);
             if (cp == 0xA0) {
                 // No-break space has the width of a space.
-                out[i] = advanceOf(gf.face, ' ', size);
+                dst.advances[i] = advanceOf(gf.face, ' ', size);
             }
             if (opts.kerning and i > 0 and prev_face == gf.face and gf.glyph != 0 and prev_glyph != 0) {
                 const kf = gf.face.kern_owner orelse gf.face;
                 const k = kf.kern.get(f.gpa, @intCast(prev_glyph), @intCast(gf.glyph));
-                out[i - 1] += @as(f32, @floatFromInt(k)) * size / gf.face.upem;
+                dst.advances[i - 1] += @as(f32, @floatFromInt(k)) * size / gf.face.upem;
             }
             prev_face = gf.face;
             prev_glyph = gf.glyph;
@@ -557,9 +556,9 @@ pub const FontEngine = struct {
         const f: *FontEngine = @ptrCast(@alignCast(ptr));
         return f.metrics(id, size);
     }
-    fn vShape(ptr: *anyopaque, id: text.FontId, size: f32, cps: []const u21, out: []f32, out_fonts: ?[]text.FontId, opts: text.ShapeOptions) void {
+    fn vShape(ptr: *anyopaque, id: text.FontId, size: f32, cps: []const u21, out: text.ShapeOut, opts: text.ShapeOptions) void {
         const f: *FontEngine = @ptrCast(@alignCast(ptr));
-        f.shapeOpts(id, size, cps, out, out_fonts, opts);
+        f.shapeOpts(id, size, cps, out, opts);
     }
 };
 
@@ -568,10 +567,10 @@ pub const FontEngine = struct {
 fn matchFace(fam: Family, weight: u16, italic: bool) ?FaceFile {
     var best: ?FaceFile = null;
     for ([_]bool{ italic, !italic }) |want_italic| {
-        var candidates: [16]FaceFile = undefined;
+        var candidates_buf: [16]FaceFile = undefined;
         var n: usize = 0;
-        for (fam.faces) |ff| if (ff.italic == want_italic and n < candidates.len) {
-            candidates[n] = ff;
+        for (fam.faces) |ff| if (ff.italic == want_italic and n < candidates_buf.len) {
+            candidates_buf[n] = ff;
             n += 1;
         };
         if (n == 0) continue;
@@ -598,7 +597,7 @@ fn matchFace(fam: Family, weight: u16, italic: bool) ?FaceFile {
                 return rank(w, a) < rank(w, b);
             }
         }.f;
-        for (candidates[0..n]) |cand| {
+        for (candidates_buf[0..n]) |cand| {
             if (best == null or better(weight, cand.weight, best.?.weight)) best = cand;
         }
         return best;
@@ -760,6 +759,8 @@ fn readMetrics(fc: *Face, off: usize) void {
     };
 }
 
+const ShapeOut = text.ShapeOut;
+
 const ShapeEntry = struct {
     id: text.FontId,
     size: f32,
@@ -769,10 +770,3 @@ const ShapeEntry = struct {
     /// The code points, then the advances (f32), then the fonts: `len` each.
     data: [*]u32,
 };
-
-test "an engine without fonts resolves to nothing" {
-    var f = FontEngine.init(std.testing.allocator, &.{}, null);
-    defer f.deinit();
-    try std.testing.expectEqual(@as(text.FontId, 0), f.resolve(.{ .families = &.{"arial"}, .weight = 400, .italic = false }));
-    try std.testing.expectEqual(@as(usize, 0), f.faces.items.len);
-}

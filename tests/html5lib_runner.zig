@@ -35,10 +35,11 @@ pub fn main(init: std.process.Init) !void {
     defer dir.close(io);
 
     var names: std.ArrayList([]const u8) = .empty;
+    errdefer names.deinit(arena);
     var it = dir.iterate();
     while (try it.next(io)) |entry| {
         if (entry.kind != .file or !std.mem.endsWith(u8, entry.name, ".dat")) continue;
-        if (filter) |f| if (std.mem.indexOf(u8, entry.name, f) == null) continue;
+        if (filter) |f| if (std.mem.find(u8, entry.name, f) == null) continue;
         try names.append(arena, try arena.dupe(u8, entry.name));
     }
     std.mem.sort([]const u8, names.items, {}, struct {
@@ -105,7 +106,9 @@ fn runTest(gpa: std.mem.Allocator, t: Test) ![]u8 {
 
 fn parseDat(arena: std.mem.Allocator, content: []const u8) ![]Test {
     var tests: std.ArrayList(Test) = .empty;
+    errdefer tests.deinit(arena);
     var lines: std.ArrayList([]const u8) = .empty;
+    defer lines.deinit(arena);
     var it = std.mem.splitScalar(u8, content, '\n');
     while (it.next()) |l| try lines.append(arena, l);
 

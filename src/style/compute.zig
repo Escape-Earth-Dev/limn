@@ -59,8 +59,9 @@ pub const Cx = struct {
     }
 
     /// Size of one unit in px.
-    pub fn unitPx(cx: *const Cx, unit: numeric.Unit) f64 {
+    fn unitPx(cx: *const Cx, unit: numeric.Unit) f64 {
         const fs = cx.fontSize();
+        // zlinter-disable-next-line require_exhaustive_enum_switch - the remaining units (absolute lengths, angles, times, ...) all scale by their canonical factor
         return switch (unit) {
             .em, .qem => fs,
             .rem => cx.root_font_size,
@@ -78,20 +79,25 @@ pub const Cx = struct {
             .vh, .vb => cx.viewport_h / 100,
             .vmin => @min(cx.viewport_w, cx.viewport_h) / 100,
             .vmax => @max(cx.viewport_w, cx.viewport_h) / 100,
-            .cqw, .cqi, .cqh, .cqb, .cqmin, .cqmax => cx.cqUnitPx(unit),
+            .cqw, .cqi => cx.cqUnitPx(.size_w),
+            .cqh, .cqb => cx.cqUnitPx(.size_h),
+            .cqmin => cx.cqUnitPx(.min),
+            .cqmax => cx.cqUnitPx(.max),
             else => (unit.canonicalFactor() orelse 1) * (if (unit.category() == .length) cx.zoom else 1),
         };
     }
 
-    fn cqUnitPx(cx: *const Cx, unit: numeric.Unit) f64 {
+    const CqSize = enum { size_w, size_h, min, max };
+
+    fn cqUnitPx(cx: *const Cx, which: CqSize) f64 {
         if (cx.cq_used) |p| p.* = true;
         const w = cx.container_w orelse cx.viewport_w;
         const h = cx.container_h orelse cx.viewport_h;
-        return switch (unit) {
-            .cqw, .cqi => w / 100,
-            .cqh, .cqb => h / 100,
-            .cqmin => @min(w, h) / 100,
-            else => @max(w, h) / 100,
+        return switch (which) {
+            .size_w => w / 100,
+            .size_h => h / 100,
+            .min => @min(w, h) / 100,
+            .max => @max(w, h) / 100,
         };
     }
 
@@ -137,12 +143,12 @@ pub const Cx = struct {
         };
     }
 
-    pub fn evalLength(cx: *const Cx, n: Numeric) f32 {
+    fn evalLength(cx: *const Cx, n: Numeric) f32 {
         const r = numeric.evalNumber(n, cx.resolver()) orelse return 0;
         return @floatCast(r);
     }
 
-    pub fn toLP(cx: *const Cx, n: Numeric) Allocator.Error!v.LP {
+    fn toLP(cx: *const Cx, n: Numeric) Allocator.Error!v.LP {
         switch (n) {
             .dim => |d| {
                 if (d.unit == .percent) return .{ .percent = @floatCast(d.value) };
@@ -157,9 +163,7 @@ pub const Cx = struct {
                         // A linear sum without percentages (or only percentages) simplifies.
                         if (numeric.evalNode(node, null, null)) |l| {
                             if (!l.has_pct) return .{ .px = @floatCast(l.value) };
-                            if (!l.has_value or l.value == 0) {
-                                if (l.value == 0 and l.has_value) {} else return .{ .percent = @floatCast(l.pct) };
-                            }
+                            if (!l.has_value) return .{ .percent = @floatCast(l.pct) };
                         }
                         const p = try cx.arena.create(numeric.Node);
                         p.* = node;
@@ -206,11 +210,13 @@ pub fn convert(comptime To: type, cx: *Cx, from: anytype) Allocator.Error!To {
             return out;
         },
         .array => |arr| {
+            // zlinter-disable-next-line no_undefined - every element is assigned by the loop below
             var out: To = undefined;
             for (0..arr.len) |i| out[i] = try convert(arr.child, cx, from[i]);
             return out;
         },
         .@"struct" => |st| {
+            // zlinter-disable-next-line no_undefined - every field is assigned by the inline loop below
             var out: To = undefined;
             inline for (st.fields) |f| {
                 @field(out, f.name) = try convert(f.type, cx, @field(from, f.name));
@@ -231,7 +237,7 @@ pub fn convert(comptime To: type, cx: *Cx, from: anytype) Allocator.Error!To {
     }
 }
 
-pub fn computeSize(cx: *Cx, s: v.Size) Allocator.Error!v.ComputedSize {
+fn computeSize(cx: *Cx, s: v.Size) Allocator.Error!v.ComputedSize {
     return switch (s) {
         .auto => .auto,
         .none => .none,
@@ -256,6 +262,7 @@ pub fn snapWidth(w: f32) f32 {
 /// Computes one property from its specified value.
 pub fn computeValue(comptime id: Id, cx: *Cx, spec: props.Spec(id)) Allocator.Error!computed_mod.Computed(id) {
     const s = cx.style;
+    // zlinter-disable-next-line require_exhaustive_enum_switch - most properties compute by the generic convert in the else prong
     switch (id) {
         .top, .right, .bottom, .left, .width, .height, .min_width, .min_height, .max_width, .max_height, .margin_top, .margin_right, .margin_bottom, .margin_left, .padding_top, .padding_right, .padding_bottom, .padding_left, .flex_basis => return computeSize(cx, spec),
         .border_top_width, .border_right_width, .border_bottom_width, .border_left_width, .outline_width, .column_rule_width => return snapWidth(cx.evalLength(spec)),
@@ -342,7 +349,7 @@ const font_size_table = [8][8]u8{
     .{ 9, 10, 13, 16, 18, 24, 32, 48 },
 };
 
-pub fn keywordFontSize(keyword: u8, monospace: bool, settings: computed_mod.FontSettings) f32 {
+fn keywordFontSize(keyword: u8, monospace: bool, settings: computed_mod.FontSettings) f32 {
     const base = if (monospace) settings.default_fixed_size else settings.default_size;
     const row = @as(usize, @intFromFloat(base));
     if (row >= 9 and row <= 16 and keyword >= 1 and keyword <= 8) {
@@ -447,7 +454,7 @@ pub fn computeTextAlign(ta_in: ?v.TextAlign, parent: *const ComputedStyle, is_ce
         // Chromium keeps start/end as-is (ltr only here).
         ta = switch (parent.text_align) {
             ._internal_center => .center,
-            else => |p| p,
+            .start, .end, .left, .right, .center, .justify, .match_parent, ._webkit_center, ._webkit_left, ._webkit_right => |p| p,
         };
     }
     // -internal-center only applies to table cells; anything else inheriting it gets start.

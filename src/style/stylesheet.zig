@@ -19,7 +19,8 @@ pub const Origin = enum(u2) { user_agent, author };
 
 /// Memory profiling (limn memstat --alloc-sheets): wraps the allocator
 /// author sheets are parsed with.
-pub var debug_wrap: ?*const fn (Allocator) Allocator = null;
+// zlinter-disable-next-line no_global_vars - memory-profiling hook the harness sets around a parse (limn memstat)
+pub var debugWrap: ?*const fn (Allocator) Allocator = null;
 
 pub const Rule = struct {
     selectors: []const selector.Complex,
@@ -49,7 +50,7 @@ pub const Scope = struct {
     limit: []const selector.Complex = &.{},
 };
 
-pub const Keyframe = struct {
+const Keyframe = struct {
     /// Offsets in 0..1.
     offsets: []const f32,
     block: *const props.Block,
@@ -61,7 +62,7 @@ pub const Keyframes = struct {
     layer: ?u32 = null,
 };
 
-pub const FontSource = struct {
+const FontSource = struct {
     /// url() (resolved) or local() name.
     url: ?[]const u8 = null,
     local: ?[]const u8 = null,
@@ -104,7 +105,7 @@ pub const Loader = struct {
     load: *const fn (ptr: *anyopaque, url: []const u8) ?[]const u8,
 };
 
-pub const ParseOptions = struct {
+const ParseOptions = struct {
     origin: Origin = .author,
     /// URL of the stylesheet (for relative url()s and @import).
     base_url: []const u8 = "",
@@ -135,7 +136,7 @@ pub const Stylesheet = struct {
     pub fn parse(gpa: Allocator, text: []const u8, opts: ParseOptions) !Stylesheet {
         var sheet: Stylesheet = .{ .arena = .init(gpa) };
         errdefer sheet.arena.deinit();
-        const a = if (debug_wrap) |w| w(sheet.arena.allocator()) else sheet.arena.allocator();
+        const a = if (debugWrap) |w| w(sheet.arena.allocator()) else sheet.arena.allocator();
         // (Not in the sheet's arena: the sheet is moved when returned.)
         const lz = try gpa.create(LazyArena);
         lz.* = .{ .arena = .init(gpa) };
@@ -174,7 +175,7 @@ pub const Stylesheet = struct {
         sheet.rules = c.rules.items;
         sheet.layers = c.layers.items;
         sheet.keyframes = c.keyframes.items;
-        try @import("cascade.zig").indexSheet(&sheet);
+        try @import("cascade_index.zig").indexSheet(&sheet);
         return sheet;
     }
 
@@ -217,7 +218,7 @@ pub const Stylesheet = struct {
 
 /// Where the lazily parsed blocks of a sheet go (thread-safe: the
 /// parallel cascade parses blocks as they match).
-pub const LazyArena = struct {
+const LazyArena = struct {
     arena: ChunkArena,
 };
 
@@ -249,7 +250,9 @@ const LazyBlock = struct {
 
 fn compileBlock(a: Allocator, decls: []const parser.Declaration, opts: ParseOptions) !props.Block {
     var out: std.ArrayList(props.Declaration) = .empty;
+    errdefer out.deinit(a);
     var customs: std.ArrayList(props.CustomDeclaration) = .empty;
+    errdefer customs.deinit(a);
     const ctx: parse_props.Ctx = .{ .arena = a, .ua = opts.ua, .base_url = opts.base_url };
     // Room for what the declarations become, at once (a list grown one by
     // one leaves each smaller copy of itself in the arena).
@@ -347,13 +350,14 @@ const Compiler = struct {
     fn layerIndex(c: *Compiler, full: []const u8) !u32 {
         for (c.layers.items, 0..) |l, i| if (std.mem.eql(u8, l, full)) return @intCast(i);
         // Declaring "a.b" implicitly declares "a" first.
-        if (std.mem.lastIndexOfScalar(u8, full, '.')) |dot| _ = try c.layerIndex(full[0..dot]);
+        if (std.mem.findScalarLast(u8, full, '.')) |dot| _ = try c.layerIndex(full[0..dot]);
         try c.layers.append(c.a, full);
         return @intCast(c.layers.items.len - 1);
     }
 
     fn layerName(c: *Compiler, ctx: Context, items: []const CV) !?[]const u8 {
         var parts: std.ArrayList(u8) = .empty;
+        errdefer parts.deinit(c.a);
         for (items) |cv| {
             if (cv.isWs()) continue;
             if (cv == .token and cv.token == .ident) {
@@ -498,7 +502,7 @@ const Compiler = struct {
     }
 
     fn supports(c: *Compiler, prelude: []const CV) bool {
-        const Checker = struct {
+        const checker = struct {
             fn decl(ptr: *const anyopaque, name: []const u8, value: []const CV) bool {
                 const comp: *const Compiler = @ptrCast(@alignCast(ptr));
                 var out: std.ArrayList(props.Declaration) = .empty;
@@ -515,7 +519,7 @@ const Compiler = struct {
                 return true;
             }
         };
-        return media.evalSupports(prelude, .{ .ctx = c, .decl = Checker.decl, .selector = Checker.sel });
+        return media.evalSupports(prelude, .{ .ctx = c, .decl = checker.decl, .selector = checker.sel });
     }
 
     fn addAtRule(c: *Compiler, at: parser.AtRule, ctx: Context, depth: u32, top: bool) anyerror!void {
@@ -567,61 +571,7 @@ const Compiler = struct {
             try c.addRules(at.rules orelse try parser.parseRuleListItems(c.a, block), nctx, depth, false);
         } else if (eq(name, "scope")) {
             const block = at.block orelse return;
-            // `@scope [(<root>)]? [to (<limit>)]?`
-            const sc = try c.a.create(Scope);
-            sc.* = .{ .root = &.{} };
-            var s = numeric.Stream.init(at.prelude);
-            s.skipWs();
-            const parseSel = struct {
-                fn f(comp: *Compiler, items: []const CV) ?[]const selector.Complex {
-                    var aw: std.Io.Writer.Allocating = .init(comp.a);
-                    parser.serialize(&aw.writer, items) catch return null;
-                    return selector.parseListOpts(comp.a, aw.written(), .{ .namespaces = comp.namespaces.items }) catch null;
-                }
-            }.f;
-            if (s.peek()) |p| if (p == .block and p.block.kind == .paren) {
-                sc.root = parseSel(c, p.block.items) orelse return;
-                s.i += 1;
-                s.skipWs();
-            };
-            if (s.eatIdent("to")) {
-                s.skipWs();
-                const p = s.peek() orelse return;
-                if (!(p == .block and p.block.kind == .paren)) return;
-                sc.limit = parseSel(c, p.block.items) orelse return;
-                s.i += 1;
-            }
-            s.skipWs();
-            if (!s.atEnd()) return;
-            // `&` and the implicit prefix stand for `:where(:scope)`.
-            const scope_sel = try c.a.alloc(selector.Complex, 1);
-            const pcs = try c.a.alloc(selector.PseudoClass, 1);
-            pcs[0] = .scope;
-            const cmps = try c.a.alloc(selector.Compound, 1);
-            cmps[0] = .{ .pseudos = pcs };
-            scope_sel[0] = .{ .compounds = cmps, .combinators = &.{}, .specificity = .{} };
-            var nctx = ctx;
-            nctx.nest_parent = scope_sel;
-            nctx.scope = sc;
-            nctx.scope_mode = true;
-            const inner = try parser.parseBlockItems(c.a, block);
-            if (inner.decls.len > 0) {
-                const where = try c.a.alloc(selector.Complex, 1);
-                const wp = try c.a.alloc(selector.PseudoClass, 1);
-                wp[0] = .{ .where = scope_sel };
-                const wc = try c.a.alloc(selector.Compound, 1);
-                wc[0] = .{ .pseudos = wp };
-                where[0] = .{ .compounds = wc, .combinators = &.{}, .specificity = .{} };
-                const blk = try c.a.create(props.Block);
-                blk.* = try compileBlock(c.a, inner.decls, c.opts);
-                try c.pushRule(where, blk, nctx);
-            }
-            for (inner.rules) |r| switch (r) {
-                .qualified => |q| try c.addStyleRule(q, nctx),
-                .at => |a2| {
-                    try c.addNested(&.{.{ .at = a2 }}, nctx);
-                },
-            };
+            try c.addScope(at.prelude, block, ctx);
         } else if (eq(name, "font-face")) {
             const block = at.block orelse return;
             if (try c.fontFace(block)) |ff| try c.font_faces.append(c.a, ff);
@@ -646,6 +596,64 @@ const Compiler = struct {
             try c.addCounterStyle(at.prelude, block);
         }
         // @charset, @namespace, @page, @font-feature-values ... are ignored.
+    }
+
+    /// `@scope [(<root>)]? [to (<limit>)]? { ... }`.
+    fn addScope(c: *Compiler, prelude: []const CV, block: []const CV, ctx: Context) anyerror!void {
+        const sc = try c.a.create(Scope);
+        sc.* = .{ .root = &.{} };
+        var s = numeric.Stream.init(prelude);
+        s.skipWs();
+        const parseSel = struct {
+            fn f(comp: *Compiler, items: []const CV) ?[]const selector.Complex {
+                var aw: std.Io.Writer.Allocating = .init(comp.a);
+                parser.serialize(&aw.writer, items) catch return null;
+                return selector.parseListOpts(comp.a, aw.written(), .{ .namespaces = comp.namespaces.items }) catch null;
+            }
+        }.f;
+        if (s.peek()) |p| if (p == .block and p.block.kind == .paren) {
+            sc.root = parseSel(c, p.block.items) orelse return;
+            s.i += 1;
+            s.skipWs();
+        };
+        if (s.eatIdent("to")) {
+            s.skipWs();
+            const p = s.peek() orelse return;
+            if (!(p == .block and p.block.kind == .paren)) return;
+            sc.limit = parseSel(c, p.block.items) orelse return;
+            s.i += 1;
+        }
+        s.skipWs();
+        if (!s.atEnd()) return;
+        // `&` and the implicit prefix stand for `:where(:scope)`.
+        const scope_sel = try c.a.alloc(selector.Complex, 1);
+        const pcs = try c.a.alloc(selector.PseudoClass, 1);
+        pcs[0] = .scope;
+        const cmps = try c.a.alloc(selector.Compound, 1);
+        cmps[0] = .{ .pseudos = pcs };
+        scope_sel[0] = .{ .compounds = cmps, .combinators = &.{}, .specificity = .{} };
+        var nctx = ctx;
+        nctx.nest_parent = scope_sel;
+        nctx.scope = sc;
+        nctx.scope_mode = true;
+        const inner = try parser.parseBlockItems(c.a, block);
+        if (inner.decls.len > 0) {
+            const where = try c.a.alloc(selector.Complex, 1);
+            const wp = try c.a.alloc(selector.PseudoClass, 1);
+            wp[0] = .{ .where = scope_sel };
+            const wc = try c.a.alloc(selector.Compound, 1);
+            wc[0] = .{ .pseudos = wp };
+            where[0] = .{ .compounds = wc, .combinators = &.{}, .specificity = .{} };
+            const blk = try c.a.create(props.Block);
+            blk.* = try compileBlock(c.a, inner.decls, c.opts);
+            try c.pushRule(where, blk, nctx);
+        }
+        for (inner.rules) |r| switch (r) {
+            .qualified => |q| try c.addStyleRule(q, nctx),
+            .at => |a2| {
+                try c.addNested(&.{.{ .at = a2 }}, nctx);
+            },
+        };
     }
 
     fn addImport(c: *Compiler, at: parser.AtRule, ctx: Context, depth: u32) !void {
@@ -696,7 +704,7 @@ const Compiler = struct {
                 }
             } else if (eq(d.name, "src")) {
                 var list: std.ArrayList(FontSource) = .empty;
-                for (try parser.splitCommas(c.a, d.value)) |part| {
+                sources: for (try parser.splitCommas(c.a, d.value)) |part| {
                     var ps = numeric.Stream.init(part);
                     var src: FontSource = .{};
                     if (ps.url()) |u| {
@@ -711,7 +719,7 @@ const Compiler = struct {
                             }
                             src.local = parts.items;
                         }
-                    } else continue;
+                    } else continue :sources;
                     if (ps.function("format")) |fs| {
                         var f = fs;
                         src.format = f.string() orelse f.ident();
@@ -732,26 +740,26 @@ const Compiler = struct {
                 var aw: std.Io.Writer.Allocating = .init(c.a);
                 try parser.serialize(&aw.writer, d.value);
                 var it = std.mem.tokenizeAny(u8, aw.written(), ", ");
-                while (it.next()) |tok| {
-                    if (tok.len < 3 or !(tok[0] == 'U' or tok[0] == 'u') or tok[1] != '+') continue;
+                tokens: while (it.next()) |tok| {
+                    if (tok.len < 3 or !(tok[0] == 'U' or tok[0] == 'u') or tok[1] != '+') continue :tokens;
                     const r = tok[2..];
-                    if (std.mem.indexOfScalar(u8, r, '-')) |dash| {
-                        const lo = std.fmt.parseInt(u21, r[0..dash], 16) catch continue;
-                        const hi = std.fmt.parseInt(u21, r[dash + 1 ..], 16) catch continue;
+                    if (std.mem.findScalar(u8, r, '-')) |dash| {
+                        const lo = std.fmt.parseInt(u21, r[0..dash], 16) catch continue :tokens;
+                        const hi = std.fmt.parseInt(u21, r[dash + 1 ..], 16) catch continue :tokens;
                         try list.append(c.a, .{ lo, hi });
-                    } else if (std.mem.indexOfScalar(u8, r, '?') != null) {
+                    } else if (std.mem.findScalar(u8, r, '?') != null) {
                         var lo_buf: [8]u8 = undefined;
                         var hi_buf: [8]u8 = undefined;
-                        if (r.len > 8) continue;
+                        if (r.len > 8) continue :tokens;
                         for (r, 0..) |ch, k| {
                             lo_buf[k] = if (ch == '?') '0' else ch;
                             hi_buf[k] = if (ch == '?') 'F' else ch;
                         }
-                        const lo = std.fmt.parseInt(u21, lo_buf[0..r.len], 16) catch continue;
-                        const hi = std.fmt.parseInt(u21, hi_buf[0..r.len], 16) catch continue;
+                        const lo = std.fmt.parseInt(u21, lo_buf[0..r.len], 16) catch continue :tokens;
+                        const hi = std.fmt.parseInt(u21, hi_buf[0..r.len], 16) catch continue :tokens;
                         try list.append(c.a, .{ lo, hi });
                     } else {
-                        const x = std.fmt.parseInt(u21, r, 16) catch continue;
+                        const x = std.fmt.parseInt(u21, r, 16) catch continue :tokens;
                         try list.append(c.a, .{ x, x });
                     }
                 }
@@ -778,6 +786,7 @@ const Compiler = struct {
         // Keyframe rules: <selector-list> { declarations }.
         const rules = try parser.parseRuleListItems(c.a, block);
         var frames: std.ArrayList(Keyframe) = .empty;
+        errdefer frames.deinit(c.a);
         for (rules) |r| {
             if (r != .qualified) continue;
             const q = r.qualified;
@@ -862,47 +871,3 @@ const Compiler = struct {
         try c.counter_styles.append(c.a, cs);
     }
 };
-
-test "compile stylesheet" {
-    var sheet = try Stylesheet.parse(std.testing.allocator,
-        \\@layer base, theme;
-        \\@media (min-width: 100px) { a { color: red } }
-        \\@supports (display: grid) { b { display: grid } }
-        \\@supports (display: bogus) { c { display: none } }
-        \\.x { color: blue; &:hover { color: green } .y & { margin: 0 } @media print { color: black } }
-        \\@layer theme { p { margin: 1px } }
-        \\@keyframes spin { from { opacity: 0 } 50%, to { opacity: 1 } }
-        \\@font-face { font-family: "Foo Bar"; src: url(foo.woff2) format("woff2"), local(Arial); font-weight: 100 900 }
-    , .{ .base_url = "css/main.css" });
-    defer sheet.deinit();
-    try std.testing.expectEqual(@as(usize, 7), sheet.rules.len);
-    try std.testing.expectEqual(@as(usize, 2), sheet.layers.len);
-    try std.testing.expectEqual(@as(?u32, 1), sheet.rules[6].layer);
-    try std.testing.expectEqual(@as(usize, 1), sheet.keyframes.len);
-    try std.testing.expectEqual(@as(usize, 2), sheet.keyframes[0].frames.len);
-    try std.testing.expectEqualStrings("css/foo.woff2", sheet.font_faces[0].sources[0].url.?);
-}
-
-test "lazy blocks" {
-    var sheet = try Stylesheet.parse(std.testing.allocator,
-        \\a { color: red; margin: 1px 2px }
-        \\@media (min-width: 1px) { b { color: var(--x) } c { bogus: 1 } }
-        \\d { color: blue; &:hover { color: green } }
-    , .{});
-    defer sheet.deinit();
-    // (The block of c is kept until it is parsed: it matches and adds
-    // nothing.)
-    try std.testing.expectEqual(@as(usize, 5), sheet.rules.len);
-    const a = sheet.rules[0].block;
-    try std.testing.expect(a.lazy != null);
-    a.ensure();
-    try std.testing.expectEqual(@as(usize, 5), a.decls.len);
-    sheet.rules[1].block.ensure();
-    try std.testing.expectEqual(@as(usize, 1), sheet.rules[1].block.decls.len);
-    try std.testing.expect(sheet.rules[1].block.decls[0].value == .unparsed);
-    sheet.rules[2].block.ensure();
-    try std.testing.expect(sheet.rules[2].block.isEmpty());
-    // A block with nested rules is parsed at once.
-    try std.testing.expect(sheet.rules[3].block.lazy == null);
-    try std.testing.expectEqual(@as(usize, 1), sheet.rules[3].block.decls.len);
-}

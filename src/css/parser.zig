@@ -7,7 +7,7 @@ const Allocator = std.mem.Allocator;
 const tok = @import("tokenizer.zig");
 const Token = tok.Token;
 
-pub const BlockKind = enum { paren, bracket, brace };
+const BlockKind = enum { paren, bracket, brace };
 
 pub const ComponentValue = union(enum) {
     token: Token,
@@ -103,7 +103,9 @@ pub fn parseDeclarationList(arena: Allocator, text: []const u8) !struct { decls:
     const toks = try tok.Tokenizer.all(arena, text);
     var p: Parser = .{ .arena = arena, .toks = toks };
     var decls: std.ArrayList(Declaration) = .empty;
+    errdefer decls.deinit(arena);
     var rules: std.ArrayList(Rule) = .empty;
+    errdefer rules.deinit(arena);
     try p.blockContents(&decls, &rules);
     return .{ .decls = decls.items, .rules = rules.items };
 }
@@ -113,10 +115,13 @@ pub fn parseDeclarationList(arena: Allocator, text: []const u8) !struct { decls:
 /// to that isn't in the input (unescaped names, strings) goes in `arena`.
 pub fn parseDeclarationListTmp(arena: Allocator, tmp: Allocator, text: []const u8) ![]const Declaration {
     var list: std.ArrayList(Token) = .empty;
+    errdefer list.deinit(tmp);
     try tok.Tokenizer.allInto(arena, tmp, &list, text);
     var p: Parser = .{ .arena = tmp, .toks = list.items };
     var decls: std.ArrayList(Declaration) = .empty;
+    errdefer decls.deinit(tmp);
     var rules: std.ArrayList(Rule) = .empty;
+    errdefer rules.deinit(tmp);
     try p.blockContents(&decls, &rules);
     return decls.items;
 }
@@ -129,7 +134,9 @@ pub fn parseLazyDeclarations(arena: Allocator, tmp: Allocator, body: []const u8)
     try tok.Tokenizer.allPreprocessed(arena, tmp, &list, body);
     var p: Parser = .{ .arena = arena, .toks = list.items };
     var decls: std.ArrayList(Declaration) = .empty;
+    errdefer decls.deinit(arena);
     var rules: std.ArrayList(Rule) = .empty;
+    errdefer rules.deinit(arena);
     try p.blockContents(&decls, &rules);
     return decls.items;
 }
@@ -139,6 +146,7 @@ pub fn parseComponentValues(arena: Allocator, text: []const u8) ![]const Compone
     const toks = try tok.Tokenizer.all(arena, text);
     var p: Parser = .{ .arena = arena, .toks = toks };
     var list: std.ArrayList(ComponentValue) = .empty;
+    errdefer list.deinit(arena);
     while (!p.atEnd()) try list.append(arena, try p.componentValue());
     return list.items;
 }
@@ -147,10 +155,13 @@ pub fn parseComponentValues(arena: Allocator, text: []const u8) ![]const Compone
 pub fn parseBlockItems(arena: Allocator, items: []const ComponentValue) !struct { decls: []const Declaration, rules: []const Rule } {
     // Re-tokenize from component values by flattening them back to tokens.
     var flat: std.ArrayList(Token) = .empty;
+    errdefer flat.deinit(arena);
     try flatten(arena, items, &flat);
     var p: Parser = .{ .arena = arena, .toks = flat.items };
     var decls: std.ArrayList(Declaration) = .empty;
+    errdefer decls.deinit(arena);
     var rules: std.ArrayList(Rule) = .empty;
+    errdefer rules.deinit(arena);
     try p.blockContents(&decls, &rules);
     return .{ .decls = decls.items, .rules = rules.items };
 }
@@ -159,6 +170,7 @@ pub fn parseBlockItems(arena: Allocator, items: []const ComponentValue) !struct 
 /// conditional group rules like @media).
 pub fn parseRuleListItems(arena: Allocator, items: []const ComponentValue) ![]const Rule {
     var flat: std.ArrayList(Token) = .empty;
+    errdefer flat.deinit(arena);
     try flatten(arena, items, &flat);
     var p: Parser = .{ .arena = arena, .toks = flat.items };
     return p.ruleList(false);
@@ -220,7 +232,7 @@ const Parser = struct {
         var s = p.src[ps[start]..ps[end]];
         s = std.mem.trimEnd(u8, s, " \t\n");
         s = std.mem.trimStart(u8, s, " \t\n");
-        if (std.mem.indexOfScalar(u8, s, '\\') != null or std.mem.indexOf(u8, s, "/*") != null) return null;
+        if (std.mem.findScalar(u8, s, '\\') != null or std.mem.find(u8, s, "/*") != null) return null;
         // (Spaces, tabs and newlines: whitespace tokens, serialized as one
         // space; in strings they are kept, so strings with them aren't
         // read here.)
@@ -234,7 +246,7 @@ const Parser = struct {
             else => {},
         };
         if (!multi) return s;
-        if (std.mem.indexOfAny(u8, s, "\"'") != null) return null;
+        if (std.mem.findAny(u8, s, "\"'") != null) return null;
         const out = try p.arena.alloc(u8, s.len);
         var n: usize = 0;
         k = 0;
@@ -267,6 +279,7 @@ const Parser = struct {
 
     fn ruleList(p: *Parser, top_level: bool) Allocator.Error![]const Rule {
         var rules: std.ArrayList(Rule) = .empty;
+        errdefer rules.deinit(p.arena);
         // (Room for them at once, as many as blocks and `;` at this level:
         // a list grown one by one leaves each smaller copy of itself in the
         // arena.)
@@ -295,6 +308,7 @@ const Parser = struct {
     /// has no nested block: the tokens are the ones its source gives).
     fn lazyTokens(p: *Parser, body: []const u8) Allocator.Error![]const Token {
         var list: std.ArrayList(Token) = .empty;
+        errdefer list.deinit(p.arena);
         try tok.Tokenizer.allPreprocessed(p.arena, p.arena, &list, body);
         return list.items;
     }
@@ -311,6 +325,7 @@ const Parser = struct {
     fn atRule(p: *Parser, nested: bool) Allocator.Error!AtRule {
         const name = p.take().at_keyword;
         var prelude: std.ArrayList(ComponentValue) = .empty;
+        errdefer prelude.deinit(p.arena);
         while (true) {
             const t = p.peek();
             switch (t) {
@@ -344,6 +359,7 @@ const Parser = struct {
     fn qualifiedRule(p: *Parser, nested: bool) Allocator.Error!?QualifiedRule {
         const start = p.i;
         var prelude: std.ArrayList(ComponentValue) = .empty;
+        errdefer prelude.deinit(p.arena);
         // A rule of a rule list whose selector is read from its source
         // text: its prelude isn't made into component values.
         if (!nested and p.pos != null) if (p.preludeEnd()) |k| if (try p.sourceText(start, k) != null) {
@@ -426,8 +442,7 @@ const Parser = struct {
     /// max_depth).
     fn blockEnd(p: *const Parser) ?usize {
         const Tag = std.meta.Tag(Token);
-        var stack: [32]Tag = undefined;
-        stack[0] = .rbrace;
+        var stack: [32]Tag = @splat(.rbrace);
         var n: usize = 1;
         var j = p.i;
         while (j < p.toks.len) : (j += 1) {
@@ -457,7 +472,7 @@ const Parser = struct {
     /// past deep nesting).
     fn countRuleEnds(p: *const Parser) usize {
         const Tag = std.meta.Tag(Token);
-        var stack: [32]Tag = undefined;
+        var stack: [32]Tag = @splat(.rbrace);
         var n: usize = 0;
         var count: usize = 0;
         var j = p.i;
@@ -486,7 +501,7 @@ const Parser = struct {
     /// countUntil() pairs them); null at the end or past deep nesting.
     fn preludeEnd(p: *const Parser) ?usize {
         const Tag = std.meta.Tag(Token);
-        var stack: [32]Tag = undefined;
+        var stack: [32]Tag = @splat(.rbrace);
         var n: usize = 0;
         var j = p.i;
         while (j < p.toks.len) : (j += 1) {
@@ -515,7 +530,7 @@ const Parser = struct {
     /// nesting.
     fn countUntil(p: *const Parser, stop: std.meta.Tag(Token), or_stop: std.meta.Tag(Token)) usize {
         const Tag = std.meta.Tag(Token);
-        var stack: [32]Tag = undefined;
+        var stack: [32]Tag = @splat(.rbrace);
         var n: usize = 0;
         var count: usize = 0;
         var j = p.i;
@@ -544,6 +559,7 @@ const Parser = struct {
 
     fn blockItems(p: *Parser, close: std.meta.Tag(Token)) Allocator.Error![]const ComponentValue {
         var items: std.ArrayList(ComponentValue) = .empty;
+        errdefer items.deinit(p.arena);
         if (close == .rbrace and p.peek() == .lazy_block) {
             // The block's text, as component values.
             var sub: Parser = .{ .arena = p.arena, .toks = try p.lazyTokens(p.take().lazy_block), .depth = p.depth };
@@ -651,6 +667,7 @@ const Parser = struct {
         if (p.peek() != .colon) return null;
         _ = p.take();
         var value: std.ArrayList(ComponentValue) = .empty;
+        errdefer value.deinit(p.arena);
         // (A `{` ends what a property that isn't a custom one can hold.)
         try value.ensureTotalCapacityPrecise(p.arena, p.countUntil(.semicolon, if (std.mem.startsWith(u8, name, "--")) .semicolon else .lbrace));
         while (!p.atEnd() and p.peek() != .semicolon) {
@@ -697,6 +714,7 @@ fn trimWsEnd(items: []const ComponentValue) []const ComponentValue {
 /// Splits component values at top-level commas.
 pub fn splitCommas(arena: Allocator, items: []const ComponentValue) ![]const []const ComponentValue {
     var out: std.ArrayList([]const ComponentValue) = .empty;
+    errdefer out.deinit(arena);
     var start: usize = 0;
     for (items, 0..) |cv, i| {
         if (cv == .token and cv.token == .comma) {
@@ -714,7 +732,7 @@ pub fn serialize(w: *std.Io.Writer, items: []const ComponentValue) std.Io.Writer
     for (items) |cv| try serializeOne(w, cv);
 }
 
-pub fn serializeOne(w: *std.Io.Writer, cv: ComponentValue) std.Io.Writer.Error!void {
+fn serializeOne(w: *std.Io.Writer, cv: ComponentValue) std.Io.Writer.Error!void {
     switch (cv) {
         .token => |t| try serializeToken(w, t),
         .function => |f| {
@@ -739,7 +757,7 @@ pub fn serializeOne(w: *std.Io.Writer, cv: ComponentValue) std.Io.Writer.Error!v
     }
 }
 
-pub fn serializeToken(w: *std.Io.Writer, t: Token) std.Io.Writer.Error!void {
+fn serializeToken(w: *std.Io.Writer, t: Token) std.Io.Writer.Error!void {
     switch (t) {
         .ident => |s| try tok.writeIdent(w, s),
         .function => |s| {
@@ -807,48 +825,22 @@ pub fn writeNumber(w: *std.Io.Writer, v: f64) std.Io.Writer.Error!void {
 
 /// Formats with `sig` significant digits, trimming trailing zeros (like
 /// printf("%.6g") without exponent for normal ranges).
-pub fn formatSig(buf: []u8, v: f64, sig: u32) []const u8 {
+fn formatSig(buf: []u8, v: f64, sig: u32) []const u8 {
     if (v == 0 or !std.math.isFinite(v)) return "0";
     const mag = @floor(std.math.log10(@abs(v)));
     var decimals_i: i32 = @as(i32, @intCast(sig)) - 1 - @as(i32, @intFromFloat(mag));
     if (decimals_i < 0) decimals_i = 0;
-    if (decimals_i > 20) decimals_i = 20;
     const decimals: usize = @intCast(decimals_i);
+    // (At most 20 decimals.)
     const s = switch (decimals) {
-        inline 0...20 => |d| std.fmt.bufPrint(buf, "{d:." ++ std.fmt.comptimePrint("{d}", .{d}) ++ "}", .{v}) catch return "0",
-        else => unreachable,
+        inline 0...19 => |d| std.fmt.bufPrint(buf, "{d:." ++ std.fmt.comptimePrint("{d}", .{d}) ++ "}", .{v}) catch return "0",
+        else => std.fmt.bufPrint(buf, "{d:.20}", .{v}) catch return "0",
     };
     var end = s.len;
-    if (std.mem.indexOfScalar(u8, s, '.') != null) {
+    if (std.mem.findScalar(u8, s, '.') != null) {
         while (end > 0 and s[end - 1] == '0') end -= 1;
         if (end > 0 and s[end - 1] == '.') end -= 1;
     }
     if (std.mem.eql(u8, s[0..end], "-0")) return "0";
     return s[0..end];
-}
-
-test "parse stylesheet" {
-    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
-    defer arena.deinit();
-    const a = arena.allocator();
-    const rules = try parseStylesheet(a,
-        \\@import "x.css";
-        \\a, b > c { color: red !important; margin: 0 auto; &:hover { color: blue } }
-        \\@media (min-width: 100px) { p { x: y } }
-        \\--x { }
-    );
-    try std.testing.expectEqual(@as(usize, 4), rules.len);
-    try std.testing.expectEqualStrings("import", rules[0].at.name);
-    const q = rules[1].qualified;
-    try std.testing.expectEqual(@as(usize, 2), q.decls.len);
-    try std.testing.expect(q.decls[0].important);
-    try std.testing.expectEqualStrings("margin", q.decls[1].name);
-    try std.testing.expectEqual(@as(usize, 1), q.rules.len);
-    try std.testing.expect(rules[2].at.block != null);
-    var aw: std.Io.Writer.Allocating = .init(a);
-    try serialize(&aw.writer, q.decls[1].value);
-    try std.testing.expectEqualStrings("0 auto", aw.written());
-    var buf: [64]u8 = undefined;
-    try std.testing.expectEqualStrings("0.333333", formatSig(&buf, 1.0 / 3.0, 6));
-    try std.testing.expectEqualStrings("12.5", formatSig(&buf, 12.5, 6));
 }

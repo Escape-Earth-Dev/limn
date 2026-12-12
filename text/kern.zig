@@ -5,7 +5,7 @@
 const std = @import("std");
 
 pub const Kern = struct {
-    data: []const u8,
+    data: []const u8 = &.{},
     /// Offsets of PairPos subtables (in lookup order).
     subtables: std.ArrayList(u32) = .empty,
     /// Start index into `subtables` of each lookup (lookup i = [starts[i], starts[i+1])).
@@ -35,6 +35,7 @@ pub const Kern = struct {
 
     pub fn init(gpa: std.mem.Allocator, data: []const u8, gpos: ?u32, kern_table: ?u32) !Kern {
         var k: Kern = .{ .data = data };
+        errdefer k.deinit(gpa);
         if (gpos) |g| try k.loadGpos(gpa, g);
         if (k.subtables.items.len == 0) {
             if (kern_table) |kt| {
@@ -231,7 +232,8 @@ pub const Kern = struct {
                 if (pair < want) lo = mid + 1 else hi = mid;
             }
         }
-        k.cache.put(gpa, key, total) catch {};
+        // Not cached when the cache can't grow: computed again next time.
+        k.cache.put(gpa, key, total) catch return total;
         return total;
     }
 };

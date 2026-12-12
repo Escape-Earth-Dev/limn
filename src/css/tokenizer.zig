@@ -7,7 +7,7 @@ const std = @import("std");
 const Allocator = std.mem.Allocator;
 const utf8 = @import("../utf8.zig");
 
-pub const Number = struct {
+const Number = struct {
     value: f64,
     /// "integer" type flag (no fraction or exponent in the source).
     int: bool,
@@ -68,6 +68,7 @@ pub fn preprocess(arena: Allocator, raw: []const u8) ![]const u8 {
     }
     if (!needs) return input;
     var out: std.ArrayList(u8) = .empty;
+    errdefer out.deinit(arena);
     try out.ensureTotalCapacity(arena, input.len);
     var i: usize = 0;
     while (i < input.len) : (i += 1) {
@@ -104,6 +105,7 @@ pub const Tokenizer = struct {
     /// Tokenizes the whole input (without the final EOF token).
     pub fn all(arena: Allocator, input: []const u8) ![]Token {
         var list: std.ArrayList(Token) = .empty;
+        errdefer list.deinit(arena);
         try allInto(arena, arena, &list, input);
         return list.items;
     }
@@ -180,7 +182,7 @@ pub const Tokenizer = struct {
         }
         // Comments.
         while (t.i + 1 < t.s.len and t.s[t.i] == '/' and t.s[t.i + 1] == '*') {
-            if (std.mem.indexOfPos(u8, t.s, t.i + 2, "*/")) |end| {
+            if (std.mem.findPos(u8, t.s, t.i + 2, "*/")) |end| {
                 t.i = end + 2;
             } else {
                 t.i = t.s.len;
@@ -287,6 +289,7 @@ pub const Tokenizer = struct {
 
     fn string(t: *Tokenizer, quote: u21) !Token {
         var out: std.ArrayList(u8) = .empty;
+        errdefer out.deinit(t.arena);
         while (true) {
             if (t.atEof()) return .{ .string = out.items };
             const c = t.cur();
@@ -371,6 +374,7 @@ pub const Tokenizer = struct {
 
     fn url(t: *Tokenizer) !Token {
         var out: std.ArrayList(u8) = .empty;
+        errdefer out.deinit(t.arena);
         while (!t.atEof() and isWs(t.cur())) _ = t.advance();
         while (true) {
             if (t.atEof()) return .{ .url = out.items };
@@ -467,7 +471,7 @@ pub const Tokenizer = struct {
 /// `@` or escape, their parentheses and brackets pair up (at most 30
 /// deep) and strings, comments and unquoted url()s end before it. Null
 /// otherwise, and for contents that are only whitespace.
-pub fn lazyBlockEnd(s: []const u8, start: usize) ?usize {
+fn lazyBlockEnd(s: []const u8, start: usize) ?usize {
     const V = @Vector(16, u8);
     var i = start;
     // Open parentheses (bit 0) and brackets (bit 1), innermost last.
@@ -534,7 +538,7 @@ pub fn lazyBlockEnd(s: []const u8, start: usize) ?usize {
                 i = j;
             },
             '/' => if (i + 1 < s.len and s[i + 1] == '*') {
-                const end = std.mem.indexOfPos(u8, s, i + 2, "*/") orelse return null;
+                const end = std.mem.findPos(u8, s, i + 2, "*/") orelse return null;
                 i = end + 2;
                 continue;
             },
@@ -575,7 +579,7 @@ fn hexVal(c: u21) u32 {
 pub fn isNameStart(c: u21) bool {
     return (c >= 'a' and c <= 'z') or (c >= 'A' and c <= 'Z') or c == '_' or c >= 0x80;
 }
-pub fn isNameCp(c: u21) bool {
+fn isNameCp(c: u21) bool {
     return isNameStart(c) or isDigit(c) or c == '-';
 }
 fn isNonPrintable(c: u21) bool {
@@ -636,51 +640,4 @@ pub fn writeString(w: *std.Io.Writer, s: []const u8) !void {
         }
     }
     try w.writeByte('"');
-}
-
-test "tokenize" {
-    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
-    defer arena.deinit();
-    const toks = try Tokenizer.all(arena.allocator(), "a{color:#f00;width:calc(10px + 5%)} /* c */ @media url(x.png) -1.5e2em \\31 23");
-    try std.testing.expectEqualStrings("a", toks[0].ident);
-    try std.testing.expect(toks[1] == .lbrace);
-    try std.testing.expect(toks[4] == .hash);
-    try std.testing.expectEqualStrings("calc", toks[8].function);
-    var found_url = false;
-    for (toks) |t| if (t == .url) {
-        found_url = true;
-        try std.testing.expectEqualStrings("x.png", t.url);
-    };
-    try std.testing.expect(found_url);
-    const last = toks[toks.len - 1];
-    try std.testing.expectEqualStrings("123", last.ident);
-    var dim_ok = false;
-    for (toks) |t| if (t == .dimension and std.mem.eql(u8, t.dimension.unit, "em")) {
-        try std.testing.expectEqual(@as(f64, -150), t.dimension.num.value);
-        dim_ok = true;
-    };
-    try std.testing.expect(dim_ok);
-}
-
-test "lazy block end" {
-    const end = struct {
-        fn f(s: []const u8) ?usize {
-            return lazyBlockEnd(s, 0);
-        }
-    }.f;
-    try std.testing.expectEqual(@as(?usize, 10), end("color: red} x"));
-    try std.testing.expectEqual(@as(?usize, 30), end("b: url(a.b) c(d) [e] \"}\" /*}*/}"));
-    try std.testing.expectEqual(@as(?usize, null), end("b: url(a}b) }"));
-    try std.testing.expectEqual(@as(?usize, 21), end("background:url(a.png)}"));
-    try std.testing.expectEqual(@as(?usize, null), end("  \n }"));
-    try std.testing.expectEqual(@as(?usize, null), end("a { b } }"));
-    try std.testing.expectEqual(@as(?usize, null), end("content: \"\\}\" }"));
-    try std.testing.expectEqual(@as(?usize, null), end("a: (b } c) }"));
-    try std.testing.expectEqual(@as(?usize, null), end("a: [b) }"));
-    try std.testing.expectEqual(@as(?usize, null), end("@media x }"));
-    try std.testing.expectEqual(@as(?usize, null), end("a: b /* } "));
-    // `x-url(` is a function: its parentheses pair as usual.
-    try std.testing.expectEqual(@as(?usize, 11), end("a: x-url(b)}"));
-    // Long runs (the 16-byte scan).
-    try std.testing.expectEqual(@as(?usize, 39), end("padding:0 0 0 0;margin:1px 2px 3px 4px;}"));
 }

@@ -52,6 +52,13 @@ pub const FontMetrics = struct {
     underline_thickness: f32,
 };
 
+/// Where shaping writes: `advances[i]` for `text[i]` and, when given,
+/// `fonts[i]`.
+pub const ShapeOut = struct {
+    advances: []f32,
+    fonts: ?[]FontId = null,
+};
+
 pub const TextBackend = struct {
     ptr: *anyopaque,
     vtable: *const VTable,
@@ -59,14 +66,14 @@ pub const TextBackend = struct {
     pub const VTable = struct {
         resolveFont: *const fn (ptr: *anyopaque, query: FontQuery) FontId,
         metrics: *const fn (ptr: *anyopaque, font: FontId, size: f32) FontMetrics,
-        /// Fills `advances[i]` with the advance (px) of `text[i]`. Kerning
+        /// Fills `out.advances[i]` with the advance (px) of `text[i]`. Kerning
         /// between adjacent code points is added to the first of the pair.
-        /// If `fonts` is given, also fills `fonts[i]` with the font that
+        /// If `out.fonts` is given, also fills `fonts[i]` with the font that
         /// renders `text[i]` (`font` itself, or a fallback font when it lacks
         /// the glyph). Layout uses this so that lines with
         /// `line-height: normal` grow to fit fallback fonts, and painting
         /// passes it back in text commands.
-        shape: *const fn (ptr: *anyopaque, font: FontId, size: f32, text: []const u21, advances: []f32, fonts: ?[]FontId, opts: ShapeOptions) void,
+        shape: *const fn (ptr: *anyopaque, font: FontId, size: f32, text: []const u21, out: ShapeOut, opts: ShapeOptions) void,
         /// Whether the font has an OpenType feature (e.g. "smcp"; when it
         /// lacks small capitals they are synthesized). Optional.
         hasFeature: ?*const fn (ptr: *anyopaque, font: FontId, tag: [4]u8) bool = null,
@@ -84,10 +91,10 @@ pub const TextBackend = struct {
         return b.vtable.metrics(b.ptr, font, size);
     }
     pub fn shape(b: TextBackend, font: FontId, size: f32, text: []const u21, advances: []f32, fonts: ?[]FontId) void {
-        b.vtable.shape(b.ptr, font, size, text, advances, fonts, .{});
+        b.vtable.shape(b.ptr, font, size, text, .{ .advances = advances, .fonts = fonts }, .{});
     }
-    pub fn shapeWith(b: TextBackend, font: FontId, size: f32, text: []const u21, advances: []f32, fonts: ?[]FontId, opts: ShapeOptions) void {
-        b.vtable.shape(b.ptr, font, size, text, advances, fonts, opts);
+    pub fn shapeWith(b: TextBackend, font: FontId, size: f32, text: []const u21, out: ShapeOut, opts: ShapeOptions) void {
+        b.vtable.shape(b.ptr, font, size, text, out, opts);
     }
 };
 
@@ -134,11 +141,11 @@ pub const LockedText = struct {
         return l.inner.metrics(font, size);
     }
 
-    fn shape(ptr: *anyopaque, font: FontId, size: f32, t: []const u21, adv: []f32, fonts: ?[]FontId, opts: ShapeOptions) void {
+    fn shape(ptr: *anyopaque, font: FontId, size: f32, t: []const u21, out: ShapeOut, opts: ShapeOptions) void {
         const l: *LockedText = @ptrCast(@alignCast(ptr));
         l.acquire();
         defer l.release();
-        l.inner.vtable.shape(l.inner.ptr, font, size, t, adv, fonts, opts);
+        l.inner.vtable.shape(l.inner.ptr, font, size, t, out, opts);
     }
 
     fn hasFeature(ptr: *anyopaque, font: FontId, tag: [4]u8) bool {
@@ -168,6 +175,7 @@ pub const LockedImages = struct {
 
 /// A text backend without fonts: every character is `advance` em wide
 /// (for tests, and for measuring without fonts).
+// house-rules: allow HR012 API for applications that measure without fonts
 pub const FixedText = struct {
     advance: f32 = 0.5,
 
@@ -187,9 +195,9 @@ pub const FixedText = struct {
         return .{ .ascent = size * 0.8, .descent = size * 0.2, .line_gap = 0, .x_height = size * 0.5, .cap_height = size * 0.7, .avg_char_width = w, .max_char_width = w, .zero_width = w, .space_width = w, .underline_position = -size * 0.1, .underline_thickness = size / 16 };
     }
 
-    fn shape(ptr: *anyopaque, font: FontId, size: f32, t: []const u21, adv: []f32, fonts: ?[]FontId, _: ShapeOptions) void {
+    fn shape(ptr: *anyopaque, font: FontId, size: f32, t: []const u21, out: ShapeOut, _: ShapeOptions) void {
         const f: *FixedText = @ptrCast(@alignCast(ptr));
-        for (t, adv) |cp, *a| a.* = if (cp == 0x200B or cp == 0xAD) 0 else f.advance * size;
-        if (fonts) |fs| @memset(fs, font);
+        for (t, out.advances) |cp, *a| a.* = if (cp == 0x200B or cp == 0xAD) 0 else f.advance * size;
+        if (out.fonts) |fs| @memset(fs, font);
     }
 };

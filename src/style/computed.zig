@@ -11,10 +11,10 @@ const diff = @import("diff.zig");
 pub const Color = v.Color;
 pub const CssColor = v.CssColor;
 
-const C = v.computed;
+const phase = v.computed;
 const pct50: v.LP = .{ .percent = 50 };
 
-pub const default_serif = "Times New Roman";
+const default_serif = "Times New Roman";
 pub const monospace = "monospace";
 
 /// Default font settings (Chrome on Windows).
@@ -39,13 +39,13 @@ pub const CustomProps = struct {
 /// initial values (or inherit unchanged): held apart, by pointer, so that
 /// styles that only differ elsewhere share them (as Blink's ComputedStyle
 /// shares its rare data groups through DataRef). Interned by value in a
-/// complete computation (cascade.Interner).
+/// complete computation (cascade_share.zig: Interner).
 pub const RareStyle = struct {
     // --- Borders and outline
     border_image_source: v.Image = .none,
     border_image_slice: v.BorderImageSlice = .{},
-    border_image_width: [4]v.NumOrLP(C) = @splat(.{ .number = 1 }),
-    border_image_outset: [4]v.OutsetT(C) = @splat(.{ .number = 0 }),
+    border_image_width: [4]v.NumOrLP(phase) = @splat(.{ .number = 1 }),
+    border_image_outset: [4]v.OutsetT(phase) = @splat(.{ .number = 0 }),
     border_image_repeat: [2]v.ImageRepeat = .{ .stretch, .stretch },
     box_shadow: []const v.Shadow = &.{},
     // --- Color and compositing
@@ -58,8 +58,8 @@ pub const RareStyle = struct {
     // --- Text
     text_indent: v.ComputedTextIndent = .{},
     hyphenate_character: ?[]const u8 = null,
-    text_decoration_thickness: v.ThicknessT(C) = .auto,
-    text_underline_offset: v.AutoOrLP(C) = .auto,
+    text_decoration_thickness: v.ThicknessT(phase) = .auto,
+    text_underline_offset: v.AutoOrLP(phase) = .auto,
     text_shadow: []const v.Shadow = &.{},
     quotes: v.Quotes = .auto,
     // --- Lists and generated content
@@ -70,38 +70,38 @@ pub const RareStyle = struct {
     counter_increment: []const v.CounterEntry = &.{},
     counter_set: []const v.CounterEntry = &.{},
     // --- Grid
-    grid_template_columns: v.TrackListT(C) = .none,
-    grid_template_rows: v.TrackListT(C) = .none,
+    grid_template_columns: v.TrackListT(phase) = .none,
+    grid_template_rows: v.TrackListT(phase) = .none,
     grid_template_areas: ?v.GridAreas = null,
-    grid_auto_columns: []const v.TrackSizeT(C) = &.{.{ .breadth = .auto }},
-    grid_auto_rows: []const v.TrackSizeT(C) = &.{.{ .breadth = .auto }},
+    grid_auto_columns: []const v.TrackSizeT(phase) = &.{.{ .breadth = .auto }},
+    grid_auto_rows: []const v.TrackSizeT(phase) = &.{.{ .breadth = .auto }},
     // --- Multi-column
     column_count: ?i32 = null,
     column_width: ?f32 = null,
     // --- Replaced elements
-    object_position: v.PositionT(C) = .{ .x = .{ .edge = .left, .offset = pct50 }, .y = .{ .edge = .top, .offset = pct50 } },
+    object_position: v.PositionT(phase) = .{ .x = .{ .edge = .left, .offset = pct50 }, .y = .{ .edge = .top, .offset = pct50 } },
     // --- Transforms
-    transform: []const v.TransformFnT(C) = &.{},
-    transform_origin: v.OriginT(C) = .{ .x = pct50, .y = pct50, .z = 0 },
-    translate: ?v.TranslateT(C) = null,
+    transform: []const v.TransformFnT(phase) = &.{},
+    transform_origin: v.OriginT(phase) = .{ .x = pct50, .y = pct50, .z = 0 },
+    translate: ?v.TranslateT(phase) = null,
     rotate: ?v.Rotate = null,
     scale: ?v.Scale = null,
     transform_box: v.TransformBox = .view_box,
     transform_style: v.TransformStyle = .flat,
     perspective: ?f32 = null,
-    perspective_origin: [2]v.PosComponentT(C) = .{ .{ .edge = .left, .offset = pct50 }, .{ .edge = .top, .offset = pct50 } },
+    perspective_origin: [2]v.PosComponentT(phase) = .{ .{ .edge = .left, .offset = pct50 }, .{ .edge = .top, .offset = pct50 } },
     backface_visibility: v.BackfaceVisibility = .visible,
     // --- Effects
-    filter: []const v.FilterFnT(C) = &.{},
-    backdrop_filter: []const v.FilterFnT(C) = &.{},
-    clip_path: v.ClipPathT(C) = .none,
+    filter: []const v.FilterFnT(phase) = &.{},
+    backdrop_filter: []const v.FilterFnT(phase) = &.{},
+    clip_path: v.ClipPathT(phase) = .none,
     mask_image: []const v.Image = &.{.none},
     mask_mode: []const v.MaskMode = &.{.match_source},
     mask_repeat: []const [2]v.RepeatStyle = &.{.{ .repeat, .repeat }},
-    mask_position: []const v.PositionT(C) = &.{.{ .x = .{ .edge = .left, .offset = .{ .percent = 0 } }, .y = .{ .edge = .top, .offset = .{ .percent = 0 } } }},
+    mask_position: []const v.PositionT(phase) = &.{.{ .x = .{ .edge = .left, .offset = .{ .percent = 0 } }, .y = .{ .edge = .top, .offset = .{ .percent = 0 } } }},
     mask_clip: []const v.BoxEdge = &.{.border_box},
     mask_origin: []const v.BoxEdge = &.{.border_box},
-    mask_size: []const v.BgSizeT(C) = &.{.{ .explicit = .{ .auto, .auto } }},
+    mask_size: []const v.BgSizeT(phase) = &.{.{ .explicit = .{ .auto, .auto } }},
     mask_composite: []const v.CompositeOp = &.{.add},
     // --- Transitions and animations
     transition_property: []const v.TransitionProperty = &.{.all},
@@ -120,7 +120,7 @@ pub const RareStyle = struct {
     animation_composition: []const v.AnimationComposition = &.{.replace},
     // --- Interaction
     cursor: v.Cursor = .{},
-    scrollbar_color: v.ScrollbarColorT(C) = null,
+    scrollbar_color: v.ScrollbarColorT(phase) = null,
     // --- Containment
     container_name: []const []const u8 = &.{},
     contain_intrinsic_width: v.IntrinsicSize = .none,
@@ -188,9 +188,9 @@ pub const ComputedStyle = struct {
     // --- Backgrounds
     background_color: CssColor = CssColor.transparent,
     background_image: []const v.Image = &.{.none},
-    background_position_x: []const v.PosComponentT(C) = &.{.{ .edge = .left, .offset = .{ .percent = 0 } }},
-    background_position_y: []const v.PosComponentT(C) = &.{.{ .edge = .top, .offset = .{ .percent = 0 } }},
-    background_size: []const v.BgSizeT(C) = &.{.{ .explicit = .{ .auto, .auto } }},
+    background_position_x: []const v.PosComponentT(phase) = &.{.{ .edge = .left, .offset = .{ .percent = 0 } }},
+    background_position_y: []const v.PosComponentT(phase) = &.{.{ .edge = .top, .offset = .{ .percent = 0 } }},
+    background_size: []const v.BgSizeT(phase) = &.{.{ .explicit = .{ .auto, .auto } }},
     background_repeat: []const [2]v.RepeatStyle = &.{.{ .repeat, .repeat }},
     background_origin: []const v.BoxEdge = &.{.padding_box},
     background_clip: []const v.BoxEdge = &.{.border_box},
@@ -232,7 +232,7 @@ pub const ComputedStyle = struct {
     overflow_wrap: v.OverflowWrap = .normal,
     word_break: v.WordBreak = .normal,
     line_break: v.LineBreak = .auto,
-    tab_size: v.TabSizeT(C) = .{ .number = 8 },
+    tab_size: v.TabSizeT(phase) = .{ .number = 8 },
     hyphens: v.Hyphens = .manual,
     text_overflow: v.TextOverflow = .clip,
     vertical_align: v.ComputedVerticalAlign = .baseline,
@@ -359,7 +359,7 @@ pub const ComputedStyle = struct {
         return s.font_family.len == 1 and std.mem.eql(u8, s.font_family[0], monospace);
     }
 
-    pub fn isFloating(s: *const ComputedStyle) bool {
+    fn isFloating(s: *const ComputedStyle) bool {
         return s.float != .none;
     }
 

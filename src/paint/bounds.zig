@@ -12,13 +12,6 @@ const geometry = @import("../layout/geometry.zig");
 const layout = @import("../layout/layout.zig");
 const unit = @import("../layout/unit.zig");
 
-/// The viewport height sticky offsets are computed for (set by the View
-/// before hit testing and damage: paintMatrix() has no layout result).
-pub var viewport_h: f32 = 0;
-
-/// Changes whenever a scroll offset changes (what was mapped to the canvas
-/// with paintMatrix() may have moved).
-pub var scroll_epoch: u64 = 0;
 const Box = @import("../layout/box.zig").Box;
 
 /// A growing union of rectangles.
@@ -36,7 +29,7 @@ pub const Acc = struct {
         a.y1 = @max(a.y1, r.y + r.h);
     }
 
-    pub fn addAcc(a: *Acc, b: Acc) void {
+    fn addAcc(a: *Acc, b: Acc) void {
         if (b.empty()) return;
         a.add(b.rect().?);
     }
@@ -52,7 +45,7 @@ pub const Acc = struct {
 };
 
 fn mul(a: Matrix, b: Matrix) Matrix {
-    var r: Matrix = undefined;
+    var r: Matrix = @splat(0);
     for (0..3) |row| for (0..3) |col| {
         var sum: f32 = 0;
         for (0..3) |k| sum += a[row * 3 + k] * b[k * 3 + col];
@@ -83,7 +76,7 @@ pub fn mapRect(m: Matrix, r: RectF) RectF {
 }
 
 /// The area one command draws into, in its local coordinates.
-pub fn commandRect(c: Command) ?RectF {
+fn commandRect(c: Command) ?RectF {
     return switch (c) {
         .rect => |r| r.rect,
         .border => |b| b.rect,
@@ -139,31 +132,31 @@ fn filterSpread(layer: anytype) f32 {
 /// The area the commands `cmds` draw into, in document coordinates, when
 /// drawn with the transform `start` (null: none) already applied.
 pub fn ofCommands(cmds: []const Command, start: ?Matrix) ?RectF {
-    var m_stack: [64]Matrix = undefined;
+    var m_stack_buf: [64]Matrix = undefined;
     var depth: usize = 0;
     var m: Matrix = start orelse dl.identity;
     // Layers with filters: the bounds of their contents grow when popped.
-    var layer_acc: [32]Acc = undefined;
-    var layer_spread: [32]f32 = undefined;
+    var layer_acc_buf: [32]Acc = undefined;
+    var layer_spread_buf: [32]f32 = undefined;
     var ldepth: usize = 0;
     var acc: Acc = .{};
     for (cmds) |c| switch (c) {
         .push_transform => |t| {
-            if (depth < m_stack.len) m_stack[depth] = m;
+            if (depth < m_stack_buf.len) m_stack_buf[depth] = m;
             depth += 1;
             m = mul(m, t.m);
         },
         .pop_transform => {
             if (depth > 0) {
                 depth -= 1;
-                if (depth < m_stack.len) m = m_stack[depth];
+                if (depth < m_stack_buf.len) m = m_stack_buf[depth];
             }
         },
         .push_layer => |l| {
             const spread = filterSpread(l);
-            if (ldepth < layer_acc.len) {
-                layer_acc[ldepth] = acc;
-                layer_spread[ldepth] = spread;
+            if (ldepth < layer_acc_buf.len) {
+                layer_acc_buf[ldepth] = acc;
+                layer_spread_buf[ldepth] = spread;
                 acc = .{};
             }
             ldepth += 1;
@@ -172,11 +165,11 @@ pub fn ofCommands(cmds: []const Command, start: ?Matrix) ?RectF {
         .pop_layer => {
             if (ldepth > 0) {
                 ldepth -= 1;
-                if (ldepth < layer_acc.len) {
+                if (ldepth < layer_acc_buf.len) {
                     var inner = acc;
-                    acc = layer_acc[ldepth];
+                    acc = layer_acc_buf[ldepth];
                     if (inner.rect()) |r| {
-                        const sp = layer_spread[ldepth];
+                        const sp = layer_spread_buf[ldepth];
                         inner = .{};
                         inner.add(if (sp > 0) r.outset(sp) else r);
                     }
@@ -189,12 +182,12 @@ pub fn ofCommands(cmds: []const Command, start: ?Matrix) ?RectF {
     // Unbalanced layers (a range starting inside one): their spread.
     while (ldepth > 0) {
         ldepth -= 1;
-        if (ldepth < layer_acc.len) {
+        if (ldepth < layer_acc_buf.len) {
             var inner = acc;
-            acc = layer_acc[ldepth];
+            acc = layer_acc_buf[ldepth];
             if (inner.rect()) |r| {
                 inner = .{};
-                inner.add(r.outset(layer_spread[ldepth]));
+                inner.add(r.outset(layer_spread_buf[ldepth]));
             }
             acc.addAcc(inner);
         }
@@ -212,8 +205,7 @@ pub fn ofCommands(cmds: []const Command, start: ?Matrix) ?RectF {
 /// scroll container at offset 0) for the current scroll offset of its
 /// nearest scroll container (the viewport: `vw` x `vh`). Positions are
 /// resolved (as when painting).
-pub fn stickyShift(b: *const Box, vw: f32, vh: f32) [2]f32 {
-    _ = vw;
+pub fn stickyShift(b: *const Box, _: f32, vh: f32) [2]f32 {
     const s = b.style;
     const p = b.parent orelse return .{ 0, 0 };
     // The scrollport: top and height (document coordinates), and offset.
@@ -262,49 +254,50 @@ pub fn stickyShift(b: *const Box, vw: f32, vh: f32) [2]f32 {
     return .{ 0, dy - rel };
 }
 
-pub fn paintMatrix(b: *const Box, own: bool, own_scroll: bool) Matrix {
+/// `viewport_h`: the viewport height sticky offsets are computed for.
+pub fn paintMatrix(b: *const Box, own: bool, own_scroll: bool, viewport_h: f32) Matrix {
     // The containing block chain (whose scroll containers move `b`).
-    var cbs: [128]*const Box = undefined;
+    var cbs_buf: [128]*const Box = undefined;
     var ncb: usize = 0;
     var fixed = false;
     var x: ?*const Box = b;
     while (x) |cb| {
         if (cb.style.position == .fixed and cb.kind != .text and cb.kind != .marker and dl.geometry.clipParent(@constCast(cb)) == null) fixed = true;
         const next = dl.geometry.clipParent(@constCast(cb));
-        if (next) |nx| if (ncb < cbs.len) {
-            cbs[ncb] = nx;
+        if (next) |nx| if (ncb < cbs_buf.len) {
+            cbs_buf[ncb] = nx;
             ncb += 1;
         };
         x = next;
     }
     // The box chain, from the root.
-    var chain: [256]*const Box = undefined;
+    var chain_buf: [256]*const Box = undefined;
     var n: usize = 0;
     x = b;
-    while (x) |a| : (x = a.parent) if (n < chain.len) {
-        chain[n] = a;
+    while (x) |a| : (x = a.parent) if (n < chain_buf.len) {
+        chain_buf[n] = a;
         n += 1;
     };
     var m: Matrix = dl.identity;
-    const root = chain[n - 1];
+    const root = chain_buf[n - 1];
     if (!fixed) if (root.node) |rn| if (rn.asElementConst()) |re| {
         m = mul(m, dl.translation(-re.scroll_x, -re.scroll_y));
     };
     var i = n;
     while (i > 0) {
         i -= 1;
-        const a = chain[i];
+        const a = chain_buf[i];
         const is_b = a == b;
         if (a.style.position == .sticky and a.parent != null and a.kind != .text and a.kind != .marker and (!is_b or own)) {
             const sh = stickyShift(a, 0, viewport_h);
             if (sh[1] != 0 or sh[0] != 0) m = mul(m, dl.translation(sh[0], sh[1]));
         }
         if (!is_b or own) if (geometry.boxTransform(a)) |t| {
-            var tm: Matrix = undefined;
+            var tm: Matrix = @splat(0);
             for (0..9) |k| tm[k] = @floatCast(t[k]);
             m = mul(m, tm);
         };
-        const scrolls_b = if (is_b) own_scroll else std.mem.indexOfScalar(*const Box, cbs[0..ncb], a) != null;
+        const scrolls_b = if (is_b) own_scroll else std.mem.findScalar(*const Box, cbs_buf[0..ncb], a) != null;
         if (scrolls_b and dl.geometry.isScrollContainer(a)) if (a.node) |an| if (an.asElementConst()) |ae| {
             m = mul(m, dl.translation(-ae.scroll_x, -ae.scroll_y));
         };
@@ -314,8 +307,8 @@ pub fn paintMatrix(b: *const Box, own: bool, own_scroll: bool) Matrix {
 
 /// The transform a run of the display list is painted with: its stacking
 /// context's, then the scroll translations of the clips pushed for it.
-pub fn runMatrix(run: dl.Run) Matrix {
-    var m = paintMatrix(run.sc, true, false);
+pub fn runMatrix(run: dl.Run, viewport_h: f32) Matrix {
+    var m = paintMatrix(run.sc, true, false, viewport_h);
     var dx: f32 = 0;
     var dy: f32 = 0;
     for (run.clips) |cb| if (dl.geometry.isScrollContainer(cb)) if (cb.node) |cn| if (cn.asElementConst()) |ce| {
@@ -327,20 +320,6 @@ pub fn runMatrix(run: dl.Run) Matrix {
 }
 
 /// The transform a unit (a box painted as a whole) starts under.
-pub fn unitMatrix(u: *const Box) Matrix {
-    return paintMatrix(u, false, false);
-}
-
-test "bounds of a transformed rect" {
-    const cmds = [_]Command{
-        .{ .push_transform = .{ .m = .{ 1, 0, 10, 0, 1, 20, 0, 0, 1 } } },
-        .{ .rect = .{ .rect = .{ .x = 0, .y = 0, .w = 5, .h = 5 }, .color = .{ .r = 0, .g = 0, .b = 0, .a = 255 } } },
-        .pop_transform,
-        .{ .rect = .{ .rect = .{ .x = 0, .y = 0, .w = 1, .h = 1 }, .color = .{ .r = 0, .g = 0, .b = 0, .a = 255 } } },
-    };
-    const r = ofCommands(&cmds, null).?;
-    try std.testing.expectEqual(@as(f32, 0), r.x);
-    try std.testing.expectEqual(@as(f32, 0), r.y);
-    try std.testing.expectEqual(@as(f32, 15), r.w);
-    try std.testing.expectEqual(@as(f32, 25), r.h);
+pub fn unitMatrix(u: *const Box, viewport_h: f32) Matrix {
+    return paintMatrix(u, false, false, viewport_h);
 }

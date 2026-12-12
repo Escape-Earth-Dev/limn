@@ -8,9 +8,14 @@ const LU = unit.LU;
 const box_mod = @import("box.zig");
 const Box = box_mod.Box;
 const layout = @import("layout.zig");
+const block_mod = @import("block.zig");
+const sizing_mod = @import("sizing.zig");
 const Ctx = layout.Ctx;
+const computeColumnWidths = @import("table_columns.zig").computeColumnWidths;
+const distributeColumnSpace = @import("table_columns.zig").distributeColumnSpace;
+const fixedColumnWidths = @import("table_columns.zig").fixedColumnWidths;
 
-const Cell = struct {
+pub const Cell = struct {
     box: *Box,
     row: u32,
     col: u32,
@@ -28,7 +33,7 @@ const Row = struct {
     baseline: ?LU = null,
 };
 
-const Column = struct {
+pub const Column = struct {
     min: LU = 0,
     max: LU = 0,
     width: LU = 0,
@@ -39,7 +44,7 @@ const Column = struct {
     percent: ?f32 = null,
 };
 
-const Grid = struct {
+pub const Grid = struct {
     sections: std.ArrayList(*Box) = .empty,
     rows: std.ArrayList(Row) = .empty,
     cells: std.ArrayList(Cell) = .empty,
@@ -54,6 +59,7 @@ fn buildGrid(ctx: *Ctx, table: *Box) !Grid {
     var head: ?*Box = null;
     var foot: ?*Box = null;
     var bodies: std.ArrayList(*Box) = .empty;
+    errdefer bodies.deinit(a);
     var c = table.first_child;
     while (c) |ch| : (c = ch.next_sibling) {
         switch (ch.kind) {
@@ -66,7 +72,7 @@ fn buildGrid(ctx: *Ctx, table: *Box) !Grid {
                     foot = ch;
                 } else try bodies.append(a, ch);
             },
-            else => {},
+            .block_flow, .inline_box, .text, .replaced, .control, .line_break, .word_break, .marker, .table, .table_row, .table_cell => {},
         }
     }
     if (head) |h| try g.sections.append(a, h);
@@ -75,6 +81,7 @@ fn buildGrid(ctx: *Ctx, table: *Box) !Grid {
 
     // Slot occupancy for rowspans: per column, the row index until which it's taken.
     var occupied: std.ArrayList(u32) = .empty; // occupied[col] = first free row index
+    errdefer occupied.deinit(a);
     for (g.sections.items) |sec| {
         const sec_first_row: u32 = @intCast(g.rows.items.len);
         var sec_rows: u32 = 0;
@@ -85,14 +92,14 @@ fn buildGrid(ctx: *Ctx, table: *Box) !Grid {
         // Rowspans don't extend past their section.
         for (occupied.items) |*o| o.* = @min(o.*, sec_first_row);
         r = sec.first_child;
-        while (r) |row| : (r = row.next_sibling) {
-            if (row.kind != .table_row) continue;
+        rows: while (r) |row| : (r = row.next_sibling) {
+            if (row.kind != .table_row) continue :rows;
             const row_index: u32 = @intCast(g.rows.items.len);
             try g.rows.append(a, .{ .box = row, .section = sec });
             var col: u32 = 0;
             var cc = row.first_child;
-            while (cc) |cell| : (cc = cell.next_sibling) {
-                if (cell.kind != .table_cell) continue;
+            cells: while (cc) |cell| : (cc = cell.next_sibling) {
+                if (cell.kind != .table_cell) continue :cells;
                 while (col < occupied.items.len and occupied.items[col] > row_index) col += 1;
                 const rs: u32 = if (cell.row_span == 0) (sec_first_row + sec_rows - row_index) else @min(cell.row_span, sec_first_row + sec_rows - row_index);
                 const cs = cell.col_span;
@@ -133,7 +140,7 @@ fn styleRank(s: v.BorderStyle) u8 {
         .outset => 3,
         .groove => 2,
         .inset => 1,
-        else => 0,
+        .none, .hidden => 0,
     };
 }
 
@@ -252,7 +259,7 @@ fn collapseBorders(ctx: *Ctx, table: *Box, g: *Grid) !void {
 }
 
 /// Collapsed model: a cell's border box includes half of each collapsed border.
-fn applyCollapsed(cell: *Box) void {
+pub fn applyCollapsed(cell: *Box) void {
     const sides = cell.collapsed orelse return;
     cell.border = .{
         .top = unit.fromPx(sides[0].width / 2),
@@ -278,137 +285,15 @@ fn applyCollapsedTable(table: *Box, g: *const Grid) void {
     table.border = .{ .top = unit.fromPx(b[0] / 2), .right = unit.fromPx(b[1] / 2), .bottom = unit.fromPx(b[2] / 2), .left = unit.fromPx(b[3] / 2) };
 }
 
-fn spacingH(table: *const Box) LU {
+pub fn spacingH(table: *const Box) LU {
     return if (table.style.border_collapse == .separate) unit.fromPx(table.style.border_spacing[0]) else 0;
 }
 fn spacingV(table: *const Box) LU {
     return if (table.style.border_collapse == .separate) unit.fromPx(table.style.border_spacing[1]) else 0;
 }
 
-fn computeColumnWidths(ctx: *Ctx, table: *Box, g: *Grid) !void {
-    const sh = spacingH(table);
-    // Cell intrinsic widths (border box).
-    for (g.cells.items) |*cell| {
-        const r = try layout.outerIntrinsic(ctx, cell.box);
-        cell.min = r.min;
-        cell.max = r.max;
-        if (cell.box.collapsed != null) {
-            // outerIntrinsic used the full borders.
-            const full = cell.box.border.horizontal();
-            applyCollapsed(cell.box);
-            const diff = full - cell.box.border.horizontal();
-            cell.min -= diff;
-            cell.max -= diff;
-        }
-        if (cell.box.style.width == .px) {
-            const w = unit.fromPx(cell.box.style.width.px);
-            const bw: LU = if (cell.box.style.box_sizing == .border_box) w else w + cell.box.border.horizontal() + cell.box.padding.horizontal();
-            cell.min = @max(cell.min, 0);
-            cell.max = @max(cell.min, bw);
-            if (cell.col_span == 1) {
-                const col = &g.cols.items[cell.col];
-                col.fixed = @max(col.fixed orelse 0, bw);
-            }
-        } else if (cell.box.style.width == .percent and cell.col_span == 1) {
-            const col = &g.cols.items[cell.col];
-            col.percent = @max(col.percent orelse 0, cell.box.style.width.percent);
-        }
-    }
-    // Single-span cells first.
-    for (g.cells.items) |cell| {
-        if (cell.col_span != 1) continue;
-        const col = &g.cols.items[cell.col];
-        col.min = @max(col.min, cell.min);
-        col.max = @max(col.max, cell.max);
-    }
-    applyColumnBoxes(g);
-    for (g.cols.items) |*col| {
-        if (col.fixed) |f| {
-            col.max = @max(col.min, f);
-        }
-    }
-    // Spanning cells distribute their excess, narrower spans first (like Blink).
-    var spanning: std.ArrayList(Cell) = .empty;
-    for (g.cells.items) |cell| {
-        if (cell.col_span > 1) try spanning.append(ctx.arena, cell);
-    }
-    std.mem.sort(Cell, spanning.items, {}, struct {
-        fn lt(_: void, a: Cell, b: Cell) bool {
-            return a.col_span < b.col_span;
-        }
-    }.lt);
-    for (spanning.items) |cell| {
-        const cols = g.cols.items[cell.col .. cell.col + cell.col_span];
-        const spacing = sh * @as(LU, @intCast(cell.col_span - 1));
-        var sum_min: LU = spacing;
-        var sum_max: LU = spacing;
-        for (cols) |c| {
-            sum_min += c.min;
-            sum_max += c.max;
-        }
-        if (cell.min > sum_min) distribute(cols, cell.min - sum_min, .min);
-        if (cell.max > sum_max) distribute(cols, cell.max - sum_max, .max);
-        for (cols) |*c| c.max = @max(c.max, c.min);
-    }
-}
-
-/// Widths specified on <col>/<colgroup> constrain their columns; a column
-/// without its own width takes its group's.
-fn applyColumnBoxes(g: *Grid) void {
-    var col_i: usize = 0;
-    for (g.col_boxes.items) |cb| {
-        if (cb.kind == .table_column_group and cb.first_child != null) {
-            var cc = cb.first_child;
-            while (cc) |col| : (cc = col.next_sibling) {
-                const own = col.style.width;
-                const w = if (own == .px or own == .percent) own else cb.style.width;
-                constrainColumns(g, col_i, col.col_span, w);
-                col_i += col.col_span;
-            }
-        } else {
-            constrainColumns(g, col_i, cb.col_span, cb.style.width);
-            col_i += cb.col_span;
-        }
-    }
-}
-
-fn constrainColumns(g: *Grid, start: usize, span: u32, w: anytype) void {
-    var i = start;
-    while (i < start + span and i < g.cols.items.len) : (i += 1) {
-        const col = &g.cols.items[i];
-        switch (w) {
-            .px => |p| col.fixed = @max(col.fixed orelse 0, unit.fromPx(p)),
-            .percent => |p| col.percent = @max(col.percent orelse 0, p),
-            else => {},
-        }
-    }
-}
-
-const Which = enum { min, max };
-
-fn distribute(cols: []Column, extra: LU, which: Which) void {
-    var total: i64 = 0;
-    for (cols) |c| total += if (which == .min) c.max else c.max;
-    var remaining = extra;
-    for (cols, 0..) |*c, i| {
-        var share: LU = undefined;
-        if (i == cols.len - 1) {
-            share = remaining;
-        } else if (total > 0) {
-            share = @as(LU, @intCast(@divTrunc(@as(i64, extra) * c.max, total)));
-        } else {
-            share = @divTrunc(extra, @as(LU, @intCast(cols.len)));
-        }
-        remaining -= share;
-        switch (which) {
-            .min => c.min += share,
-            .max => c.max += share,
-        }
-    }
-}
-
-pub fn intrinsicWidths(ctx: *Ctx, table: *Box) !layout.Intrinsic {
-    layout.resolveBoxModel(table, 0);
+pub fn intrinsicWidths(ctx: *Ctx, table: *Box) !sizing_mod.Intrinsic {
+    sizing_mod.resolveBoxModel(table, 0);
     var g = try buildGrid(ctx, table);
     if (table.style.border_collapse == .collapse) {
         try collapseBorders(ctx, table, &g);
@@ -418,13 +303,13 @@ pub fn intrinsicWidths(ctx: *Ctx, table: *Box) !layout.Intrinsic {
     const sh = spacingH(table);
     const n: LU = @intCast(g.cols.items.len);
     const outer = table.border.horizontal() + table.padding.horizontal() + (if (n > 0) sh * (n + 1) else 0);
-    var r: layout.Intrinsic = .{ .min = outer, .max = outer };
+    var r: sizing_mod.Intrinsic = .{ .min = outer, .max = outer };
     for (g.cols.items) |c| {
         r.min += c.min;
         r.max += c.max;
     }
     for (g.captions.items) |cap| {
-        const ci = try layout.outerIntrinsic(ctx, cap);
+        const ci = try sizing_mod.outerIntrinsic(ctx, cap);
         r.min = @max(r.min, ci.min);
     }
     if (table.style.width == .px) {
@@ -436,9 +321,8 @@ pub fn intrinsicWidths(ctx: *Ctx, table: *Box) !layout.Intrinsic {
 }
 
 /// Lays out a table box. The box's border box includes its captions.
-pub fn layoutTable(ctx: *Ctx, table: *Box, cb_width: LU, forced_width: ?LU) Allocator.Error!void {
-    _ = forced_width;
-    layout.resolveBoxModel(table, cb_width);
+pub fn layoutTable(ctx: *Ctx, table: *Box, cb_width: LU) Allocator.Error!void {
+    sizing_mod.resolveBoxModel(table, cb_width);
     var g = try buildGrid(ctx, table);
     if (table.style.border_collapse == .collapse) {
         try collapseBorders(ctx, table, &g);
@@ -459,42 +343,13 @@ pub fn layoutTable(ctx: *Ctx, table: *Box, cb_width: LU, forced_width: ?LU) Allo
     }
     var cap_min: LU = 0;
     for (g.captions.items) |cap| {
-        const ci = try layout.outerIntrinsic(ctx, cap);
+        const ci = try sizing_mod.outerIntrinsic(ctx, cap);
         cap_min = @max(cap_min, ci.min);
     }
     const table_min = @max(sum_min + frame_h, cap_min);
     const table_max = @max(sum_max + frame_h, table_min);
-
-    // Used table width (border box).
+    const width = setUsedWidth(table, cb_width, table_min, table_max);
     const s = table.style;
-    const ml: LU = if (s.margin_left == .auto) 0 else table.margin.left;
-    const mr: LU = if (s.margin_right == .auto) 0 else table.margin.right;
-    const avail = cb_width - ml - mr;
-    var width: LU = undefined;
-    switch (s.width) {
-        .px, .percent => {
-            var w = layout.resolveLength(s.width, cb_width);
-            if (s.box_sizing == .content_box) w += table.border.horizontal() + table.padding.horizontal();
-            width = @max(w, table_min);
-        },
-        else => {
-            width = if (table.inline_level) table_max else @min(table_max, @max(avail, table_min));
-            width = @max(width, table_min);
-        },
-    }
-    table.width = width;
-    if (!table.inline_level) {
-        // Auto margins center the table.
-        const free = cb_width - width;
-        if (s.margin_left == .auto and s.margin_right == .auto) {
-            table.margin.left = @max(0, @divTrunc(free, 2));
-            table.margin.right = free - table.margin.left;
-        } else if (s.margin_left == .auto) {
-            table.margin.left = free - table.margin.right;
-        } else if (s.margin_right == .auto) {
-            table.margin.right = free - table.margin.left;
-        }
-    }
 
     // Distribute the available column space (fixed layout: from the
     // columns and the first row only).
@@ -509,17 +364,7 @@ pub fn layoutTable(ctx: *Ctx, table: *Box, cb_width: LU, forced_width: ?LU) Allo
         x += c.width + sh;
     }
 
-    // Captions (top).
-    var y: LU = 0;
-    for (g.captions.items) |cap| {
-        if (cap.style.caption_side != .top) continue;
-        try layoutCaption(ctx, cap, width);
-        cap.x = cap.margin.left;
-        cap.y = y + cap.margin.top;
-        cap.laid_out = true;
-        y = cap.y + cap.height + cap.margin.bottom;
-    }
-    const grid_top = y;
+    const grid_top = try layoutCaptions(ctx, &g, width, 0, true);
 
     // Lay out cells with their column widths.
     for (g.cells.items) |cell| {
@@ -527,14 +372,101 @@ pub fn layoutTable(ctx: *Ctx, table: *Box, cb_width: LU, forced_width: ?LU) Allo
         for (g.cols.items[cell.col .. cell.col + cell.col_span]) |c| w += c.width;
         try layoutCell(ctx, cell.box, w);
     }
-    // Row heights.
+    rowHeights(&g, sv);
+    // Row and section positions (relative to the table border box).
+    var y = grid_top + table.border.top + table.padding.top + sv;
+    for (g.rows.items) |*row| {
+        // A collapsed row takes no space: it sits where the spacing before
+        // the next row starts.
+        if (row.box.style.visibility == .collapse) {
+            row.y = y - sv;
+            continue;
+        }
+        row.y = y;
+        y += row.height + sv;
+    }
+    const grid_content_bottom = y; // after last spacing
+    var grid_height = grid_content_bottom - grid_top + table.border.bottom + table.padding.bottom;
+    if (g.rows.items.len == 0) grid_height = table.border.vertical() + table.padding.vertical();
+    if (table.style.height == .px) grid_height = @max(grid_height, unit.fromPx(table.style.height.px));
+
+    const grid_x = table.border.left + table.padding.left + sh;
+    const grid_w = width - table.border.horizontal() - table.padding.horizontal() - 2 * sh;
+    placeSections(&g, grid_top + table.border.top + table.padding.top, grid_x, grid_w);
+    placeRowsAndCells(&g, sv, grid_x);
+    placeColumns(&g, grid_top);
+    y = try layoutCaptions(ctx, &g, width, grid_top + grid_height, false);
+    table.height = y;
+    const tex = try table.extMut(ctx.arena);
+    tex.table_grid_top = grid_top;
+    tex.table_grid_height = grid_height;
+    // Baseline: first row's baseline.
+    if (g.rows.items.len > 0) {
+        const r0 = g.rows.items[0];
+        table.first_baseline = r0.y + (r0.baseline orelse r0.height);
+        table.last_baseline = table.first_baseline;
+    } else {
+        table.first_baseline = null;
+        table.last_baseline = null;
+    }
+}
+
+/// Sets the used width (border box) of a table whose columns and captions
+/// need `table_min` to `table_max`, and resolves its auto margins.
+fn setUsedWidth(table: *Box, cb_width: LU, table_min: LU, table_max: LU) LU {
+    const s = table.style;
+    const ml: LU = if (s.margin_left == .auto) 0 else table.margin.left;
+    const mr: LU = if (s.margin_right == .auto) 0 else table.margin.right;
+    const avail = cb_width - ml - mr;
+    const width: LU = switch (s.width) {
+        .px, .percent => blk: {
+            var w = sizing_mod.resolveLength(s.width, cb_width);
+            if (s.box_sizing == .content_box) w += table.border.horizontal() + table.padding.horizontal();
+            break :blk @max(w, table_min);
+        },
+        else => @max(if (table.inline_level) table_max else @min(table_max, @max(avail, table_min)), table_min),
+    };
+    table.width = width;
+    if (!table.inline_level) {
+        // Auto margins center the table.
+        const free = cb_width - width;
+        if (s.margin_left == .auto and s.margin_right == .auto) {
+            table.margin.left = @max(0, @divTrunc(free, 2));
+            table.margin.right = free - table.margin.left;
+        } else if (s.margin_left == .auto) {
+            table.margin.left = free - table.margin.right;
+        } else if (s.margin_right == .auto) {
+            table.margin.right = free - table.margin.left;
+        }
+    }
+    return width;
+}
+
+/// Lays out the captions on the top (`top`) or bottom side of a table of
+/// border-box `width`, stacked from `y_start`. Returns where they end.
+fn layoutCaptions(ctx: *Ctx, g: *const Grid, width: LU, y_start: LU, top: bool) !LU {
+    var y = y_start;
+    for (g.captions.items) |cap| {
+        if ((cap.style.caption_side == .top) != top) continue;
+        try layoutCaption(ctx, cap, width);
+        cap.x = cap.margin.left;
+        cap.y = y + cap.margin.top;
+        cap.laid_out = true;
+        y = cap.y + cap.height + cap.margin.bottom;
+    }
+    return y;
+}
+
+/// Row heights from their cells (`sv`: the vertical border spacing);
+/// rowspanning cells grow the rows they span.
+fn rowHeights(g: *Grid, sv: LU) void {
     for (g.rows.items, 0..) |*row, ri| {
         var h: LU = 0;
         var base_asc: LU = 0;
         var base_desc: LU = 0;
         var has_baseline = false;
-        for (g.cells.items) |cell| {
-            if (cell.row != ri or cell.row_span != 1) continue;
+        cells: for (g.cells.items) |cell| {
+            if (cell.row != ri or cell.row_span != 1) continue :cells;
             h = @max(h, cell.box.height);
             if (cell.box.style.vertical_align == .baseline) {
                 const bl = cellBaseline(cell.box);
@@ -571,33 +503,18 @@ pub fn layoutTable(ctx: *Ctx, table: *Box, cb_width: LU, forced_width: ?LU) Allo
             }
         }
     }
-    // Row and section positions (relative to the table border box).
-    y = grid_top + table.border.top + table.padding.top + sv;
-    for (g.rows.items) |*row| {
-        // A collapsed row takes no space: it sits where the spacing before
-        // the next row starts.
-        if (row.box.style.visibility == .collapse) {
-            row.y = y - sv;
-            continue;
-        }
-        row.y = y;
-        y += row.height + sv;
-    }
-    const grid_content_bottom = y; // after last spacing
-    var grid_height = grid_content_bottom - grid_top + table.border.bottom + table.padding.bottom;
-    if (g.rows.items.len == 0) grid_height = table.border.vertical() + table.padding.vertical();
-    if (table.style.height == .px) grid_height = @max(grid_height, unit.fromPx(table.style.height.px));
+}
 
-    const grid_x = table.border.left + table.padding.left + sh;
-    const grid_w = width - table.border.horizontal() - table.padding.horizontal() - 2 * sh;
-
-    // Sections. Empty sections sit where the previous one ended (no spacing).
-    var section_cursor = grid_top + table.border.top + table.padding.top;
+/// Places the sections of the grid (at `grid_x`, `grid_w` wide), from
+/// `section_top`. Empty sections sit where the previous one ended (no
+/// spacing).
+fn placeSections(g: *Grid, section_top: LU, grid_x: LU, grid_w: LU) void {
+    var section_cursor = section_top;
     for (g.sections.items) |sec| {
         var first: ?LU = null;
         var last: LU = 0;
-        for (g.rows.items) |row| {
-            if (row.section != sec) continue;
+        rows: for (g.rows.items) |row| {
+            if (row.section != sec) continue :rows;
             if (first == null) first = row.y;
             last = row.y + row.height;
         }
@@ -608,7 +525,11 @@ pub fn layoutTable(ctx: *Ctx, table: *Box, cb_width: LU, forced_width: ?LU) Allo
         if (first != null) section_cursor = last;
         sec.laid_out = true;
     }
-    // Rows (relative to their section).
+}
+
+/// Places the rows (relative to their section) and the cells: stretched,
+/// aligned and positioned relative to their row.
+fn placeRowsAndCells(g: *Grid, sv: LU, grid_x: LU) void {
     for (g.rows.items) |row| {
         row.box.x = 0;
         row.box.y = row.y - row.section.y;
@@ -616,7 +537,6 @@ pub fn layoutTable(ctx: *Ctx, table: *Box, cb_width: LU, forced_width: ?LU) Allo
         row.box.height = row.height;
         row.box.laid_out = true;
     }
-    // Cells: stretch and align, position relative to their row.
     for (g.cells.items) |cell| {
         const row = g.rows.items[cell.row];
         var h: LU = sv * @as(LU, @intCast(cell.row_span - 1));
@@ -637,226 +557,32 @@ pub fn layoutTable(ctx: *Ctx, table: *Box, cb_width: LU, forced_width: ?LU) Allo
         cb.y = 0;
         cb.laid_out = true;
     }
-    // Columns and column groups (geometry for getClientRects).
-    {
-        var col_i: usize = 0;
-        const cols_top = if (g.rows.items.len > 0) g.rows.items[0].y else grid_top;
-        const cols_h = if (g.rows.items.len > 0) g.rows.items[g.rows.items.len - 1].y + g.rows.items[g.rows.items.len - 1].height - cols_top else 0;
-        for (g.col_boxes.items) |cb| {
-            if (cb.kind == .table_column_group) {
-                const start = col_i;
-                if (cb.first_child != null) {
-                    var cc = cb.first_child;
-                    while (cc) |col| : (cc = col.next_sibling) {
-                        placeColumn(&g, col, col_i, cols_top, cols_h, cb, sh);
-                        col_i += col.col_span;
-                    }
-                } else col_i += cb.col_span;
-                placeColumnGroup(&g, cb, start, col_i, cols_top, cols_h, sh);
-            } else {
-                placeColumn(&g, cb, col_i, cols_top, cols_h, null, sh);
-                col_i += cb.col_span;
-            }
+}
+
+/// Columns and column groups (geometry for getClientRects).
+fn placeColumns(g: *Grid, grid_top: LU) void {
+    var col_i: usize = 0;
+    const cols_top = if (g.rows.items.len > 0) g.rows.items[0].y else grid_top;
+    const cols_h = if (g.rows.items.len > 0) g.rows.items[g.rows.items.len - 1].y + g.rows.items[g.rows.items.len - 1].height - cols_top else 0;
+    for (g.col_boxes.items) |cb| {
+        if (cb.kind == .table_column_group) {
+            const start = col_i;
+            if (cb.first_child != null) {
+                var cc = cb.first_child;
+                while (cc) |col| : (cc = col.next_sibling) {
+                    placeColumn(g, col, col_i, cols_top, cols_h);
+                    col_i += col.col_span;
+                }
+            } else col_i += cb.col_span;
+            placeColumnGroup(g, cb, start, col_i, cols_top, cols_h);
+        } else {
+            placeColumn(g, cb, col_i, cols_top, cols_h);
+            col_i += cb.col_span;
         }
     }
-    // Bottom captions.
-    y = grid_top + grid_height;
-    for (g.captions.items) |cap| {
-        if (cap.style.caption_side == .top) continue;
-        try layoutCaption(ctx, cap, width);
-        cap.x = cap.margin.left;
-        cap.y = y + cap.margin.top;
-        cap.laid_out = true;
-        y = cap.y + cap.height + cap.margin.bottom;
-    }
-    table.height = y;
-    const tex = try table.extMut(ctx.arena);
-    tex.table_grid_top = grid_top;
-    tex.table_grid_height = grid_height;
-    // Baseline: first row's baseline.
-    if (g.rows.items.len > 0) {
-        const r0 = g.rows.items[0];
-        table.first_baseline = r0.y + (r0.baseline orelse r0.height);
-        table.last_baseline = table.first_baseline;
-    } else {
-        table.first_baseline = null;
-        table.last_baseline = null;
-    }
 }
 
-/// The fixed table layout algorithm (CSS 2.1 17.5.2.1): column widths from
-/// <col> elements and the cells of the first row; the rest is shared.
-fn fixedColumnWidths(g: *Grid, avail: LU) void {
-    const n = g.cols.items.len;
-    if (n == 0) return;
-    var assigned = g.cols.allocatedSlice()[0..n];
-    _ = &assigned;
-    var set = [_]bool{false} ** 256;
-    for (g.cols.items, 0..) |*c, i| {
-        c.width = 0;
-        if (c.fixed) |f| if (i < set.len) {
-            c.width = f;
-            set[i] = true;
-        };
-    }
-    for (g.cells.items) |cell| {
-        if (cell.row != 0) continue;
-        const st = cell.box.style;
-        if (st.width != .px) continue;
-        const w = unit.fromPx(st.width.px);
-        const bw: LU = if (st.box_sizing == .border_box) w else w + cell.box.border.horizontal() + cell.box.padding.horizontal();
-        const per = @divTrunc(bw, @as(LU, @intCast(cell.col_span)));
-        for (cell.col..cell.col + cell.col_span) |k| if (k < set.len and !set[k]) {
-            g.cols.items[k].width = per;
-            set[k] = true;
-        };
-    }
-    var used: LU = 0;
-    var free_cols: LU = 0;
-    for (g.cols.items, 0..) |c, i| {
-        if (i < set.len and set[i]) used += c.width else free_cols += 1;
-    }
-    const rest = @max(0, avail - used);
-    if (free_cols > 0) {
-        const each = @divTrunc(rest, free_cols);
-        for (g.cols.items, 0..) |*c, i| if (i >= set.len or !set[i]) {
-            c.width = each;
-        };
-    } else if (rest > 0) {
-        // Extra space goes to all columns proportionally.
-        const each = @divTrunc(rest, @as(LU, @intCast(n)));
-        for (g.cols.items) |*c| c.width += each;
-    }
-}
-
-const ColKind = enum { percent, fixed, auto };
-
-fn colKind(c: Column) ColKind {
-    if (c.percent != null) return .percent;
-    if (c.fixed != null) return .fixed;
-    return .auto;
-}
-
-/// Splits `amount` over the columns of `kind` in proportion to `weight`
-/// (evenly if all weights are zero), adding to their widths.
-fn distributeTo(cols: []Column, kind: ?ColKind, amount: LU, comptime weight: fn (Column) i64) void {
-    var total: i64 = 0;
-    var count: i64 = 0;
-    var last: ?usize = null;
-    for (cols, 0..) |c, i| {
-        if (kind != null and colKind(c) != kind.?) continue;
-        total += weight(c);
-        count += 1;
-        last = i;
-    }
-    if (count == 0) return;
-    var remaining = amount;
-    for (cols, 0..) |*c, i| {
-        if (kind != null and colKind(c.*) != kind.?) continue;
-        const share: LU = if (i == last.?) remaining else if (total > 0) @intCast(@divTrunc(@as(i64, amount) * weight(c.*), total)) else @intCast(@divTrunc(@as(i64, amount), count));
-        c.width += share;
-        remaining -= share;
-    }
-}
-
-/// Auto table layout: distributes `target` (the space for columns) like
-/// Blink's DistributeInlineSizeToComputedInlineSizeAuto, using successively
-/// larger guesses: all minimums, percentage columns at their percentage,
-/// fixed columns at their width, auto columns at their maximum.
-fn distributeColumnSpace(cols: []Column, target: LU) void {
-    var min_guess: LU = 0;
-    var percent_guess: LU = 0;
-    var fixed_guess: LU = 0;
-    var auto_guess: LU = 0;
-    for (cols) |*c| {
-        const pct: LU = if (c.percent) |p| @max(c.min, @as(LU, @intFromFloat(@as(f32, @floatFromInt(target)) * p / 100))) else 0;
-        min_guess += c.min;
-        switch (colKind(c.*)) {
-            .percent => {
-                percent_guess += pct;
-                fixed_guess += pct;
-                auto_guess += pct;
-            },
-            .fixed => {
-                percent_guess += c.min;
-                fixed_guess += c.max;
-                auto_guess += c.max;
-            },
-            .auto => {
-                percent_guess += c.min;
-                fixed_guess += c.min;
-                auto_guess += c.max;
-            },
-        }
-        // Start every column at its guess for the stage we end up in.
-        c.width = c.min;
-    }
-    if (target <= min_guess) return;
-    const pctSize = struct {
-        fn f(c: Column, t: LU) LU {
-            return @max(c.min, @as(LU, @intFromFloat(@as(f32, @floatFromInt(t)) * c.percent.? / 100)));
-        }
-    }.f;
-    if (target < percent_guess) {
-        // Percentage columns grow from their minimum towards their percentage.
-        const W = struct {
-            var t: LU = 0;
-            fn w(c: Column) i64 {
-                return pctSize(c, t) - c.min;
-            }
-        };
-        W.t = target;
-        distributeTo(cols, .percent, target - min_guess, W.w);
-        return;
-    }
-    for (cols) |*c| {
-        if (colKind(c.*) == .percent) c.width = pctSize(c.*, target);
-    }
-    if (target < fixed_guess) {
-        distributeTo(cols, .fixed, target - percent_guess, struct {
-            fn w(c: Column) i64 {
-                return c.max - c.min;
-            }
-        }.w);
-        return;
-    }
-    for (cols) |*c| {
-        if (colKind(c.*) == .fixed) c.width = c.max;
-    }
-    if (target < auto_guess) {
-        distributeTo(cols, .auto, target - fixed_guess, struct {
-            fn w(c: Column) i64 {
-                return c.max - c.min;
-            }
-        }.w);
-        return;
-    }
-    for (cols) |*c| {
-        if (colKind(c.*) == .auto) c.width = c.max;
-    }
-    const extra = target - auto_guess;
-    if (extra <= 0) return;
-    var has = [_]bool{ false, false, false };
-    for (cols) |c| has[@intFromEnum(colKind(c))] = true;
-    const maxWeight = struct {
-        fn w(c: Column) i64 {
-            return c.max;
-        }
-    }.w;
-    if (has[@intFromEnum(ColKind.auto)]) {
-        distributeTo(cols, .auto, extra, maxWeight);
-    } else if (has[@intFromEnum(ColKind.fixed)]) {
-        distributeTo(cols, .fixed, extra, maxWeight);
-    } else if (has[@intFromEnum(ColKind.percent)]) {
-        distributeTo(cols, .percent, extra, struct {
-            fn w(c: Column) i64 {
-                return @intFromFloat(c.percent.? * 64);
-            }
-        }.w);
-    }
-}
-
-fn placeColumn(g: *Grid, col: *Box, start: usize, top: LU, h: LU, group: ?*Box, sh: LU) void {
+fn placeColumn(g: *Grid, col: *Box, start: usize, top: LU, h: LU) void {
     if (start >= g.cols.items.len) return;
     const end = @min(start + col.col_span, g.cols.items.len);
     const first = g.cols.items[start];
@@ -866,12 +592,9 @@ fn placeColumn(g: *Grid, col: *Box, start: usize, top: LU, h: LU, group: ?*Box, 
     col.width = last.x + last.width - first.x;
     col.height = h;
     col.laid_out = true;
-    _ = group;
-    _ = sh;
 }
 
-fn placeColumnGroup(g: *Grid, cg: *Box, start: usize, end_in: usize, top: LU, h: LU, sh: LU) void {
-    _ = sh;
+fn placeColumnGroup(g: *Grid, cg: *Box, start: usize, end_in: usize, top: LU, h: LU) void {
     if (start >= g.cols.items.len) return;
     const end = @min(end_in, g.cols.items.len);
     if (end <= start) return;
@@ -923,13 +646,13 @@ pub fn shiftCellContent(cell: *Box, dy: LU) void {
 }
 
 fn layoutCell(ctx: *Ctx, cell: *Box, width: LU) !void {
-    layout.resolveBoxModel(cell, width);
+    sizing_mod.resolveBoxModel(cell, width);
     applyCollapsed(cell);
     cell.margin = .{};
     cell.width = width;
-    try layout.layoutBlockContentsPublic(ctx, cell);
+    try block_mod.layoutBlockContentsPublic(ctx, cell);
 }
 
 fn layoutCaption(ctx: *Ctx, cap: *Box, table_width: LU) !void {
-    try layout.layoutBlockLevel(ctx, cap, table_width);
+    try block_mod.layoutBlockLevel(ctx, cap, table_width);
 }

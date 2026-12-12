@@ -6,7 +6,7 @@
 const std = @import("std");
 
 pub const Mapped = struct {
-    buf: [3]u21 = undefined,
+    buf: [3]u21 = @splat(0),
     len: u8 = 0,
 
     pub fn slice(m: *const Mapped) []const u21 {

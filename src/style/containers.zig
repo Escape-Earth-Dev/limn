@@ -15,7 +15,7 @@ const text_mod = @import("../text.zig");
 const diff = @import("diff.zig");
 
 /// Whether any rule is conditional on a container query.
-pub fn hasContainerRules(sheets: []const *const Stylesheet) bool {
+fn hasContainerRules(sheets: []const *const Stylesheet) bool {
     for (sheets) |s| for (s.rules) |r| {
         if (r.containers.len > 0) return true;
     };
@@ -37,8 +37,9 @@ fn sizeOf(ptr: *const anyopaque, node: *Node) ?[2]f32 {
 /// Computes the styles of a document, evaluating container queries
 /// against a first layout pass. `scratch` holds the container sizes and
 /// must outlive the returned styles.
-pub fn computeDocument(gpa: Allocator, scratch: Allocator, doc: *dom.Document, sheets: []const *const Stylesheet, ctx_in: cascade.Context, text: ?text_mod.TextBackend, images: ?text_mod.ImageBackend) !cascade.Styles {
-    var k = try computeKept(gpa, scratch, doc, sheets, ctx_in, text, images);
+pub fn computeDocument(in: Inputs, ctx_in: cascade.Context) !cascade.Styles {
+    const gpa = in.gpa;
+    var k = try computeKept(in, ctx_in);
     // The final styles keep pointers to first-pass ones: they take over
     // their memory.
     if (k.owns_index) k.index.?.deinit();
@@ -63,7 +64,7 @@ fn secondPass(gpa: Allocator, doc: *dom.Document, sheets: []const *const Stylesh
         var seeds: std.ArrayList(cascade.Seed) = .empty;
         defer seeds.deinit(gpa);
         for (deps) |d| try seeds.append(gpa, .{ .node = d, .subtree = false });
-        if (try cascade.restyleSeeds(gpa, doc, sheets, ctx, first, seeds.items, null)) |s| return s;
+        if (try cascade.restyleSeeds(.{ .gpa = gpa, .doc = doc, .sheets = sheets, .ctx = ctx }, first, seeds.items, null)) |s| return s;
     }
     return cascade.computeDocument(gpa, doc, sheets, ctx);
 }
@@ -109,7 +110,7 @@ pub const Kept = struct {
 
 /// A measuring layout kept for relayouts (layout.relayoutDocument takes
 /// over its boxes: `used` then).
-pub const Measure = struct {
+const Measure = struct {
     gpa: Allocator,
     arena: @import("../chunk_arena.zig").ChunkArena,
     result: layout.LayoutResult,
@@ -131,22 +132,51 @@ const max_measure_chain = 32;
 
 /// Whether measuring layouts may leave out the contents of innermost
 /// containers (layout.Viewport.measure_containers); for testing.
+// zlinter-disable-next-line no_global_vars - debug knob the harness sets from its command line (--full-measure)
 pub var measure_mode = true;
 
+/// What a style computation reads besides the context.
+pub const Inputs = struct {
+    gpa: Allocator,
+    /// Holds the container sizes; outlives the styles.
+    scratch: Allocator,
+    doc: *dom.Document,
+    sheets: []const *const Stylesheet,
+    text: ?text_mod.TextBackend,
+    images: ?text_mod.ImageBackend,
+
+    fn measuring(in: Inputs, ctx: cascade.Context, tb: text_mod.TextBackend) Measuring {
+        return .{ .gpa = in.gpa, .scratch = in.scratch, .doc = in.doc, .ctx = ctx, .tb = tb, .images = in.images };
+    }
+};
+
+/// What a measuring layout reads besides the first-pass styles.
+const Measuring = struct {
+    gpa: Allocator,
+    scratch: Allocator,
+    doc: *dom.Document,
+    ctx: cascade.Context,
+    tb: text_mod.TextBackend,
+    images: ?text_mod.ImageBackend,
+};
+
 /// computeDocument(), keeping what restyle() needs.
-pub fn computeKept(gpa: Allocator, scratch: Allocator, doc: *dom.Document, sheets: []const *const Stylesheet, ctx_given: cascade.Context, text: ?text_mod.TextBackend, images: ?text_mod.ImageBackend) !Kept {
-    var k = try computeKeptIndexed(gpa, scratch, doc, sheets, ctx_given, text, images);
+pub fn computeKept(in: Inputs, ctx_given: cascade.Context) !Kept {
+    var k = try computeKeptIndexed(in, ctx_given);
     k.owns_index = ctx_given.rule_index == null;
     return k;
 }
 
-fn computeKeptIndexed(gpa: Allocator, scratch: Allocator, doc: *dom.Document, sheets: []const *const Stylesheet, ctx_given: cascade.Context, text: ?text_mod.TextBackend, images: ?text_mod.ImageBackend) !Kept {
+fn computeKeptIndexed(in: Inputs, ctx_given: cascade.Context) !Kept {
+    const gpa = in.gpa;
+    const doc = in.doc;
+    const sheets = in.sheets;
     var ctx_in = ctx_given;
     if (ctx_in.rule_index == null) ctx_in.rule_index = try cascade.RuleIndex.build(gpa, sheets);
     errdefer if (ctx_given.rule_index == null) ctx_in.rule_index.?.deinit();
     const index = ctx_in.rule_index.?;
     var first = try cascade.computeDocument(gpa, doc, sheets, ctx_in);
-    const tb = text orelse return .{ .styles = first, .state = ctx_in.state, .index = index };
+    const tb = in.text orelse return .{ .styles = first, .state = ctx_in.state, .index = index };
     if (!hasContainerRules(sheets)) {
         var any = false;
         var sit = first.map.valueIterator();
@@ -160,9 +190,9 @@ fn computeKeptIndexed(gpa: Allocator, scratch: Allocator, doc: *dom.Document, sh
     // the same styles.
     if (first.container_dependent) |deps| if (deps.len == 0) return .{ .styles = first, .state = ctx_in.state, .index = index };
     errdefer first.deinit();
-    var sealed: *NodeSet = undefined;
+    var sealed: ?*NodeSet = null;
     var kept_measure: ?*Measure = null;
-    const map = try measureKept(gpa, scratch, doc, &first, ctx_in, tb, images, &sealed, null, &.{}, &kept_measure);
+    const map = try measureKept(in.measuring(ctx_in, tb), &first, &sealed, null, &.{}, &kept_measure);
     errdefer if (kept_measure) |m| m.destroy();
     var ctx = ctx_in;
     ctx.containers = .{ .ptr = map, .size = sizeOf };
@@ -171,27 +201,32 @@ fn computeKeptIndexed(gpa: Allocator, scratch: Allocator, doc: *dom.Document, sh
 
 /// The content-box sizes of the size containers in a layout with the
 /// first-pass styles (with `trim`, leaving out what can't change them).
-fn measure(gpa: Allocator, scratch: Allocator, doc: *dom.Document, first: *const cascade.Styles, ctx_in: cascade.Context, tb: text_mod.TextBackend, images: ?text_mod.ImageBackend, trim: bool) !*SizeMap {
-    return measureSealed(gpa, scratch, doc, first, ctx_in, tb, images, trim, null);
+fn measure(mi: Measuring, first: *const cascade.Styles, trim: bool) !*SizeMap {
+    return measureSealed(mi, first, trim, null);
 }
 
-fn measureSealed(gpa: Allocator, scratch: Allocator, doc: *dom.Document, first: *const cascade.Styles, ctx_in: cascade.Context, tb: text_mod.TextBackend, images: ?text_mod.ImageBackend, trim: bool, sealed_out: ?**NodeSet) !*SizeMap {
-    var arena = std.heap.ArenaAllocator.init(gpa);
+fn measureSealed(mi: Measuring, first: *const cascade.Styles, trim: bool, sealed_out: ?*?*NodeSet) !*SizeMap {
+    var arena = std.heap.ArenaAllocator.init(mi.gpa);
     defer arena.deinit();
     // The trimmed layout is small: threads would cost more than they save.
-    const res = try layout.layoutDocument(arena.allocator(), doc, first, .{ .width = ctx_in.viewport_width, .height = ctx_in.viewport_height, .io = if (trim) null else ctx_in.io, .measure_containers = trim }, tb, images);
-    return sizesOf(scratch, first, &res, sealed_out);
+    const res = try layout.layoutDocument(arena.allocator(), mi.doc, first, .{ .width = mi.ctx.viewport_width, .height = mi.ctx.viewport_height, .io = if (trim) null else mi.ctx.io, .measure_containers = trim }, mi.tb, mi.images);
+    return sizesOf(mi.scratch, first, &res, sealed_out);
 }
 
 /// measureSealed() (trimmed), keeping the layout (`out`) and, with `prev`
 /// (its boxes taken over), relaying it out after the mutations `muts`.
-fn measureKept(gpa: Allocator, scratch: Allocator, doc: *dom.Document, first: *const cascade.Styles, ctx_in: cascade.Context, tb: text_mod.TextBackend, images: ?text_mod.ImageBackend, sealed_out: **NodeSet, prev: ?*Measure, muts: []const cascade.Mutation, out: *?*Measure) !*SizeMap {
-    if (!measure_mode) return measureSealed(gpa, scratch, doc, first, ctx_in, tb, images, false, sealed_out);
+fn measureKept(mi: Measuring, first: *const cascade.Styles, sealed_out: *?*NodeSet, prev: ?*Measure, muts: []const cascade.Mutation, out: *?*Measure) !*SizeMap {
+    if (!measure_mode) return measureSealed(mi, first, false, sealed_out);
+    const gpa = mi.gpa;
+    const doc = mi.doc;
+    const tb = mi.tb;
+    const images = mi.images;
     const m = try gpa.create(Measure);
+    // zlinter-disable-next-line no_undefined - assigned below by layoutDocument or relayoutDocument before any read
     m.* = .{ .gpa = gpa, .arena = .init(gpa), .result = undefined, .styles = first.* };
     errdefer m.destroy();
     const a = m.arena.allocator();
-    const vp: layout.Viewport = .{ .width = ctx_in.viewport_width, .height = ctx_in.viewport_height, .measure_containers = true, .io = ctx_in.io };
+    const vp: layout.Viewport = .{ .width = mi.ctx.viewport_width, .height = mi.ctx.viewport_height, .measure_containers = true, .io = mi.ctx.io };
     const base: ?*Measure = if (prev) |p| (if (!p.used and p.chain < max_measure_chain) p else null) else null;
     if (base) |p| {
         var touched: std.ArrayList(*dom.Node) = .empty;
@@ -201,16 +236,16 @@ fn measureKept(gpa: Allocator, scratch: Allocator, doc: *dom.Document, first: *c
             .text => |t| try touched.append(a, t),
         };
         p.used = true;
-        m.result = try layout.relayoutDocument(a, doc, first, vp, tb, images, .{ .prev = &p.result, .prev_styles = &p.styles, .touched = touched.items });
+        m.result = try layout.relayoutDocument(a, .{ .doc = doc, .styles = first, .viewport = vp, .text = tb, .images = images }, .{ .prev = &p.result, .prev_styles = &p.styles, .touched = touched.items });
         m.chain = p.chain + 1;
     } else m.result = try layout.layoutDocument(a, doc, first, vp, tb, images);
-    const map = try sizesOf(scratch, first, &m.result, sealed_out);
+    const map = try sizesOf(mi.scratch, first, &m.result, sealed_out);
     out.* = m;
     return map;
 }
 
 /// The container sizes of a measuring layout (and its sealed set).
-fn sizesOf(scratch: Allocator, first: *const cascade.Styles, res: *const layout.LayoutResult, sealed_out: ?**NodeSet) !*SizeMap {
+fn sizesOf(scratch: Allocator, first: *const cascade.Styles, res: *const layout.LayoutResult, sealed_out: ?*?*NodeSet) !*SizeMap {
     const map = try scratch.create(SizeMap);
     map.* = .empty;
     if (res.viewport.measure_containers) {
@@ -248,8 +283,9 @@ pub fn checkMeasure(gpa: Allocator, doc: *dom.Document, sheets: []const *const S
     defer first.deinit();
     var scratch = std.heap.ArenaAllocator.init(gpa);
     defer scratch.deinit();
-    const full = try measure(gpa, scratch.allocator(), doc, &first, ctx, tb, images, false);
-    const trimmed = try measure(gpa, scratch.allocator(), doc, &first, ctx, tb, images, true);
+    const mi: Measuring = .{ .gpa = gpa, .scratch = scratch.allocator(), .doc = doc, .ctx = ctx, .tb = tb, .images = images };
+    const full = try measure(mi, &first, false);
+    const trimmed = try measure(mi, &first, true);
     var bad: usize = 0;
     var it = full.iterator();
     while (it.next()) |e| {
@@ -278,7 +314,7 @@ fn pass(gpa: Allocator, doc: *dom.Document, sheets: []const *const Stylesheet, c
     same_rest.focus_visible = ctx.state.focus_visible;
     same_rest.target = ctx.state.target;
     if (std.meta.eql(same_rest, ctx.state)) {
-        if (try cascade.restyleState(gpa, doc, sheets, ctx, prev, prev_state, changed)) |s| return .{ .styles = s, .incremental = true };
+        if (try cascade.restyleState(.{ .gpa = gpa, .doc = doc, .sheets = sheets, .ctx = ctx }, prev, prev_state, changed)) |s| return .{ .styles = s, .incremental = true };
     }
     return .{ .styles = try cascade.computeDocument(gpa, doc, sheets, ctx), .incremental = false };
 }
@@ -374,25 +410,27 @@ pub const Change = union(enum) {
     /// (cascade.restyleFormState).
     form: []const *dom.Node,
 
-    fn restyle(ch: Change, gpa: Allocator, doc: *dom.Document, sheets: []const *const Stylesheet, ctx: cascade.Context, prev: *const cascade.Styles, changed: ?*std.ArrayList(*dom.Node)) !?cascade.Styles {
+    fn restyle(ch: Change, in: Inputs, ctx: cascade.Context, prev: *const cascade.Styles, changed: ?*std.ArrayList(*dom.Node)) !?cascade.Styles {
+        const gpa = in.gpa;
+        const ri: cascade.RestyleInputs = .{ .gpa = gpa, .doc = in.doc, .sheets = in.sheets, .ctx = ctx };
         return switch (ch) {
-            .muts => |m| cascade.restyleMutations(gpa, doc, sheets, ctx, prev, m, changed),
-            .attr => |a| cascade.restyleAttributeFrom(gpa, doc, sheets, ctx, prev, a.element, a.name, a.old, changed),
-            .attrs => |l| cascade.restyleAttributes(gpa, doc, sheets, ctx, prev, l, changed),
+            .muts => |m| cascade.restyleMutations(ri, prev, m, changed),
+            .attr => |a| cascade.restyleAttributeFrom(ri, prev, a.element, a.name, a.old, changed),
+            .attrs => |l| cascade.restyleAttributes(ri, prev, l, changed),
             .roots => |r| blk: {
                 var seeds: std.ArrayList(cascade.Seed) = .empty;
                 defer seeds.deinit(gpa);
                 for (r) |n| try seeds.append(gpa, .{ .node = n, .subtree = true });
-                break :blk cascade.restyleSeeds(gpa, doc, sheets, ctx, prev, seeds.items, changed);
+                break :blk cascade.restyleSeeds(ri, prev, seeds.items, changed);
             },
             .moving => |r| blk: {
                 var seeds: std.ArrayList(cascade.Seed) = .empty;
                 defer seeds.deinit(gpa);
                 for (r) |n| try seeds.append(gpa, .{ .node = n, .subtree = false });
-                break :blk cascade.restyleSeeds(gpa, doc, sheets, ctx, prev, seeds.items, changed);
+                break :blk cascade.restyleSeeds(ri, prev, seeds.items, changed);
             },
-            .state => |old| cascade.restyleState(gpa, doc, sheets, ctx, prev, old, changed),
-            .form => |els| cascade.restyleFormState(gpa, doc, sheets, ctx, prev, els, changed),
+            .state => |old| cascade.restyleState(ri, prev, old, changed),
+            .form => |els| cascade.restyleFormState(ri, prev, els, changed),
         };
     }
 
@@ -403,8 +441,8 @@ pub const Change = union(enum) {
 
 /// computeKept() after the mutations `muts` of the document, from `prev`
 /// (computed before them): see restyleChange().
-pub fn restyleMutations(gpa: Allocator, scratch: Allocator, doc: *dom.Document, sheets: []const *const Stylesheet, ctx_given: cascade.Context, prev: *const Kept, muts: []const cascade.Mutation, text: ?text_mod.TextBackend, images: ?text_mod.ImageBackend) !Kept {
-    return restyleChange(gpa, scratch, doc, sheets, ctx_given, prev, .{ .muts = muts }, text, images);
+pub fn restyleMutations(in: Inputs, ctx_given: cascade.Context, prev: *const Kept, muts: []const cascade.Mutation) !Kept {
+    return restyleChange(in, ctx_given, prev, .{ .muts = muts });
 }
 
 /// computeKept() after a change, from `prev` (computed before it): the
@@ -414,21 +452,18 @@ pub fn restyleMutations(gpa: Allocator, scratch: Allocator, doc: *dom.Document, 
 /// pass). Never null (computed in full when needed). For state changes,
 /// `ctx_given.state` is the new state. The result's `changed` lists the
 /// elements whose styles changed when known.
-pub fn restyleChange(gpa: Allocator, scratch: Allocator, doc: *dom.Document, sheets: []const *const Stylesheet, ctx_given: cascade.Context, prev: *const Kept, change: Change, text: ?text_mod.TextBackend, images: ?text_mod.ImageBackend) !Kept {
+pub fn restyleChange(in: Inputs, ctx_given: cascade.Context, prev: *const Kept, change: Change) !Kept {
+    const gpa = in.gpa;
+    const sheets = in.sheets;
+    const doc = in.doc;
+    const text = in.text;
     const muts = change.mutations();
     var ctx_in = ctx_given;
     if (ctx_in.rule_index == null) ctx_in.rule_index = prev.index;
-    const full = struct {
-        fn f(g: Allocator, sc: Allocator, d: *dom.Document, sh: []const *const Stylesheet, cx: cascade.Context, tb: ?text_mod.TextBackend, im: ?text_mod.ImageBackend, index: ?*cascade.RuleIndex) !Kept {
-            var k = try computeKeptIndexed(g, sc, d, sh, cx, tb, im);
-            k.index = index;
-            return k;
-        }
-    }.f;
     var changed2: std.ArrayList(*dom.Node) = .empty;
     defer changed2.deinit(gpa);
     const prev_first = prev.first orelse {
-        if (try change.restyle(gpa, doc, sheets, ctx_in, &prev.styles, &changed2)) |s| {
+        if (try change.restyle(in, ctx_in, &prev.styles, &changed2)) |s| {
             // Container queries may have appeared (new container-type).
             const appeared = blk: {
                 if (hasContainerRules(sheets)) break :blk true;
@@ -457,24 +492,24 @@ pub fn restyleChange(gpa: Allocator, scratch: Allocator, doc: *dom.Document, she
             var s2 = s;
             s2.deinit();
         }
-        return full(gpa, scratch, doc, sheets, ctx_in, text, images, prev.index);
+        return computeFull(in, ctx_in, prev.index);
     };
-    const tb = text orelse return full(gpa, scratch, doc, sheets, ctx_in, text, images, prev.index);
+    const tb = text orelse return computeFull(in, ctx_in, prev.index);
     var changed1: std.ArrayList(*dom.Node) = .empty;
     defer changed1.deinit(gpa);
     // (The first pass is restyled from the previous first pass in the
     // previous state for mutations and attributes: the same context.)
-    var first = (try change.restyle(gpa, doc, sheets, ctx_in, &prev_first, &changed1)) orelse return full(gpa, scratch, doc, sheets, ctx_in, text, images, prev.index);
+    var first = (try change.restyle(in, ctx_in, &prev_first, &changed1)) orelse return computeFull(in, ctx_in, prev.index);
     errdefer first.deinit();
     // Everything that changed is inside sealed containers (contents left
     // out of the measurement), and no container was inserted: the
     // containers measure as before.
     const unmeasured = if (prev.sealed) |sealed| (prev.sizes != null and insideSealed(sealed, &first, muts, changed1.items, prev.measure)) else false;
-    var sealed_new: *NodeSet = undefined;
+    var sealed_new: ?*NodeSet = null;
     var new_measure: ?*Measure = null;
-    const map = if (unmeasured) prev.sizes.? else try measureKept(gpa, scratch, doc, &first, ctx_in, tb, images, &sealed_new, prev.measure, muts, &new_measure);
+    const map = if (unmeasured) prev.sizes.? else try measureKept(in.measuring(ctx_in, tb), &first, &sealed_new, prev.measure, muts, &new_measure);
     errdefer if (new_measure) |m| m.destroy();
-    if (unmeasured) sealed_new = prev.sealed.?;
+    if (unmeasured) sealed_new = prev.sealed;
     // (Unmeasured: the previous measuring layout stays the one to relay
     // out.)
     const measure_ref = new_measure orelse prev.measure;
@@ -501,20 +536,27 @@ pub fn restyleChange(gpa: Allocator, scratch: Allocator, doc: *dom.Document, she
         // (Mutations only: a changed attribute or state can make an element
         // match a rule inside an @container rule, which the first pass
         // leaves out.)
-        if (changed1.items.len == 0 and !inserted and change == .muts) if (try cascade.restyleSeeds(gpa, doc, sheets, ctx, &prev.styles, &.{}, null)) |s2| {
+        if (changed1.items.len == 0 and !inserted and change == .muts) if (try cascade.restyleSeeds(.{ .gpa = gpa, .doc = doc, .sheets = sheets, .ctx = ctx }, &prev.styles, &.{}, null)) |s2| {
             var s = s2;
             errdefer s.deinit();
             return .{ .styles = s2, .first = first, .sizes = map, .state = ctx_in.state, .index = prev.index, .sealed = sealed_new, .measure = measure_ref, .owns_measure = new_measure != null, .changed = try keptChanged(&s, &.{}) };
         };
         var ctx2 = ctx;
         ctx2.first_pass = &first;
-        if (try change.restyle(gpa, doc, sheets, ctx2, &prev.styles, &changed2)) |s2| {
+        if (try change.restyle(in, ctx2, &prev.styles, &changed2)) |s2| {
             var s = s2;
             errdefer s.deinit();
             return .{ .styles = s2, .first = first, .sizes = map, .state = ctx_in.state, .index = prev.index, .sealed = sealed_new, .measure = measure_ref, .owns_measure = new_measure != null, .changed = try keptChanged(&s, changed2.items) };
         }
     }
     return .{ .styles = try secondPass(gpa, doc, sheets, ctx, &first), .first = first, .sizes = map, .state = ctx_in.state, .index = prev.index, .sealed = sealed_new, .measure = measure_ref, .owns_measure = new_measure != null };
+}
+
+/// computeKept() in full, sharing the selector index `index` (not owned).
+fn computeFull(in: Inputs, ctx: cascade.Context, index: ?*cascade.RuleIndex) !Kept {
+    var k = try computeKeptIndexed(in, ctx);
+    k.index = index;
+    return k;
 }
 
 /// Whether the mutations happened inside sealed containers (or to their
@@ -524,7 +566,7 @@ pub fn restyleChange(gpa: Allocator, scratch: Allocator, doc: *dom.Document, she
 /// (Also: text changed in an element of the measuring layout (`measure`, trimmed) whose width
 /// no contents change can change.)
 fn insideSealed(sealed: *const NodeSet, first: *const cascade.Styles, muts: []const cascade.Mutation, changed: []const *dom.Node, kept_measure: ?*const Measure) bool {
-    const S = struct {
+    const walk = struct {
         /// The nearest sealed or left-out ancestor (inclusive or not).
         fn within(set: *const NodeSet, n: *dom.Node, inclusive: bool) ?bool {
             var x: ?*dom.Node = if (inclusive) n else n.parent;
@@ -535,11 +577,11 @@ fn insideSealed(sealed: *const NodeSet, first: *const cascade.Styles, muts: []co
         /// ancestor (inclusive) can reach past it (Styles.subtree; unknown:
         /// they can).
         fn leaks(st: *const cascade.Styles, set: *const NodeSet, n: *dom.Node) bool {
-            const F = cascade.SubtreeFlags;
+            const flags = cascade.subtree_flags;
             var x: ?*dom.Node = n;
             while (x) |p| : (x = p.parent) if (set.get(p) != null) {
                 if (p.id >= st.subtree.len) return true;
-                return st.subtree[p.id] & F.below(F.counters | F.list_item | F.pseudo) != 0;
+                return st.subtree[p.id] & flags.below(flags.counters | flags.list_item | flags.pseudo) != 0;
             };
             return true;
         }
@@ -560,10 +602,10 @@ fn insideSealed(sealed: *const NodeSet, first: *const cascade.Styles, muts: []co
             .removed => |p| p,
             .text => |t| t.parent,
         } orelse return false;
-        if (S.hidden(first, parent, true)) continue;
+        if (walk.hidden(first, parent, true)) continue;
         // (Inserted or removed counter or quote changes reach the rest.)
-        if (m != .text and S.within(sealed, parent, true) != null and S.leaks(first, sealed, parent)) return false;
-        const no_floats = S.within(sealed, parent, true) orelse blk: {
+        if (m != .text and walk.within(sealed, parent, true) != null and walk.leaks(first, sealed, parent)) return false;
+        const no_floats = walk.within(sealed, parent, true) orelse blk: {
             // (Text only: inserted elements can change counters, quotes
             // or what is on a first line elsewhere.)
             if (m != .text) return false;
@@ -590,27 +632,30 @@ fn insideSealed(sealed: *const NodeSet, first: *const cascade.Styles, muts: []co
         }
     }
     for (changed) |n| {
-        if (S.hidden(first, n, false)) continue;
-        const no_floats = S.within(sealed, n, false) orelse return false;
-        if (no_floats and S.floats(first, n)) return false;
+        if (walk.hidden(first, n, false)) continue;
+        const no_floats = walk.within(sealed, n, false) orelse return false;
+        if (no_floats and walk.floats(first, n)) return false;
     }
     return true;
 }
 
 /// restyle() after a class, style or data-* attribute change of `element`
 /// (the state stays that of `prev`). Null: compute in full.
-pub fn restyleAttribute(gpa: Allocator, doc: *dom.Document, sheets: []const *const Stylesheet, ctx_given: cascade.Context, prev: *const Kept, element: *dom.Node, attr: []const u8) !?Kept {
-    if (!std.meta.eql(ctx_given.state, prev.state)) return null;
-    var ctx_in = ctx_given;
+pub fn restyleAttribute(in: cascade.RestyleInputs, prev: *const Kept, element: *dom.Node, attr: []const u8) !?Kept {
+    const gpa = in.gpa;
+    const doc = in.doc;
+    const sheets = in.sheets;
+    if (!std.meta.eql(in.ctx.state, prev.state)) return null;
+    var ctx_in = in.ctx;
     if (ctx_in.rule_index == null) ctx_in.rule_index = prev.index;
     var changed: std.ArrayList(*dom.Node) = .empty;
     defer changed.deinit(gpa);
     const prev_first = prev.first orelse {
-        var s = (try cascade.restyleAttribute(gpa, doc, sheets, ctx_in, &prev.styles, element, attr, &changed)) orelse return null;
+        var s = (try cascade.restyleAttribute(.{ .gpa = gpa, .doc = doc, .sheets = sheets, .ctx = ctx_in }, &prev.styles, element, attr, &changed)) orelse return null;
         errdefer s.deinit();
         return .{ .styles = s, .state = ctx_in.state, .index = prev.index, .changed = try keptChanged(&s, changed.items) };
     };
-    var first = (try cascade.restyleAttribute(gpa, doc, sheets, ctx_in, &prev_first, element, attr, &changed)) orelse return null;
+    var first = (try cascade.restyleAttribute(.{ .gpa = gpa, .doc = doc, .sheets = sheets, .ctx = ctx_in }, &prev_first, element, attr, &changed)) orelse return null;
     errdefer first.deinit();
     if (!sameLayoutInputs(&prev_first, &first, changed.items)) {
         first.deinit();
@@ -620,7 +665,7 @@ pub fn restyleAttribute(gpa: Allocator, doc: *dom.Document, sheets: []const *con
     ctx.containers = .{ .ptr = prev.sizes.?, .size = sizeOf };
     ctx.first_pass = &first;
     changed.clearRetainingCapacity();
-    var second = (try cascade.restyleAttribute(gpa, doc, sheets, ctx, &prev.styles, element, attr, &changed)) orelse {
+    var second = (try cascade.restyleAttribute(.{ .gpa = gpa, .doc = doc, .sheets = sheets, .ctx = ctx }, &prev.styles, element, attr, &changed)) orelse {
         first.deinit();
         return null;
     };

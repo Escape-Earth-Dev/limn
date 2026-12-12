@@ -19,7 +19,7 @@ const serialize = @import("../style/serialize.zig");
 pub const Matrix = [9]f64;
 
 fn mul3(a: Matrix, b: Matrix) Matrix {
-    var r: Matrix = undefined;
+    var r: Matrix = @splat(0);
     for (0..3) |row| for (0..3) |col| {
         var sum: f64 = 0;
         for (0..3) |k| sum += a[row * 3 + k] * b[k * 3 + col];
@@ -37,10 +37,10 @@ fn posOffset(c: anytype, size: f32) f32 {
 }
 
 /// A column-major 4x4 matrix.
-pub const Matrix4 = [16]f64;
+const Matrix4 = [16]f64;
 
 fn mul4(a: Matrix4, b: Matrix4) Matrix4 {
-    var r: Matrix4 = undefined;
+    var r: Matrix4 = @splat(0);
     for (0..4) |col| for (0..4) |row| {
         var sum: f64 = 0;
         for (0..4) |k| sum += a[k * 4 + row] * b[col * 4 + k];
@@ -54,7 +54,7 @@ fn translate4(x: f64, y: f64) Matrix4 {
 }
 
 /// Projects a 4x4 transform to the z = 0 plane (rows/columns x, y, w).
-pub fn project(m: Matrix4) Matrix {
+fn project(m: Matrix4) Matrix {
     return .{ m[0], m[4], m[12], m[1], m[5], m[13], m[3], m[7], m[15] };
 }
 
@@ -68,21 +68,18 @@ pub fn invert3(m: Matrix) ?Matrix {
     const g = m[6];
     const h = m[7];
     const i = m[8];
-    const A = e * i - f * h;
-    const B = -(d * i - f * g);
-    const C = d * h - e * g;
-    const det = a * A + b * B + c * C;
+    // Cofactors of the first row.
+    const cof0 = e * i - f * h;
+    const cof1 = -(d * i - f * g);
+    const cof2 = d * h - e * g;
+    const det = a * cof0 + b * cof1 + c * cof2;
     if (@abs(det) < 1e-12) return null;
     const k = 1 / det;
     return .{
-        A * k, -(b * i - c * h) * k, (b * f - c * e) * k,
-        B * k, (a * i - c * g) * k,  -(a * f - c * d) * k,
-        C * k, -(a * h - b * g) * k, (a * e - b * d) * k,
+        cof0 * k, -(b * i - c * h) * k, (b * f - c * e) * k,
+        cof1 * k, (a * i - c * g) * k,  -(a * f - c * d) * k,
+        cof2 * k, -(a * h - b * g) * k, (a * e - b * d) * k,
     };
-}
-
-pub fn mul3pub(a: Matrix, b: Matrix) Matrix {
-    return mul3(a, b);
 }
 
 /// The reference box of a transform (transform-box) in absolute px:
@@ -104,7 +101,7 @@ fn referenceBox(b: *const Box) [4]f64 {
             r[2] -= l + unit.toPx(b.border.right + b.padding.right);
             r[3] -= t + unit.toPx(b.border.bottom + b.padding.bottom);
         },
-        else => {},
+        .border_box, .stroke_box, .view_box => {},
     }
     return r;
 }
@@ -117,15 +114,13 @@ fn hasOwnTransform(b: *const Box) bool {
 /// The box's own 3D transform in absolute coordinates: T(origin) M
 /// T(-origin), with the parent's perspective (around its
 /// perspective-origin) applied. Null without a transform.
-pub fn local4(b: *const Box) ?Matrix4 {
+fn local4(b: *const Box) ?Matrix4 {
     if (!hasOwnTransform(b)) return null;
     const s = b.style;
     const rb = referenceBox(b);
     const rw: f32 = @floatCast(rb[2]);
     const rh: f32 = @floatCast(rb[3]);
-    const m = serialize.transformMatrix(s, rw, rh);
-    var full: Matrix4 = undefined;
-    for (0..16) |k| full[k] = m[k];
+    const full: Matrix4 = serialize.transformMatrix(s, rw, rh);
     const ox = rb[0] + s.rare.transform_origin.x.resolve(rw);
     const oy = rb[1] + s.rare.transform_origin.y.resolve(rh);
     var result = mul4(translate4(ox, oy), mul4(full, translate4(-ox, -oy)));
@@ -149,7 +144,7 @@ fn in3dContext(b: *const Box) bool {
 
 /// The accumulated 3D transform of a box within its 3D rendering context
 /// (up to and including the context root), or null if none applies.
-pub fn accumulated4(b: *const Box) ?Matrix4 {
+fn accumulated4(b: *const Box) ?Matrix4 {
     const own = local4(b);
     if (!in3dContext(b)) return own;
     const up = accumulated4(b.parent.?);
@@ -211,7 +206,7 @@ fn mapRectBy(m: Matrix, r: Rect) Rect {
 
 /// The total 2D transform applying to content of `start` (its own
 /// transform and its ancestors'), or null if none.
-pub fn totalTransform(start: ?*const Box) ?Matrix {
+fn totalTransform(start: ?*const Box) ?Matrix {
     var total: ?Matrix = null;
     var x = start;
     while (x) |b| {
@@ -231,7 +226,7 @@ pub fn totalTransform(start: ?*const Box) ?Matrix {
 }
 
 /// Applies the transforms of `start` and its ancestors to an absolute rect.
-pub fn mapThroughTransforms(start: ?*const Box, r: Rect) Rect {
+fn mapThroughTransforms(start: ?*const Box, r: Rect) Rect {
     const m = totalTransform(start) orelse return r;
     return mapRectBy(m, r);
 }
@@ -244,7 +239,7 @@ pub const TextFragment = struct {
 };
 
 /// The block container whose inline layout contains `b`.
-pub fn ifcContainer(b: *Box) ?*Box {
+fn ifcContainer(b: *Box) ?*Box {
     var p = b.parent;
     while (p) |x| : (p = x.parent) {
         if (x.ifc != null) return x;
@@ -311,10 +306,10 @@ fn textFragmentsIn(container: *Box, b: *Box, node: *Node, out: *std.ArrayList(Te
             // Under a transform each character maps separately (like the
             // per-character client rects of the reference).
             var xf: f32 = unit.toPx(abs.x);
-            for (f.text, 0..) |_, k| {
+            chars: for (f.text, 0..) |_, k| {
                 const advf: f32 = if (k < f.advances.len) f.advances[k] else 0;
                 defer xf += advf;
-                if (advf == 0) continue;
+                if (advf == 0) continue :chars;
                 const off: u32 = f.dom_start + @as(u32, @intCast(k));
                 const x0: LU = unit.fromPx(xf);
                 // In vertical text Blink reports a collapsed space ending
@@ -346,12 +341,12 @@ fn textFragmentsIn(container: *Box, b: *Box, node: *Node, out: *std.ArrayList(Te
             // (they don't merge, like the reference extraction's).
             const n = f.text.len;
             var j: usize = 0;
-            while (j < n) : (j += 1) {
+            chars: while (j < n) : (j += 1) {
                 const vi = n - 1 - j;
                 var x0: f32 = 0;
                 for (f.advances[0..vi]) |a| x0 += a;
                 const adv = f.advances[vi];
-                if (adv == 0) continue;
+                if (adv == 0) continue :chars;
                 const off: u32 = f.dom_start + @as(u32, @intCast(j));
                 try addMerged(out, gpa, off, off + 1, .{ .x = abs.x + unit.fromPx(x0), .y = abs.y, .w = unit.fromPx(adv), .h = abs.h });
             }
@@ -426,7 +421,7 @@ fn boxRects(b: *Box, out: *std.ArrayList(Rect), gpa: Allocator) Allocator.Error!
             }
         },
         .text, .word_break, .marker => {},
-        else => {
+        .block_flow, .replaced, .control, .table, .table_section, .table_row, .table_cell, .table_caption, .table_column_group, .table_column => {
             if (!b.laid_out) return;
             if (b.parent != null and !isRendered(b)) return;
             try out.append(gpa, boxRect(b));

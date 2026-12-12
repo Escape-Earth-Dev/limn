@@ -36,6 +36,7 @@ pub fn main(init: std.process.Init) !void {
 
     var verbose = false;
     var filters: std.ArrayList([]const u8) = .empty;
+    errdefer filters.deinit(arena);
     for (args[1..]) |a| {
         if (std.mem.eql(u8, a, "-v")) verbose = true else try filters.append(arena, a);
     }
@@ -44,26 +45,51 @@ pub fn main(init: std.process.Init) !void {
     var stdout_writer = std.Io.File.stdout().writer(io, &stdout_buf);
     const out = &stdout_writer.interface;
 
-    const cwd = std.Io.Dir.cwd();
-    const known = cwd.readFileAlloc(io, "tests/reference/known-failures.txt", arena, .limited(1 << 20)) catch "";
+    const known = std.Io.Dir.cwd().readFileAlloc(io, "tests/reference/known-failures.txt", arena, .limited(1 << 20)) catch "";
+    const pages = try findPages(arena, io, filters.items);
 
-    // Discover pages that have references.
+    // Each page is checked at each of its widths as a separate job, in
+    // parallel (each worker has its own fonts and UA sheet); results are
+    // merged and reported in page order.
+    const jobs = try pageJobs(arena, io, pages);
+    const results = try arena.alloc(Result, jobs.len);
+    for (results) |*r| r.* = .{ .issues = .{ .gpa = gpa } };
+    defer for (results) |*r| r.issues.deinit();
+    var pool: Pool = .{ .gpa = gpa, .io = io, .pages = pages, .jobs = jobs, .results = results };
+    const n_workers = @max(1, @min(jobs.len, std.Thread.getCpuCount() catch 1));
+    const threads = try arena.alloc(std.Thread, n_workers - 1);
+    for (threads) |*t| t.* = try std.Thread.spawn(.{}, Pool.work, .{&pool});
+    pool.work();
+    for (threads) |t| t.join();
+
+    const rp: Reporter = .{ .gpa = gpa, .arena = arena, .out = out, .verbose = verbose, .known = known };
+    const totals = try reportPages(rp, pages, jobs, results);
+    const failed = totals.failed.items;
+    try out.print("\n{d} page(s), {d} check(s): {d} passed, {d} failed, {d} known failure(s)\n", .{ pages.len, totals.checks, totals.passed, failed.len, totals.xfailed });
+    if (failed.len > 0) {
+        try out.writeAll("failed:");
+        for (failed) |f| try out.print(" {s}", .{f});
+        try out.writeByte('\n');
+    }
+    if (pages.len == 0) try out.writeAll("no reference pages found (run from the repository root)\n");
+    try out.flush();
+    if (pages.len == 0 or failed.len > 0) std.process.exit(1);
+}
+
+/// The pages that have references and whose "group/name" contains one of
+/// `filters` (every page without filters), in report order.
+fn findPages(arena: std.mem.Allocator, io: std.Io, filters: []const []const u8) ![]Page {
     var pages: std.ArrayList(Page) = .empty;
+    errdefer pages.deinit(arena);
     for (groups) |group| {
         const ref_path = try std.fmt.allocPrint(arena, "tests/reference/{s}", .{group});
-        var dir = cwd.openDir(io, ref_path, .{ .iterate = true }) catch continue;
+        var dir = std.Io.Dir.cwd().openDir(io, ref_path, .{ .iterate = true }) catch continue;
         defer dir.close(io);
         var it = dir.iterate();
-        while (try it.next(io)) |entry| {
-            if (entry.kind != .directory) continue;
+        entries: while (try it.next(io)) |entry| {
+            if (entry.kind != .directory) continue :entries;
             const id = try std.fmt.allocPrint(arena, "{s}/{s}", .{ group, entry.name });
-            if (filters.items.len > 0) {
-                var match = false;
-                for (filters.items) |f| {
-                    if (std.mem.indexOf(u8, id, f) != null) match = true;
-                }
-                if (!match) continue;
-            }
+            if (filters.len > 0 and !containsAny(id, filters)) continue :entries;
             try pages.append(arena, .{ .group = group, .name = try arena.dupe(u8, entry.name) });
         }
     }
@@ -74,12 +100,21 @@ pub fn main(init: std.process.Init) !void {
             return std.mem.order(u8, a.name, b.name) == .lt;
         }
     }.lt);
+    return pages.items;
+}
 
-    // Each page is checked at each of its widths as a separate job, in
-    // parallel (each worker has its own fonts and UA sheet); results are
-    // merged and reported in page order.
+fn containsAny(id: []const u8, filters: []const []const u8) bool {
+    for (filters) |f| {
+        if (std.mem.find(u8, id, f) != null) return true;
+    }
+    return false;
+}
+
+/// A job per width a page has references for (one without widths).
+fn pageJobs(arena: std.mem.Allocator, io: std.Io, pages: []const Page) ![]Job {
     var jobs: std.ArrayList(Job) = .empty;
-    for (pages.items, 0..) |page, pi| {
+    errdefer jobs.deinit(arena);
+    for (pages, 0..) |page, pi| {
         const widths = try referenceWidths(arena, io, page);
         if (widths.len == 0) {
             try jobs.append(arena, .{ .page = pi, .width = null, .first = true });
@@ -87,77 +122,73 @@ pub fn main(init: std.process.Init) !void {
         }
         for (widths, 0..) |w, k| try jobs.append(arena, .{ .page = pi, .width = w, .first = k == 0 });
     }
-    const results = try arena.alloc(Result, jobs.items.len);
-    for (results) |*r| r.* = .{ .issues = .{ .gpa = gpa } };
-    defer for (results) |*r| r.issues.deinit();
-    var pool: Pool = .{ .gpa = gpa, .io = io, .pages = pages.items, .jobs = jobs.items, .results = results };
-    const n_workers = @max(1, @min(jobs.items.len, std.Thread.getCpuCount() catch 1));
-    const threads = try arena.alloc(std.Thread, n_workers - 1);
-    for (threads) |*t| t.* = try std.Thread.spawn(.{}, Pool.work, .{&pool});
-    pool.work();
-    for (threads) |t| t.join();
+    return jobs.items;
+}
 
-    var passed: usize = 0;
-    var failed: std.ArrayList([]const u8) = .empty;
-    var xfailed: usize = 0;
-    var xpassed: std.ArrayList([]const u8) = .empty;
-    var checks: usize = 0;
+/// Where and how results are reported.
+const Reporter = struct {
+    gpa: std.mem.Allocator,
+    arena: std.mem.Allocator,
+    out: *std.Io.Writer,
+    verbose: bool,
+    /// The contents of known-failures.txt.
+    known: []const u8,
+};
+
+const Totals = struct {
+    checks: usize = 0,
+    passed: usize = 0,
+    xfailed: usize = 0,
+    failed: std.ArrayList([]const u8) = .empty,
+};
+
+/// Merges each page's jobs (in width order) and reports the page.
+fn reportPages(rp: Reporter, pages: []const Page, jobs: []const Job, results: []const Result) !Totals {
+    var totals: Totals = .{};
     var next_job: usize = 0;
-    for (pages.items, 0..) |page, pi| {
-        const id = try std.fmt.allocPrint(arena, "{s}/{s}", .{ page.group, page.name });
-        // Merge the page's jobs (in width order).
-        var merged: Issues = .{ .gpa = gpa };
+    for (pages, 0..) |page, pi| {
+        const id = try std.fmt.allocPrint(rp.arena, "{s}/{s}", .{ page.group, page.name });
+        var merged: Issues = .{ .gpa = rp.gpa };
         defer merged.deinit();
-        while (next_job < jobs.items.len and jobs.items[next_job].page == pi) : (next_job += 1) {
+        while (next_job < jobs.len and jobs[next_job].page == pi) : (next_job += 1) {
             const res = &results[next_job];
             if (res.err) |e| return e;
-            checks += res.checks;
+            totals.checks += res.checks;
             merged.count += res.issues.count;
             merged.pixel_count += res.issues.pixel_count;
-            for (res.issues.lines.items) |l| try merged.lines.append(gpa, try gpa.dupe(u8, l));
+            for (res.issues.lines.items) |l| try merged.lines.append(rp.gpa, try rp.gpa.dupe(u8, l));
         }
-        const issues = &merged;
-        const known_kind = isKnownFailure(known, id);
-        // "pixels" entries only excuse painting differences.
-        if (known_kind == .pixels and issues.count == issues.pixel_count) {
-            if (issues.count > 0) {
-                xfailed += 1;
-                if (verbose) try out.print("xfail {s} ({d} pixel issue(s))\n", .{ id, issues.count });
-                try out.flush();
-                continue;
-            }
-        }
-        const is_known = known_kind == .all;
-        if (issues.count == 0) {
-            passed += 1;
-            if (is_known) {
-                try xpassed.append(arena, id);
-                try out.print("XPASS {s} (remove it from known-failures.txt)\n", .{id});
-            } else if (verbose) try out.print("ok    {s}\n", .{id});
-        } else if (is_known) {
-            xfailed += 1;
-            if (verbose) try out.print("xfail {s} ({d} issue(s))\n", .{ id, issues.count });
-        } else {
-            try failed.append(arena, id);
-            try out.print("FAIL  {s}: {d} issue(s)\n", .{ id, issues.count });
-            const shown = if (verbose) issues.lines.items.len else @min(issues.lines.items.len, 8);
-            for (issues.lines.items[0..shown]) |l| try out.print("        {s}\n", .{l});
-            if (shown < issues.lines.items.len) try out.print("        ... ({d} more, use -v)\n", .{issues.lines.items.len - shown});
-        }
-        try out.flush();
+        try reportPage(rp, id, &merged, &totals);
+        try rp.out.flush();
     }
-    try out.print("\n{d} page(s), {d} check(s): {d} passed, {d} failed, {d} known failure(s)\n", .{ pages.items.len, checks, passed, failed.items.len, xfailed });
-    if (failed.items.len > 0) {
-        try out.writeAll("failed:");
-        for (failed.items) |f| try out.print(" {s}", .{f});
-        try out.writeByte('\n');
+    return totals;
+}
+
+fn reportPage(rp: Reporter, id: []const u8, issues: *const Issues, totals: *Totals) !void {
+    const out = rp.out;
+    const known_kind = isKnownFailure(rp.known, id);
+    // "pixels" entries only excuse painting differences.
+    if (known_kind == .pixels and issues.count == issues.pixel_count and issues.count > 0) {
+        totals.xfailed += 1;
+        if (rp.verbose) try out.print("xfail {s} ({d} pixel issue(s))\n", .{ id, issues.count });
+        return;
     }
-    try out.flush();
-    if (pages.items.len == 0) {
-        std.debug.print("no reference pages found (run from the repository root)\n", .{});
-        std.process.exit(1);
+    const is_known = known_kind == .all;
+    if (issues.count == 0) {
+        totals.passed += 1;
+        if (is_known) {
+            try out.print("XPASS {s} (remove it from known-failures.txt)\n", .{id});
+        } else if (rp.verbose) try out.print("ok    {s}\n", .{id});
+    } else if (is_known) {
+        totals.xfailed += 1;
+        if (rp.verbose) try out.print("xfail {s} ({d} issue(s))\n", .{ id, issues.count });
+    } else {
+        try totals.failed.append(rp.arena, id);
+        try out.print("FAIL  {s}: {d} issue(s)\n", .{ id, issues.count });
+        const shown = if (rp.verbose) issues.lines.items.len else @min(issues.lines.items.len, 8);
+        for (issues.lines.items[0..shown]) |l| try out.print("        {s}\n", .{l});
+        if (shown < issues.lines.items.len) try out.print("        ... ({d} more, use -v)\n", .{issues.lines.items.len - shown});
     }
-    if (failed.items.len > 0) std.process.exit(1);
 }
 
 const Result = struct {
@@ -174,6 +205,7 @@ const Job = struct { page: usize, width: ?u32, first: bool };
 fn referenceWidths(arena: std.mem.Allocator, io: std.Io, page: Page) ![]u32 {
     const ref_dir = try std.fmt.allocPrint(arena, "tests/reference/{s}/{s}", .{ page.group, page.name });
     var widths: std.ArrayList(u32) = .empty;
+    errdefer widths.deinit(arena);
     var dir = std.Io.Dir.cwd().openDir(io, ref_dir, .{ .iterate = true }) catch return &.{};
     defer dir.close(io);
     var it = dir.iterate();
@@ -199,14 +231,15 @@ const Pool = struct {
     fn work(p: *Pool) void {
         var ua = lib.style.Stylesheet.userAgent(p.gpa) catch |e| return p.fail(e);
         defer ua.deinit();
-        var fonts = harness.fonts.init(p.gpa, p.io);
+        var fonts = harness.fonts.init(p.gpa, p.io) catch |e| return p.fail(e);
         defer harness.fonts.deinit(&fonts);
         while (true) {
             const i = p.next.fetchAdd(1, .monotonic);
             if (i >= p.jobs.len) return;
             const r = &p.results[i];
             const job = p.jobs[i];
-            r.checks = checkPage(p.gpa, p.io, p.pages[job.page], &ua, &fonts, &r.issues, job.width, job.first) catch |e| blk: {
+            const wk: Worker = .{ .gpa = p.gpa, .io = p.io, .ua = &ua, .fonts = &fonts };
+            r.checks = checkPage(wk, p.pages[job.page], job, &r.issues) catch |e| blk: {
                 r.err = e;
                 break :blk 0;
             };
@@ -232,7 +265,7 @@ fn isKnownFailure(list: []const u8, id: []const u8) Known {
     while (it.next()) |line| {
         const l = std.mem.trim(u8, line, " \t");
         if (l.len == 0 or l[0] == '#') continue;
-        const end = std.mem.indexOfAny(u8, l, " \t#") orelse l.len;
+        const end = std.mem.findAny(u8, l, " \t#") orelse l.len;
         if (!std.mem.eql(u8, l[0..end], id)) continue;
         const rest = std.mem.trim(u8, l[end..], " \t");
         return if (std.mem.startsWith(u8, rest, "pixels")) .pixels else .all;
@@ -258,8 +291,20 @@ const Issues = struct {
     }
 };
 
-/// Runs all checks for one page; returns the number of checks performed.
-fn checkPage(gpa: std.mem.Allocator, io: std.Io, page: Page, ua: *lib.style.Stylesheet, fonts: *harness.Fonts, issues: *Issues, only_width: ?u32, first: bool) !usize {
+/// What a worker checks pages with.
+const Worker = struct {
+    gpa: std.mem.Allocator,
+    io: std.Io,
+    ua: *lib.style.Stylesheet,
+    fonts: *harness.Fonts,
+};
+
+/// Runs one job's checks of a page; returns the number of checks performed.
+fn checkPage(wk: Worker, page: Page, job: Job, issues: *Issues) !usize {
+    const gpa = wk.gpa;
+    const io = wk.io;
+    const fonts = wk.fonts;
+    const first = job.first;
     var arena_state = std.heap.ArenaAllocator.init(gpa);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
@@ -271,7 +316,7 @@ fn checkPage(gpa: std.mem.Allocator, io: std.Io, page: Page, ua: *lib.style.Styl
         try issues.add("cannot read {s}: {s}", .{ html_path, @errorName(e) });
         return 0;
     };
-    const pg = try harness.Page.init(gpa, io, ua, html_path, html);
+    const pg = try harness.Page.init(gpa, io, wk.ua, html_path, html);
     defer pg.deinit();
     const doc = pg.doc;
     var checks: usize = 0;
@@ -299,7 +344,7 @@ fn checkPage(gpa: std.mem.Allocator, io: std.Io, page: Page, ua: *lib.style.Styl
     }
 
     // The width this job checks.
-    const w_only = only_width orelse {
+    const w_only = job.width orelse {
         try issues.add("no layout references in {s}", .{ref_dir});
         return checks;
     };
@@ -332,10 +377,9 @@ fn checkPage(gpa: std.mem.Allocator, io: std.Io, page: Page, ua: *lib.style.Styl
         try compareLayout(w, ref, ours, issues);
 
         // --- Painting: our rendering with text hidden against the browser's.
-        const png_path = try std.fmt.allocPrintSentinel(arena, "{s}/w{d}-notext.png", .{ ref_dir, w }, 0);
-        if (harness.raster.Png.load(png_path)) |ref_png_const| {
-            var ref_png = ref_png_const;
-            defer ref_png.deinit();
+        var ref_images = harness.Images.init(gpa, io, ref_dir);
+        defer ref_images.deinit();
+        if (loadPng(&ref_images, try std.fmt.allocPrint(arena, "w{d}-notext.png", .{w}))) |ref_png| {
             checks += 1;
             const list = try lib.paint.build(layout_arena.allocator(), &result, fonts.backend());
             var canvas = try harness.raster.Canvas.init(gpa, @intCast(w), ref_png.height, lib.css.values.Color.white);
@@ -345,7 +389,7 @@ fn checkPage(gpa: std.mem.Allocator, io: std.Io, page: Page, ua: *lib.style.Styl
             try renderer.render(&canvas, list);
             var mask = try harness.raster.Canvas.init(gpa, @intCast(w), @max(canvas.height, ref_png.height), lib.css.values.Color.white);
             defer mask.deinit();
-            const d = harness.raster.comparePixels(&canvas, ref_png, pixel_tolerance, &mask);
+            const d = comparePixels(&canvas, ref_png, pixel_tolerance, &mask);
             const limit = @max(pixel_min_bad, d.total / 2000);
             if (canvas.height != ref_png.height) {
                 try issues.add("w{d}: painted height: ref {d} ours {d}", .{ w, ref_png.height, canvas.height });
@@ -353,20 +397,139 @@ fn checkPage(gpa: std.mem.Allocator, io: std.Io, page: Page, ua: *lib.style.Styl
             const out_path = try std.fmt.allocPrintSentinel(arena, "tests/out/{s}-{s}-w{d}.png", .{ page.group, page.name, w }, 0);
             if (d.bad <= limit) {
                 // Drop the comparison left by an earlier failing run.
-                std.Io.Dir.cwd().deleteFile(io, out_path) catch {};
+                std.Io.Dir.cwd().deleteFile(io, out_path) catch |e| if (e != error.FileNotFound) return e;
             } else {
-                std.Io.Dir.cwd().createDirPath(io, "tests/out") catch {};
-                harness.raster.writeComparison(gpa, &canvas, ref_png, &mask, out_path, io) catch {};
                 issues.pixel_count += 1;
                 try issues.add("w{d}: {d} pixels differ ({d:.2}%) in [{d},{d})-[{d},{d}); see {s}", .{ w, d.bad, @as(f64, @floatFromInt(d.bad)) * 100 / @as(f64, @floatFromInt(d.total)), d.x0, d.y0, d.x1, d.y1, out_path });
+                saveComparison(gpa, io, &canvas, ref_png, &mask, out_path) catch |e| {
+                    issues.pixel_count += 1;
+                    try issues.add("w{d}: cannot write {s}: {s}", .{ w, out_path, @errorName(e) });
+                };
             }
         }
     }
     return checks;
 }
 
+/// Writes the pixel comparison image (ours, the reference, the differences).
+fn saveComparison(gpa: std.mem.Allocator, io: std.Io, ours: *const Canvas, ref: Png, mask: *const Canvas, path: [:0]const u8) !void {
+    try std.Io.Dir.cwd().createDirPath(io, "tests/out");
+    try writeComparison(gpa, ours, ref, mask, path, io);
+}
+
+// ----------------------------------------------------------------------
+// Pixel comparison
+
+const Canvas = harness.raster.Canvas;
+
+/// An RGBA image loaded from a PNG file.
+const Png = struct {
+    width: u32,
+    height: u32,
+    pixels: []u8,
+};
+
+/// The PNG file `name` (in the folder of `images`), decoded to RGBA. Its
+/// pixels belong to `images`.
+fn loadPng(images: *harness.Images, name: []const u8) ?Png {
+    const img = images.get(name) orelse return null;
+    return .{ .width = img.width, .height = img.height, .pixels = img.pixels orelse return null };
+}
+
+const PixelDiff = struct {
+    bad: usize,
+    total: usize,
+    /// Bounding box of the differing pixels.
+    x0: u32 = 0,
+    y0: u32 = 0,
+    x1: u32 = 0,
+    y1: u32 = 0,
+};
+
+fn pixelAt(pixels: []const u8, width: u32, x: u32, y: u32) [3]i32 {
+    const i = (@as(usize, y) * width + x) * 4;
+    return .{ pixels[i], pixels[i + 1], pixels[i + 2] };
+}
+
+fn close(a: [3]i32, b: [3]i32, tol: i32) bool {
+    return @abs(a[0] - b[0]) <= tol and @abs(a[1] - b[1]) <= tol and @abs(a[2] - b[2]) <= tol;
+}
+
+/// Counts pixels that differ by more than `tol` per channel from every
+/// pixel in the 3x3 neighbourhood of the other image (both directions), so
+/// one-pixel anti-aliasing shifts don't count.
+fn comparePixels(ours: *const Canvas, ref: Png, tol: i32, mask: ?*Canvas) PixelDiff {
+    const w = @min(ours.width, ref.width);
+    const h = @min(ours.height, ref.height);
+    var d: PixelDiff = .{ .bad = 0, .total = @as(usize, w) * h, .x0 = w, .y0 = h };
+    var y: u32 = 0;
+    while (y < h) : (y += 1) {
+        var x: u32 = 0;
+        x_loop: while (x < w) : (x += 1) {
+            const o = pixelAt(ours.pixels, ours.width, x, y);
+            const r = pixelAt(ref.pixels, ref.width, x, y);
+            if (close(o, r, tol)) continue :x_loop;
+            var ok_o = false;
+            var ok_r = false;
+            var dy: i32 = -1;
+            while (dy <= 1) : (dy += 1) {
+                var dx: i32 = -1;
+                dx_loop: while (dx <= 1) : (dx += 1) {
+                    const nx = @as(i32, @intCast(x)) + dx;
+                    const ny = @as(i32, @intCast(y)) + dy;
+                    if (nx < 0 or ny < 0 or nx >= w or ny >= h) continue :dx_loop;
+                    if (close(o, pixelAt(ref.pixels, ref.width, @intCast(nx), @intCast(ny)), tol)) ok_o = true;
+                    if (close(r, pixelAt(ours.pixels, ours.width, @intCast(nx), @intCast(ny)), tol)) ok_r = true;
+                }
+            }
+            if (ok_o and ok_r) continue :x_loop;
+            d.bad += 1;
+            d.x0 = @min(d.x0, x);
+            d.y0 = @min(d.y0, y);
+            d.x1 = @max(d.x1, x + 1);
+            d.y1 = @max(d.y1, y + 1);
+            if (mask) |m| {
+                const i = (@as(usize, y) * m.width + x) * 4;
+                m.pixels[i] = 255;
+                m.pixels[i + 1] = 0;
+                m.pixels[i + 2] = 0;
+            }
+        }
+    }
+    if (ours.height != ref.height) {
+        // A height difference counts as differing rows.
+        const extra = @as(usize, w) * (@max(ours.height, ref.height) - h);
+        d.bad += extra;
+        d.total += extra;
+    }
+    return d;
+}
+
+/// Writes [reference | ours | differences] side by side.
+fn writeComparison(gpa: std.mem.Allocator, ours: *const Canvas, ref: Png, mask: *const Canvas, path: [:0]const u8, io: ?std.Io) !void {
+    const w = @max(ours.width, ref.width);
+    const h = @max(ours.height, ref.height);
+    const gap = 4;
+    var out = try Canvas.init(gpa, w * 3 + gap * 2, h, lib.css.values.Color.rgb(200, 200, 200));
+    defer out.deinit();
+    const copy = struct {
+        fn f(dst: *Canvas, src: []const u8, sw: u32, sh: u32, ox: u32) void {
+            var y: u32 = 0;
+            while (y < sh) : (y += 1) {
+                const si = @as(usize, y) * sw * 4;
+                const di = (@as(usize, y) * dst.width + ox) * 4;
+                @memcpy(dst.pixels[di .. di + sw * 4], src[si .. si + sw * 4]);
+            }
+        }
+    }.f;
+    copy(&out, ref.pixels, ref.width, ref.height, 0);
+    copy(&out, ours.pixels, ours.width, ours.height, w + gap);
+    copy(&out, mask.pixels, mask.width, mask.height, 2 * (w + gap));
+    try harness.raster.writePngIo(&out, path, io);
+}
+
 fn readRef(arena: std.mem.Allocator, io: std.Io, dir: []const u8, name: []const u8) ![]const u8 {
-    const path = try std.fs.path.join(arena, &.{ dir, name });
+    const path = try std.Io.Dir.path.join(arena, &.{ dir, name });
     return std.Io.Dir.cwd().readFileAlloc(io, path, arena, .limited(256 << 20));
 }
 
@@ -397,11 +560,6 @@ fn arr(v: ?std.json.Value) []std.json.Value {
         .array => |a| a.items,
         else => &.{},
     };
-}
-
-fn pxValue(s: []const u8) ?f64 {
-    if (!std.mem.endsWith(u8, s, "px")) return null;
-    return std.fmt.parseFloat(f64, s[0 .. s.len - 2]) catch null;
 }
 
 /// Compares two serialized values; numbers inside them match within a
@@ -475,10 +633,10 @@ fn compareStyles(arena: std.mem.Allocator, ref: std.json.Value, ours: std.json.V
         }
         const rrow = arr(rstyles[@intCast(arr(re)[1].integer)]);
         const orow = arr(ostyles[@intCast(arr(oe)[1].integer)]);
-        for (rprops, 0..) |rp, k| {
+        props: for (rprops, 0..) |rp, k| {
             const rv = str(rrow[k]);
             const ov = if (omap[k]) |j| str(orow[j]) else "<missing>";
-            if (valuesMatch(rv, ov)) continue;
+            if (valuesMatch(rv, ov)) continue :props;
             per_prop[k] += 1;
             // Show the first few mismatches of each property.
             if (per_prop[k] <= 2 and shown < 150) {
@@ -508,7 +666,7 @@ fn compareLayout(w: u32, ref: std.json.Value, ours: std.json.Value, issues: *Iss
     const oh = num(arr(ours.object.get("size"))[1]);
     if (!(@abs(rh - oh) < 1)) try issues.add("w{d}: document height: ref {d} ours {d}", .{ w, rh, oh });
     // Element path labels for messages.
-    var stack: [64][]const u8 = undefined;
+    var stack: [64][]const u8 = @splat("");
     for (rn, on, 0..) |r, o, i| {
         const depth: usize = @intFromFloat(num(r.object.get("d") orelse .{ .integer = 0 }));
         const is_elem = std.mem.eql(u8, str(r.object.get("k")), "e");

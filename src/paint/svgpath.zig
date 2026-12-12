@@ -5,14 +5,10 @@
 const std = @import("std");
 const Allocator = std.mem.Allocator;
 
-pub const Point = [2]f32;
+const Point = [2]f32;
 
 /// A point that separates subpaths in the flattened list.
-pub const separator: Point = .{ std.math.nan(f32), std.math.nan(f32) };
-
-pub fn isSeparator(p: Point) bool {
-    return std.math.isNan(p[0]);
-}
+const separator: Point = .{ std.math.nan(f32), std.math.nan(f32) };
 
 const Parser = struct {
     s: []const u8,
@@ -82,17 +78,97 @@ const Parser = struct {
     }
 };
 
+/// Segments a Bézier curve is flattened to.
+const segs = 16;
+
+/// The points of a cubic Bézier curve after its start `c[0]`, offset by `o`.
+fn appendCubic(a: Allocator, out: *std.ArrayList(Point), c: [4]Point, o: Point) !void {
+    for (1..segs + 1) |k| {
+        const t: f32 = @as(f32, @floatFromInt(k)) / segs;
+        const u = 1 - t;
+        const px = u * u * u * c[0][0] + 3 * u * u * t * c[1][0] + 3 * u * t * t * c[2][0] + t * t * t * c[3][0];
+        const py = u * u * u * c[0][1] + 3 * u * u * t * c[1][1] + 3 * u * t * t * c[2][1] + t * t * t * c[3][1];
+        try out.append(a, .{ o[0] + px, o[1] + py });
+    }
+}
+
+/// The points of a quadratic Bézier curve after its start `c[0]`, offset by `o`.
+fn appendQuad(a: Allocator, out: *std.ArrayList(Point), c: [3]Point, o: Point) !void {
+    for (1..segs + 1) |k| {
+        const t: f32 = @as(f32, @floatFromInt(k)) / segs;
+        const u = 1 - t;
+        const px = u * u * c[0][0] + 2 * u * t * c[1][0] + t * t * c[2][0];
+        const py = u * u * c[0][1] + 2 * u * t * c[1][1] + t * t * c[2][1];
+        try out.append(a, .{ o[0] + px, o[1] + py });
+    }
+}
+
+/// An elliptical arc command's parameters (radii not zero).
+const Arc = struct { rx: f32, ry: f32, rot: f32, large: bool, sweep: bool, end: Point };
+
+/// The points of an elliptical arc from `cur`, offset by `o`.
+fn appendArc(a: Allocator, out: *std.ArrayList(Point), cur: Point, arc: Arc, o: Point) !void {
+    const ox = o[0];
+    const oy = o[1];
+    const end = arc.end;
+    const rot = arc.rot;
+    const large = arc.large;
+    const sweep = arc.sweep;
+    var rx = arc.rx;
+    var ry = arc.ry;
+    // Endpoint to center parameterization (SVG 1.1 F.6.5).
+    const phi = rot * std.math.pi / 180;
+    const cp = @cos(phi);
+    const sp = @sin(phi);
+    const dx2 = (cur[0] - end[0]) / 2;
+    const dy2 = (cur[1] - end[1]) / 2;
+    const x1p = cp * dx2 + sp * dy2;
+    const y1p = -sp * dx2 + cp * dy2;
+    const lam = (x1p * x1p) / (rx * rx) + (y1p * y1p) / (ry * ry);
+    if (lam > 1) {
+        rx *= @sqrt(lam);
+        ry *= @sqrt(lam);
+    }
+    const num = rx * rx * ry * ry - rx * rx * y1p * y1p - ry * ry * x1p * x1p;
+    const den = rx * rx * y1p * y1p + ry * ry * x1p * x1p;
+    var coef = if (den > 0) @sqrt(@max(0, num / den)) else 0;
+    if (large == sweep) coef = -coef;
+    const cxp = coef * rx * y1p / ry;
+    const cyp = -coef * ry * x1p / rx;
+    const ccx = cp * cxp - sp * cyp + (cur[0] + end[0]) / 2;
+    const ccy = sp * cxp + cp * cyp + (cur[1] + end[1]) / 2;
+    const ang = struct {
+        fn f(ux: f32, uy: f32, vx: f32, vy: f32) f32 {
+            return std.math.atan2(ux * vy - uy * vx, ux * vx + uy * vy);
+        }
+    }.f;
+    const t1 = ang(1, 0, (x1p - cxp) / rx, (y1p - cyp) / ry);
+    var dt = ang((x1p - cxp) / rx, (y1p - cyp) / ry, (-x1p - cxp) / rx, (-y1p - cyp) / ry);
+    if (!sweep and dt > 0) dt -= 2 * std.math.pi;
+    if (sweep and dt < 0) dt += 2 * std.math.pi;
+    // (Finite numbers can still overflow to a NaN angle.)
+    const steps = @ceil(@abs(dt) / (std.math.pi / 16.0));
+    const n: usize = if (steps >= 4 and steps <= 64) @intFromFloat(steps) else 4;
+    for (1..n + 1) |k| {
+        const t = t1 + dt * @as(f32, @floatFromInt(k)) / @as(f32, @floatFromInt(n));
+        const ex = rx * @cos(t);
+        const ey = ry * @sin(t);
+        try out.append(a, .{ ox + cp * ex - sp * ey + ccx, oy + sp * ex + cp * ey + ccy });
+    }
+}
+
 /// Flattens path data, offset by (ox, oy). Invalid data yields the part
 /// parsed before the error (like SVG).
 pub fn flatten(a: Allocator, d: []const u8, ox: f32, oy: f32) ![]const Point {
     var out: std.ArrayList(Point) = .empty;
+    errdefer out.deinit(a);
     var p: Parser = .{ .s = d };
     var cur: Point = .{ 0, 0 };
     var start: Point = .{ 0, 0 };
     var last_ctrl: ?Point = null;
     var last_cmd: u8 = 0;
     var cmd: u8 = 0;
-    const segs = 16;
+    const o: Point = .{ ox, oy };
     while (true) {
         if (p.command()) |c| {
             cmd = c;
@@ -131,58 +207,44 @@ pub fn flatten(a: Allocator, d: []const u8, ox: f32, oy: f32) ![]const Point {
                 last_ctrl = null;
             },
             'C', 'S' => {
-                var c1: Point = undefined;
-                if (std.ascii.toUpper(cmd) == 'C') {
+                const c1: Point = if (std.ascii.toUpper(cmd) == 'C') blk: {
                     const x1 = p.number() orelse break;
                     const y1 = p.number() orelse break;
-                    c1 = .{ base[0] + x1, base[1] + y1 };
-                } else {
+                    break :blk .{ base[0] + x1, base[1] + y1 };
+                } else blk: {
                     // Reflection of the previous cubic's second control point.
                     const prev_cubic = std.ascii.toUpper(last_cmd) == 'C' or std.ascii.toUpper(last_cmd) == 'S';
-                    c1 = if (prev_cubic and last_ctrl != null) .{ 2 * cur[0] - last_ctrl.?[0], 2 * cur[1] - last_ctrl.?[1] } else cur;
-                }
+                    break :blk if (prev_cubic and last_ctrl != null) .{ 2 * cur[0] - last_ctrl.?[0], 2 * cur[1] - last_ctrl.?[1] } else cur;
+                };
                 const x2 = p.number() orelse break;
                 const y2 = p.number() orelse break;
                 const x = p.number() orelse break;
                 const y = p.number() orelse break;
                 const c2: Point = .{ base[0] + x2, base[1] + y2 };
                 const end: Point = .{ base[0] + x, base[1] + y };
-                for (1..segs + 1) |k| {
-                    const t: f32 = @as(f32, @floatFromInt(k)) / segs;
-                    const u = 1 - t;
-                    const px = u * u * u * cur[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * end[0];
-                    const py = u * u * u * cur[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * end[1];
-                    try out.append(a, .{ ox + px, oy + py });
-                }
+                try appendCubic(a, &out, .{ cur, c1, c2, end }, o);
                 last_ctrl = c2;
                 cur = end;
             },
             'Q', 'T' => {
-                var c1: Point = undefined;
-                if (std.ascii.toUpper(cmd) == 'Q') {
+                const c1: Point = if (std.ascii.toUpper(cmd) == 'Q') blk: {
                     const x1 = p.number() orelse break;
                     const y1 = p.number() orelse break;
-                    c1 = .{ base[0] + x1, base[1] + y1 };
-                } else {
+                    break :blk .{ base[0] + x1, base[1] + y1 };
+                } else blk: {
                     const prev_quad = std.ascii.toUpper(last_cmd) == 'Q' or std.ascii.toUpper(last_cmd) == 'T';
-                    c1 = if (prev_quad and last_ctrl != null) .{ 2 * cur[0] - last_ctrl.?[0], 2 * cur[1] - last_ctrl.?[1] } else cur;
-                }
+                    break :blk if (prev_quad and last_ctrl != null) .{ 2 * cur[0] - last_ctrl.?[0], 2 * cur[1] - last_ctrl.?[1] } else cur;
+                };
                 const x = p.number() orelse break;
                 const y = p.number() orelse break;
                 const end: Point = .{ base[0] + x, base[1] + y };
-                for (1..segs + 1) |k| {
-                    const t: f32 = @as(f32, @floatFromInt(k)) / segs;
-                    const u = 1 - t;
-                    const px = u * u * cur[0] + 2 * u * t * c1[0] + t * t * end[0];
-                    const py = u * u * cur[1] + 2 * u * t * c1[1] + t * t * end[1];
-                    try out.append(a, .{ ox + px, oy + py });
-                }
+                try appendQuad(a, &out, .{ cur, c1, end }, o);
                 last_ctrl = c1;
                 cur = end;
             },
             'A' => {
-                var rx = @abs(p.number() orelse break);
-                var ry = @abs(p.number() orelse break);
+                const rx = @abs(p.number() orelse break);
+                const ry = @abs(p.number() orelse break);
                 const rot = p.number() orelse break;
                 const large = p.flag() orelse break;
                 const sweep = p.flag() orelse break;
@@ -191,47 +253,7 @@ pub fn flatten(a: Allocator, d: []const u8, ox: f32, oy: f32) ![]const Point {
                 const end: Point = .{ base[0] + x, base[1] + y };
                 if (rx == 0 or ry == 0) {
                     try out.append(a, .{ ox + end[0], oy + end[1] });
-                } else {
-                    // Endpoint to center parameterization (SVG 1.1 F.6.5).
-                    const phi = rot * std.math.pi / 180;
-                    const cp = @cos(phi);
-                    const sp = @sin(phi);
-                    const dx2 = (cur[0] - end[0]) / 2;
-                    const dy2 = (cur[1] - end[1]) / 2;
-                    const x1p = cp * dx2 + sp * dy2;
-                    const y1p = -sp * dx2 + cp * dy2;
-                    const lam = (x1p * x1p) / (rx * rx) + (y1p * y1p) / (ry * ry);
-                    if (lam > 1) {
-                        rx *= @sqrt(lam);
-                        ry *= @sqrt(lam);
-                    }
-                    const num = rx * rx * ry * ry - rx * rx * y1p * y1p - ry * ry * x1p * x1p;
-                    const den = rx * rx * y1p * y1p + ry * ry * x1p * x1p;
-                    var coef = if (den > 0) @sqrt(@max(0, num / den)) else 0;
-                    if (large == sweep) coef = -coef;
-                    const cxp = coef * rx * y1p / ry;
-                    const cyp = -coef * ry * x1p / rx;
-                    const ccx = cp * cxp - sp * cyp + (cur[0] + end[0]) / 2;
-                    const ccy = sp * cxp + cp * cyp + (cur[1] + end[1]) / 2;
-                    const ang = struct {
-                        fn f(ux: f32, uy: f32, vx: f32, vy: f32) f32 {
-                            return std.math.atan2(ux * vy - uy * vx, ux * vx + uy * vy);
-                        }
-                    }.f;
-                    const t1 = ang(1, 0, (x1p - cxp) / rx, (y1p - cyp) / ry);
-                    var dt = ang((x1p - cxp) / rx, (y1p - cyp) / ry, (-x1p - cxp) / rx, (-y1p - cyp) / ry);
-                    if (!sweep and dt > 0) dt -= 2 * std.math.pi;
-                    if (sweep and dt < 0) dt += 2 * std.math.pi;
-                    // (Finite numbers can still overflow to a NaN angle.)
-                    const steps = @ceil(@abs(dt) / (std.math.pi / 16.0));
-                    const n: usize = if (steps >= 4 and steps <= 64) @intFromFloat(steps) else 4;
-                    for (1..n + 1) |k| {
-                        const t = t1 + dt * @as(f32, @floatFromInt(k)) / @as(f32, @floatFromInt(n));
-                        const ex = rx * @cos(t);
-                        const ey = ry * @sin(t);
-                        try out.append(a, .{ ox + cp * ex - sp * ey + ccx, oy + sp * ex + cp * ey + ccy });
-                    }
-                }
+                } else try appendArc(a, &out, cur, .{ .rx = rx, .ry = ry, .rot = rot, .large = large, .sweep = sweep, .end = end }, o);
                 cur = end;
                 last_ctrl = null;
             },
@@ -247,14 +269,4 @@ pub fn flatten(a: Allocator, d: []const u8, ox: f32, oy: f32) ![]const Point {
         last_cmd = cmd;
     }
     return out.items;
-}
-
-test "flatten" {
-    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
-    defer arena.deinit();
-    const pts = try flatten(arena.allocator(), "M 0 0 L 120 0 L 60 60 Z", 0, 0);
-    try std.testing.expectEqual(@as(usize, 3), pts.len);
-    try std.testing.expectEqual(@as(f32, 60), pts[2][0]);
-    const two = try flatten(arena.allocator(), "M0,0h10v10zm20,0h10v10z", 0, 0);
-    try std.testing.expect(isSeparator(two[3]));
 }

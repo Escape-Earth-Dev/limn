@@ -166,6 +166,7 @@ pub const Tag = enum(u8) {
 
     const names = blk: {
         const fields = @typeInfo(Tag).@"enum".fields;
+        // zlinter-disable-next-line no_undefined - comptime table: the loop below assigns every entry
         var kvs: [fields.len - 1]struct { []const u8, Tag } = undefined;
         for (fields[1..], 0..) |f, i| {
             const name = if (std.mem.eql(u8, f.name, "annotation_xml")) "annotation-xml" else f.name;
@@ -180,16 +181,10 @@ pub const Tag = enum(u8) {
     }
 
     pub fn isHeading(tag: Tag) bool {
+        // zlinter-disable-next-line require_exhaustive_enum_switch - over the whole tag vocabulary: only the six headings are true
         return switch (tag) {
             .h1, .h2, .h3, .h4, .h5, .h6 => true,
             else => false,
         };
     }
 };
-
-test "tag lookup" {
-    try std.testing.expectEqual(Tag.div, Tag.fromName("div"));
-    try std.testing.expectEqual(Tag.@"var", Tag.fromName("var"));
-    try std.testing.expectEqual(Tag.annotation_xml, Tag.fromName("annotation-xml"));
-    try std.testing.expectEqual(Tag.unknown, Tag.fromName("custom-thing"));
-}

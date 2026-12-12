@@ -2,6 +2,8 @@
 //! visible part with the harness renderer and shows it with OpenGL (1.1).
 //! Mouse wheel scrolls; resizing re-lays out; Escape closes.
 
+// zlinter-disable field_naming - Gl's fields are OpenGL entry point names (without "gl"), looked up by name
+
 const std = @import("std");
 const c = @import("glfw");
 const lib = @import("limn");
@@ -9,8 +11,6 @@ const Fonts = @import("fonts.zig").Fonts;
 const Images = @import("images.zig").Images;
 const raster = @import("raster.zig");
 const Page = @import("page.zig").Page;
-
-var scroll_delta: f64 = 0;
 
 /// OpenGL 1.1 entry points, loaded at run time through GLFW: the executable
 /// doesn't import opengl32.dll, whose loading costs every (headless)
@@ -35,6 +35,7 @@ const Gl = struct {
     ReadPixels: *const @TypeOf(c.glReadPixels),
 
     fn load() !Gl {
+        // zlinter-disable-next-line no_undefined - the loop below assigns every field before it is returned
         var gl: Gl = undefined;
         inline for (std.meta.fields(Gl)) |f| {
             const p = c.glfwGetProcAddress("gl" ++ f.name) orelse return error.MissingGlFunction;
@@ -44,8 +45,10 @@ const Gl = struct {
     }
 };
 
-fn onScroll(_: ?*c.GLFWwindow, _: f64, dy: f64) callconv(.c) void {
-    scroll_delta += dy;
+/// Adds wheel movement to the window's scroll delta (its user pointer).
+fn onScroll(window: ?*c.GLFWwindow, _: f64, dy: f64) callconv(.c) void {
+    const delta: *f64 = @ptrCast(@alignCast(c.glfwGetWindowUserPointer(window) orelse return));
+    delta.* += dy;
 }
 
 pub const Options = struct {
@@ -62,11 +65,13 @@ pub fn run(gpa: std.mem.Allocator, page: *Page, fonts: *Fonts, images: *Images, 
     defer c.glfwTerminate();
 
     var title_buf: [256]u8 = undefined;
-    const title_z = std.fmt.bufPrintZ(&title_buf, "limn - {s}", .{title}) catch "limn";
+    const title_z = std.fmt.bufPrintSentinel(&title_buf, "limn - {s}", .{title}, 0) catch "limn";
     const window = c.glfwCreateWindow(opts.width, opts.height, title_z.ptr, null, null) orelse return error.WindowCreationFailed;
     defer c.glfwDestroyWindow(window);
     c.glfwMakeContextCurrent(window);
     c.glfwSwapInterval(1);
+    var scroll_delta: f64 = 0;
+    c.glfwSetWindowUserPointer(window, &scroll_delta);
     _ = c.glfwSetScrollCallback(window, onScroll);
     const gl = try Gl.load();
 

@@ -29,7 +29,7 @@ pub const Page = struct {
             .ua = ua,
             .author = &.{},
             .sheets = &.{},
-            .base_dir = try gpa.dupe(u8, std.fs.path.dirname(path) orelse "."),
+            .base_dir = try gpa.dupe(u8, std.Io.Dir.path.dirname(path) orelse "."),
             .scratch = std.heap.ArenaAllocator.init(gpa),
         };
         p.author = try lib.style.documentStylesheets(gpa, p.doc, p.loader(), "");
@@ -58,7 +58,7 @@ pub const Page = struct {
     fn load(ptr: *anyopaque, url: []const u8) ?[]const u8 {
         const p: *Page = @ptrCast(@alignCast(ptr));
         if (lib.css.url.hasScheme(url)) return null;
-        const path = std.fs.path.join(p.gpa, &.{ p.base_dir, url }) catch return null;
+        const path = std.Io.Dir.path.join(p.gpa, &.{ p.base_dir, url }) catch return null;
         defer p.gpa.free(path);
         const data = std.Io.Dir.cwd().readFileAlloc(p.io, path, p.gpa, .limited(16 << 20)) catch return null;
         p.resources.append(p.gpa, data) catch {
@@ -69,7 +69,7 @@ pub const Page = struct {
     }
 
     pub fn computeStyles(p: *Page, width: f32, height: f32, text: ?lib.text.TextBackend) !lib.style.Styles {
-        return lib.style.computeDocumentWithContainers(p.gpa, p.scratch.allocator(), p.doc, p.sheets, .{ .viewport_width = width, .viewport_height = height, .text = text, .state = p.state(), .io = p.io }, text, null);
+        return lib.style.computeDocumentWithContainers(.{ .gpa = p.gpa, .scratch = p.scratch.allocator(), .doc = p.doc, .sheets = p.sheets, .text = text, .images = null }, .{ .viewport_width = width, .viewport_height = height, .text = text, .state = p.state(), .io = p.io });
     }
 
     /// Dynamic state requested by the page: elements with data-hover,

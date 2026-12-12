@@ -4,17 +4,16 @@
 const std = @import("std");
 const lib = @import("limn");
 const Node = lib.dom.Node;
-const v = lib.css.values;
-const ComputedStyle = lib.style.ComputedStyle;
 
 const W = *std.Io.Writer;
 
 /// The properties compared by the reference tests (getComputedStyle names);
 /// tools/capture.mjs reads the same list.
-pub const style_props_text = @embedFile("style-props.txt");
+const style_props_text = @embedFile("style-props.txt");
 
-pub fn styleProps(a: std.mem.Allocator) ![]const lib.css.properties.Id {
+fn styleProps(a: std.mem.Allocator) ![]const lib.css.properties.Id {
     var list: std.ArrayList(lib.css.properties.Id) = .empty;
+    errdefer list.deinit(a);
     var it = std.mem.tokenizeAny(u8, style_props_text, "\r\n");
     while (it.next()) |name| {
         const id = lib.css.properties.fromName(name) orelse return error.UnknownProperty;
@@ -61,8 +60,8 @@ fn resolvedFor(n: *Node, res: ?*const lib.layout.LayoutResult, st: *const lib.st
             else => .{ 3, 0, 1, 2 },
         };
         std.mem.swap(f32, &r.width, &r.height);
-        var m: [4]f32 = undefined;
-        var p: [4]f32 = undefined;
+        var m: [4]f32 = @splat(0);
+        var p: [4]f32 = @splat(0);
         for (0..4) |k| {
             m[map[k]] = r.margin[k];
             p[map[k]] = r.padding[k];
@@ -82,9 +81,12 @@ pub fn styles(w: W, gpa: std.mem.Allocator, doc: *lib.Document, st: *const lib.s
     const a = arena_state.allocator();
     const ids = try styleProps(a);
     var rows: std.ArrayList([]const u8) = .empty;
+    errdefer rows.deinit(a);
     var index: std.StringHashMapUnmanaged(usize) = .empty;
+    errdefer index.deinit(a);
     const Elem = struct { tag: []const u8, style: usize };
     var elements: std.ArrayList(Elem) = .empty;
+    errdefer elements.deinit(a);
     if (doc.documentElement()) |root| {
         var it: ?*Node = root;
         while (it) |n| : (it = n.nextInTree(root)) {

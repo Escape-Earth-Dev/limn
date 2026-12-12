@@ -13,7 +13,7 @@ pub const profile: Profile = .{
     .families = &families,
     .generic = genericFamily,
     .fallback_chain = &fallback_chain,
-    .script_fallback = scriptFallback,
+    .scriptFallback = scriptFallback,
 };
 
 /// Font families as DirectWrite groups them (weight/style/stretch family
@@ -25,9 +25,9 @@ const families = [_]Family{
     .{ .names = &.{"consolas"}, .faces = &.{ .{ .file = "consola.ttf" }, .{ .file = "consolab.ttf", .weight = 700 }, .{ .file = "consolai.ttf", .italic = true }, .{ .file = "consolaz.ttf", .weight = 700, .italic = true } } },
     .{ .names = &.{ "courier new", "courier" }, .faces = &.{ .{ .file = "cour.ttf" }, .{ .file = "courbd.ttf", .weight = 700 }, .{ .file = "couri.ttf", .italic = true }, .{ .file = "courbi.ttf", .weight = 700, .italic = true } } },
     .{ .names = &.{"segoe ui"}, .faces = &.{
-        .{ .file = "segoeuil.ttf", .weight = 300 },     .{ .file = "segoeuisl.ttf", .weight = 350 }, .{ .file = "segoeui.ttf" },
-        .{ .file = "seguisb.ttf", .weight = 600 },      .{ .file = "segoeuib.ttf", .weight = 700 },  .{ .file = "seguibl.ttf", .weight = 900 },
-        .{ .file = "seguili.ttf", .weight = 300, .italic = true }, .{ .file = "seguisli.ttf", .weight = 350, .italic = true }, .{ .file = "segoeuii.ttf", .italic = true },
+        .{ .file = "segoeuil.ttf", .weight = 300 },                 .{ .file = "segoeuisl.ttf", .weight = 350 },                .{ .file = "segoeui.ttf" },
+        .{ .file = "seguisb.ttf", .weight = 600 },                  .{ .file = "segoeuib.ttf", .weight = 700 },                 .{ .file = "seguibl.ttf", .weight = 900 },
+        .{ .file = "seguili.ttf", .weight = 300, .italic = true },  .{ .file = "seguisli.ttf", .weight = 350, .italic = true }, .{ .file = "segoeuii.ttf", .italic = true },
         .{ .file = "seguisbi.ttf", .weight = 600, .italic = true }, .{ .file = "segoeuiz.ttf", .weight = 700, .italic = true }, .{ .file = "seguibli.ttf", .weight = 900, .italic = true },
     } },
     .{ .names = &.{"segoe ui light"}, .faces = &.{ .{ .file = "segoeuil.ttf", .weight = 300 }, .{ .file = "seguili.ttf", .weight = 300, .italic = true } } },

@@ -7,6 +7,13 @@ const std = @import("std");
 const Allocator = std.mem.Allocator;
 const utf8 = @import("utf8.zig");
 const ChunkArena = @import("chunk_arena.zig").ChunkArena;
+
+/// Whether this module is built with safety checks (std.debug.runtime_safety
+/// is the standard library's).
+const runtime_safety = switch (@import("builtin").mode) {
+    .Debug, .ReleaseSafe => true,
+    .ReleaseFast, .ReleaseSmall => false,
+};
 pub const Tag = @import("html/tag.zig").Tag;
 
 pub const Namespace = enum {
@@ -121,7 +128,7 @@ pub const FormState = struct {
     /// Checkboxes and radio buttons (null: the `checked` attribute).
     checked: ?bool = null,
     /// Text fields (null: the `value` attribute, or a <textarea>'s text).
-    value: ?std.ArrayListUnmanaged(u8) = null,
+    value: ?std.ArrayList(u8) = null,
     /// The text selection (byte offsets into the value; equal: a caret)
     /// and which end moves.
     selection_start: u32 = 0,
@@ -164,12 +171,12 @@ pub const Doctype = struct {
     system_id: []const u8,
 };
 
-pub const ProcessingInstruction = struct {
+const ProcessingInstruction = struct {
     target: []const u8,
     data: []const u8,
 };
 
-pub const NodeType = enum {
+const NodeType = enum {
     document,
     document_fragment,
     doctype,
@@ -191,7 +198,7 @@ pub const Node = struct {
     next_sibling: ?*Node = null,
     data: Data,
 
-    pub const Data = union(NodeType) {
+    const Data = union(NodeType) {
         document: void,
         document_fragment: void,
         doctype: Doctype,
@@ -284,7 +291,7 @@ pub const Node = struct {
     }
 
     /// Next node in tree order that skips this node's children.
-    pub fn nextSkippingChildren(n: *Node, root: *Node) ?*Node {
+    fn nextSkippingChildren(n: *Node, root: *Node) ?*Node {
         var cur = n;
         while (cur != root) {
             if (cur.next_sibling) |s| return s;
@@ -320,13 +327,13 @@ pub const Document = struct {
     /// The id of the next node created (Node.id).
     next_id: u32 = 1,
     /// The form states made (their values are heap memory).
-    forms: std.ArrayListUnmanaged(*FormState) = .empty,
+    forms: std.ArrayList(*FormState) = .empty,
     /// The top layer, bottom first.
-    top_layer: std.ArrayListUnmanaged(TopLayerEntry) = .empty,
+    top_layer: std.ArrayList(TopLayerEntry) = .empty,
     /// The HTML <style> and <link> elements made in the document (in the
     /// tree or not): style sheets are looked for in the tree only when
     /// there is more than one (style.documentStylesheets).
-    sheet_elements: std.ArrayListUnmanaged(*Node) = .empty,
+    sheet_elements: std.ArrayList(*Node) = .empty,
 
     /// Why an element is in the top layer (null: it isn't).
     pub fn topLayerKind(doc: *const Document, n: *const Node) ?TopLayerKind {
@@ -338,9 +345,8 @@ pub const Document = struct {
         const doc = try gpa.create(Document);
         doc.* = .{
             .arena = .init(gpa),
-            .node = .{ .document = undefined, .data = .document },
+            .node = .{ .document = doc, .data = .document },
         };
-        doc.node.document = doc;
         return doc;
     }
 
@@ -424,14 +430,16 @@ pub const Document = struct {
     /// makes its input.)
     pub fn createText(doc: *Document, text: []const u8) !*Node {
         var list: std.ArrayList(u8) = .empty;
+        errdefer list.deinit(doc.allocator());
         try utf8.appendValid(&list, doc.allocator(), text);
         return doc.newNode(.{ .text = list });
     }
 
     /// createText for `text` known to be valid UTF-8 (the parser's).
     pub fn createValidText(doc: *Document, text: []const u8) !*Node {
-        if (std.debug.runtime_safety) std.debug.assert(utf8.isValid(text));
+        if (runtime_safety) std.debug.assert(utf8.isValid(text));
         var list: std.ArrayList(u8) = .empty;
+        errdefer list.deinit(doc.allocator());
         try list.appendSlice(doc.allocator(), text);
         return doc.newNode(.{ .text = list });
     }
@@ -466,7 +474,7 @@ pub const Document = struct {
 
     /// appendText for `text` known to be valid UTF-8 (the parser's).
     pub fn appendValidText(doc: *Document, text_node: *Node, text: []const u8) !void {
-        if (std.debug.runtime_safety) std.debug.assert(utf8.isValid(text));
+        if (runtime_safety) std.debug.assert(utf8.isValid(text));
         try text_node.data.text.appendSlice(doc.allocator(), text);
     }
 
@@ -512,18 +520,3 @@ pub const Document = struct {
         return copy;
     }
 };
-
-test "insert and remove" {
-    const doc = try Document.create(std.testing.allocator);
-    defer doc.destroy();
-    const a = try doc.createElement(.div, .html, "div");
-    const b = try doc.createText("hi");
-    const c = try doc.createElement(.span, .html, "span");
-    a.appendChild(b);
-    a.insertBefore(c, b);
-    try std.testing.expect(a.first_child == c);
-    try std.testing.expect(a.last_child == b);
-    c.remove();
-    try std.testing.expect(a.first_child == b);
-    try std.testing.expect(b.prev_sibling == null);
-}

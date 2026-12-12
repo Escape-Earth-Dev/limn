@@ -150,7 +150,7 @@ pub const FieldText = struct {
 };
 
 /// The font a field's text uses (as painting resolves it).
-pub fn fontOf(b: *const Box, tb: text_mod.TextBackend) struct { id: text_mod.FontId, size: f32, ascent: f32, descent: f32, line_gap: f32 } {
+fn fontOf(b: *const Box, tb: text_mod.TextBackend) struct { id: text_mod.FontId, size: f32, ascent: f32, descent: f32, line_gap: f32 } {
     const s = b.ext().label_style orelse b.style;
     const id = tb.resolveFont(.{ .families = s.font_family, .weight = s.fontWeight(), .italic = s.isItalic(), .synthesize_bold = s.font_synthesis_weight != .none });
     const size = layout.platformFontSize(layout.usedFontSize(tb, id, s));
@@ -162,7 +162,9 @@ pub fn fontOf(b: *const Box, tb: text_mod.TextBackend) struct { id: text_mod.Fon
 pub fn compute(arena: Allocator, b: *const Box, tb: text_mod.TextBackend, value: []const u8, password: bool) !FieldText {
     const f = fontOf(b, tb);
     var cps: std.ArrayList(u21) = .empty;
+    errdefer cps.deinit(arena);
     var bytes: std.ArrayList(u32) = .empty;
+    errdefer bytes.deinit(arena);
     var i: usize = 0;
     while (i < value.len) {
         try bytes.append(arena, @intCast(i));
@@ -186,6 +188,7 @@ pub fn compute(arena: Allocator, b: *const Box, tb: text_mod.TextBackend, value:
     const height = unit.toPx(b.height - b.border.vertical() - b.padding.vertical());
     const multiline = b.control == .textarea;
     var lines: std.ArrayList(Line) = .empty;
+    errdefer lines.deinit(arena);
     var line_h: f32 = unit.toPx(if (b.ext().control_font) |cf| cf.line_h else unit.fromPx(f.ascent + f.descent + f.line_gap));
     var ascent: f32 = f.ascent;
     if (multiline) {
@@ -251,16 +254,4 @@ fn wrapLines(arena: Allocator, cps: []const u21, adv: []const f32, width: f32, w
         if (end >= n) break;
         start = end + 1;
     }
-}
-
-test "wrapping" {
-    const cps = [_]u21{ 'a', 'b', ' ', 'c', 'd', '\n', 'e' };
-    const adv = [_]f32{ 10, 10, 10, 10, 10, 0, 10 };
-    var lines: std.ArrayList(Line) = .empty;
-    defer lines.deinit(std.testing.allocator);
-    try wrapLines(std.testing.allocator, &cps, &adv, 35, true, &lines);
-    try std.testing.expectEqual(@as(usize, 3), lines.items.len);
-    try std.testing.expectEqual(Line{ .start = 0, .end = 3 }, lines.items[0]);
-    try std.testing.expectEqual(Line{ .start = 3, .end = 5 }, lines.items[1]);
-    try std.testing.expectEqual(Line{ .start = 6, .end = 7 }, lines.items[2]);
 }

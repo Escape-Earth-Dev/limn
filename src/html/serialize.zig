@@ -62,17 +62,17 @@ fn dumpNode(w: *std.Io.Writer, n: *Node, depth: usize) !void {
                     return std.fmt.bufPrint(out, "{s}{s}", .{ prefix, a.name }) catch a.name;
                 }
                 fn lessThan(ctx: @This(), a: usize, b: usize) bool {
-                    var ba: [128]u8 = undefined;
-                    var bb: [128]u8 = undefined;
-                    return std.mem.lessThan(u8, displayName(ctx.attrs[a], &ba), displayName(ctx.attrs[b], &bb));
+                    var a_buf: [128]u8 = undefined;
+                    var b_buf: [128]u8 = undefined;
+                    return std.mem.lessThan(u8, displayName(ctx.attrs[a], &a_buf), displayName(ctx.attrs[b], &b_buf));
                 }
             };
             std.mem.sort(usize, buf[0..count], Ctx{ .attrs = e.attributes.items }, Ctx.lessThan);
             for (buf[0..count]) |i| {
                 const a = e.attributes.items[i];
-                var nb: [128]u8 = undefined;
+                var name_buf: [128]u8 = undefined;
                 try indent(w, depth + 1);
-                try w.print("{s}=\"{s}\"\n", .{ Ctx.displayName(a, &nb), a.value });
+                try w.print("{s}=\"{s}\"\n", .{ Ctx.displayName(a, &name_buf), a.value });
             }
             if (e.template_contents) |tc| {
                 try indent(w, depth + 1);

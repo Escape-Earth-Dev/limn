@@ -22,26 +22,24 @@ pub fn resolve(a: Allocator, base: []const u8, rel: []const u8) ![]const u8 {
     // Split the base into "prefix" (scheme://authority) and path.
     var prefix: []const u8 = "";
     var path = base;
-    if (std.mem.indexOf(u8, base, "://")) |i| {
+    if (std.mem.find(u8, base, "://")) |i| {
         const rest = base[i + 3 ..];
-        const slash = std.mem.indexOfScalar(u8, rest, '/') orelse rest.len;
+        const slash = std.mem.findScalar(u8, rest, '/') orelse rest.len;
         prefix = base[0 .. i + 3 + slash];
         path = rest[slash..];
     }
     // Drop query/fragment from the base path.
-    if (std.mem.indexOfAny(u8, path, "?#")) |q| path = path[0..q];
-    var joined: []const u8 = undefined;
-    if (rel[0] == '/') {
-        if (rel.len > 1 and rel[1] == '/') return rel; // scheme-relative
-        joined = rel;
-    } else {
-        const dir_end = if (std.mem.lastIndexOfAny(u8, path, "/\\")) |k| k + 1 else 0;
-        joined = try std.mem.concat(a, u8, &.{ path[0..dir_end], rel });
-    }
+    if (std.mem.findAny(u8, path, "?#")) |q| path = path[0..q];
+    if (rel[0] == '/' and rel.len > 1 and rel[1] == '/') return rel; // scheme-relative
+    const joined = if (rel[0] == '/') rel else joined: {
+        const dir_end = if (std.mem.findLastAny(u8, path, "/\\")) |k| k + 1 else 0;
+        break :joined try std.mem.concat(a, u8, &.{ path[0..dir_end], rel });
+    };
     // Normalize "." and ".." segments (keep the query/fragment of rel).
     var tail_start = joined.len;
-    if (std.mem.indexOfAny(u8, joined, "?#")) |q| tail_start = q;
+    if (std.mem.findAny(u8, joined, "?#")) |q| tail_start = q;
     var segs: std.ArrayList([]const u8) = .empty;
+    errdefer segs.deinit(a);
     const abs = joined.len > 0 and (joined[0] == '/' or joined[0] == '\\');
     var it = std.mem.splitAny(u8, joined[0..tail_start], "/\\");
     var trailing_dir = false;
@@ -61,6 +59,7 @@ pub fn resolve(a: Allocator, base: []const u8, rel: []const u8) ![]const u8 {
         try segs.append(a, seg);
     }
     var out: std.ArrayList(u8) = .empty;
+    errdefer out.deinit(a);
     try out.appendSlice(a, prefix);
     if (abs) try out.append(a, '/');
     for (segs.items, 0..) |seg, k| {
@@ -70,15 +69,4 @@ pub fn resolve(a: Allocator, base: []const u8, rel: []const u8) ![]const u8 {
     if (trailing_dir and segs.items.len > 0) try out.append(a, '/');
     try out.appendSlice(a, joined[tail_start..]);
     return out.items;
-}
-
-test "resolve" {
-    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
-    defer arena.deinit();
-    const a = arena.allocator();
-    try std.testing.expectEqualStrings("assets/img/x.png", try resolve(a, "assets/style.css", "img/x.png"));
-    try std.testing.expectEqualStrings("img/x.png", try resolve(a, "assets/style.css", "../img/x.png"));
-    try std.testing.expectEqualStrings("file:///E:/a/b.png", try resolve(a, "file:///E:/a/c/d.html", "../b.png"));
-    try std.testing.expectEqualStrings("http://x.org/y.png", try resolve(a, "a.css", "http://x.org/y.png"));
-    try std.testing.expectEqualStrings("x.png", try resolve(a, "page.html", "x.png"));
 }

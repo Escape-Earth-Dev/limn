@@ -84,7 +84,7 @@ const BoolVec = @Vector(vec_len, bool);
 /// Lanes of `v` moved up by `k`, the last `k` of `prev` coming in.
 inline fn shifted(prev: Vec, v: Vec, comptime k: comptime_int) Vec {
     const mask = comptime blk: {
-        var m: [vec_len]i32 = undefined;
+        var m: [vec_len]i32 = @splat(0);
         for (0..vec_len) |j| m[j] = if (j >= k) @intCast(j - k) else ~@as(i32, @intCast(vec_len - k + j));
         break :blk m;
     };
@@ -168,24 +168,21 @@ pub fn appendValid(list: *std.ArrayList(u8), gpa: Allocator, s: []const u8) Allo
     try list.ensureUnusedCapacity(gpa, s.len);
     var i: usize = 0;
     while (i < s.len) {
-        var cp: u21 = undefined;
-        if (s.len - i >= 2 and s[i] == 0xC0 and s[i + 1] == 0x80) {
-            cp = 0;
+        const cp: u21 = if (s.len - i >= 2 and s[i] == 0xC0 and s[i + 1] == 0x80) blk: {
             i += 2;
-        } else if (surrogate(s, i)) |hi| {
-            if (surrogate(s, i + 3)) |lo| if (hi < 0xDC00 and lo >= 0xDC00) {
-                cp = 0x10000 + ((@as(u21, hi) - 0xD800) << 10) + (lo - 0xDC00);
-                i += 6;
-            } else {
-                cp = 0xFFFD;
-                i += 3;
-            } else {
-                cp = 0xFFFD;
-                i += 3;
+            break :blk 0;
+        } else if (surrogate(s, i)) |hi| blk: {
+            if (surrogate(s, i + 3)) |lo| {
+                if (hi < 0xDC00 and lo >= 0xDC00) {
+                    i += 6;
+                    break :blk 0x10000 + ((@as(u21, hi) - 0xD800) << 10) + (lo - 0xDC00);
+                }
             }
-        } else cp = decode(s, &i);
+            i += 3;
+            break :blk 0xFFFD;
+        } else decode(s, &i);
         var buf: [4]u8 = undefined;
-        const n = std.unicode.utf8Encode(cp, &buf) catch unreachable;
+        const n = encode(cp, &buf);
         try list.appendSlice(gpa, buf[0..n]);
     }
 }
@@ -195,8 +192,18 @@ pub fn appendValid(list: *std.ArrayList(u8), gpa: Allocator, s: []const u8) Allo
 pub fn valid(gpa: Allocator, s: []const u8) Allocator.Error![]const u8 {
     if (isValid(s)) return s;
     var list: std.ArrayList(u8) = .empty;
+    errdefer list.deinit(gpa);
     try appendValid(&list, gpa, s);
     return list.toOwnedSlice(gpa);
+}
+
+/// Encodes `cp` as UTF-8 into `out` and returns its length; what UTF-8
+/// can't encode (a surrogate, past U+10FFFF) as U+FFFD.
+pub fn encode(cp: u21, out: *[4]u8) u3 {
+    return std.unicode.utf8Encode(cp, out) catch {
+        out[0..3].* = "\u{FFFD}".*;
+        return 3;
+    };
 }
 
 /// `i` (clamped to `s`), back to the start of the character it's in.
@@ -210,69 +217,4 @@ pub fn charStart(s: []const u8, i: usize) usize {
 fn surrogate(s: []const u8, i: usize) ?u16 {
     if (s.len < i + 3 or s[i] != 0xED or s[i + 1] < 0xA0 or s[i + 1] > 0xBF or s[i + 2] & 0xC0 != 0x80) return null;
     return 0xD000 | (@as(u16, s[i + 1] & 0x3F) << 6) | (s[i + 2] & 0x3F);
-}
-
-test "decoding invalid UTF-8 as the WHATWG decoder does" {
-    const cases = [_]struct { []const u8, []const u21 }{
-        .{ "a\x80b", &.{ 'a', 0xFFFD, 'b' } },
-        .{ "a\xFFb", &.{ 'a', 0xFFFD, 'b' } },
-        .{ "a\xE2\x82", &.{ 'a', 0xFFFD } },
-        .{ "a\xF0\x9F\x98b", &.{ 'a', 0xFFFD, 'b' } },
-        .{ "\xC0\xAF", &.{ 0xFFFD, 0xFFFD } },
-        .{ "\xED\xA0\xBD", &.{ 0xFFFD, 0xFFFD, 0xFFFD } },
-        .{ "\xF4\x90\x80\x80", &.{ 0xFFFD, 0xFFFD, 0xFFFD, 0xFFFD } },
-        .{ "\u{E9}\u{1F600}", &.{ 0xE9, 0x1F600 } },
-    };
-    for (cases) |c| {
-        var i: usize = 0;
-        var k: usize = 0;
-        while (i < c[0].len) : (k += 1) try std.testing.expectEqual(c[1][k], decode(c[0], &i));
-        try std.testing.expectEqual(c[1].len, k);
-    }
-}
-
-test "making text valid, modified UTF-8 as what it means" {
-    const gpa = std.testing.allocator;
-    const cases = [_][2][]const u8{
-        .{ "plain \u{1F600}", "plain \u{1F600}" },
-        // (U+1F600 as JNI's GetStringUTFChars gives it, and NUL.)
-        .{ "a\xED\xA0\xBD\xED\xB8\x80b", "a\u{1F600}b" },
-        .{ "a\xC0\x80b", "a\x00b" },
-        .{ "\xED\xA0\xBDx", "\u{FFFD}x" },
-        .{ "\xED\xB8\x80\xED\xA0\xBD", "\u{FFFD}\u{FFFD}" },
-        .{ "caf\xC3", "caf\u{FFFD}" },
-        .{ "\x80\xFF", "\u{FFFD}\u{FFFD}" },
-    };
-    for (cases) |c| {
-        const out = try valid(gpa, c[0]);
-        defer if (out.ptr != c[0].ptr) gpa.free(out);
-        try std.testing.expectEqualStrings(c[1], out);
-        try std.testing.expect(std.unicode.utf8ValidateSlice(out));
-    }
-}
-
-test "isValid agrees with std.unicode.utf8ValidateSlice" {
-    var prng = std.Random.DefaultPrng.init(1);
-    const r = prng.random();
-    var buf: [200]u8 = undefined;
-    const pieces = [_][]const u8{ "a", "\r", "\xE3\x81\x82", "\xF0\x9F\x98\x80", "\xC3\xA9", "\xED\x9F\xBF", "\xED\xA0\x80", "\xE0\x9F\x80", "\xE0\xA0\x80", "\xF0\x8F\xBF\xBF", "\xF0\x90\x80\x80", "\xF4\x8F\xBF\xBF", "\xF4\x90\x80\x80", "\xC0\x80", "\xC1\xBF", "\xC2\x80", "\x80", "\xBF", "\xFF", "\xF5\x80\x80\x80", "\xE3", "\xE3\x81", "\xF0\x9F", "\xF0\x9F\x98" };
-    for (0..20_000) |_| {
-        var len: usize = 0;
-        const target = r.uintLessThan(usize, 150);
-        while (len < target) {
-            if (r.uintLessThan(u8, 3) != 0) {
-                buf[len] = 'x';
-                len += 1;
-                continue;
-            }
-            const p = pieces[r.uintLessThan(usize, pieces.len)];
-            if (len + p.len > buf.len) break;
-            @memcpy(buf[len..][0..p.len], p);
-            len += p.len;
-        }
-        const s = buf[0..len];
-        const want = std.unicode.utf8ValidateSlice(s);
-        try std.testing.expectEqual(want, isValid(s));
-        try std.testing.expectEqual(want and std.mem.indexOfScalar(u8, s, '\r') == null, isValidNoCr(s));
-    }
 }

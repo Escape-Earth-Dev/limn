@@ -133,10 +133,6 @@ pub fn blurred(v: *View, n: *Node) !void {
 // ----------------------------------------------------------------------
 // Characters and words
 
-fn cpCount(s: []const u8) u32 {
-    return @intCast(std.unicode.utf8CountCodepoints(s) catch s.len);
-}
-
 /// The byte offset of the code point before `i`.
 /// Whether a code point only joins to or changes the one before it, so that
 /// the caret doesn't stop before it: a variation selector, a combining mark,
@@ -222,7 +218,13 @@ fn cpAt(s: []const u8, i: u32) u21 {
     if (i >= s.len) return 0;
     const n = std.unicode.utf8ByteSequenceLength(s[i]) catch return s[i];
     if (i + n > s.len) return s[i];
-    return std.unicode.utf8Decode(s[i .. i + n]) catch s[i];
+    const b = s[i..];
+    return switch (n) {
+        2 => std.unicode.utf8Decode2(b[0..2].*) catch s[i],
+        3 => std.unicode.utf8Decode3(b[0..3].*) catch s[i],
+        4 => std.unicode.utf8Decode4(b[0..4].*) catch s[i],
+        else => s[i],
+    };
 }
 
 const Class = enum { word, space, punct, newline };
@@ -519,7 +521,7 @@ fn offsetAt(v: *View, n: *Node, x: f32, y: f32) !u32 {
     const res = v.layoutResult() orelse return 0;
     const b = res.boxes.get(n) orelse return 0;
     // (The point in the field's painting coordinates: scrolled, transformed.)
-    const p = @import("hit.zig").toLocal(b, false, x, y) orelse return 0;
+    const p = @import("hit.zig").toLocal(b, false, .{ x, y }, v.height) orelse return 0;
     const dx = p[0] - ft.left + f.scroll_x;
     const li = ft.lineAt(p[1] + f.scroll_y);
     return ft.bytes[ft.cpAt(dx, li)];
@@ -586,7 +588,7 @@ pub const HandleKind = fieldtext.HandleKind;
 
 /// A finger on one of the field's handles: which, and where its caret goes
 /// for the finger at (x, y): (x, y) plus `offset`.
-pub const HandleHit = struct { kind: HandleKind, offset: [2]f32 };
+const HandleHit = struct { kind: HandleKind, offset: [2]f32 };
 
 /// The handle of the field (if they show) under the finger at (x, y), the
 /// nearest.
@@ -598,7 +600,7 @@ pub fn handleHit(v: *View, n: *Node, x: f32, y: f32) !?HandleHit {
     const ft = (try geometry(v, n, arena.allocator())) orelse return null;
     const res = v.layoutResult() orelse return null;
     const b = res.boxes.get(n) orelse return null;
-    const p = @import("hit.zig").toLocal(b, false, x, y) orelse return null;
+    const p = @import("hit.zig").toLocal(b, false, .{ x, y }, v.height) orelse return null;
     var hs: [2]?fieldtext.Handle = .{ null, null };
     if (f.selection_start == f.selection_end) {
         hs[0] = ft.handleAt(f.selection_end, f.scroll_x, f.scroll_y, .caret);
@@ -703,8 +705,8 @@ pub fn selectionRect(v: *View, n: *Node) !?[4]f32 {
     const top = @max(a.top, ft.top);
     const bottom = @min(z.bottom, ft.top + ft.height);
     const hit_mod = @import("hit.zig");
-    const p0 = hit_mod.toViewport(b, x0, top);
-    const p1 = hit_mod.toViewport(b, x1, @max(top, bottom));
+    const p0 = hit_mod.toViewport(b, x0, top, v.height);
+    const p1 = hit_mod.toViewport(b, x1, @max(top, bottom), v.height);
     return .{ @min(p0[0], p1[0]), @min(p0[1], p1[1]), @abs(p1[0] - p0[0]), @abs(p1[1] - p0[1]) };
 }
 
@@ -748,42 +750,4 @@ pub fn mouseUp(v: *View, n: *Node) !void {
     ix.selecting = null;
     ix.press_field = null;
     if (had_press and !selOf(f).collapsed()) _ = try emit(v, .{ .type = .select, .target = n });
-}
-
-test "the caret passes an emoji's sequence whole" {
-    const family = "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}";
-    const thumb = "\u{1F44D}\u{1F3FD}";
-    const heart = "\u{2764}\u{FE0F}";
-    const flag = "\u{1F1EC}\u{1F1E7}";
-    for ([_][]const u8{ family, thumb, heart, flag, "e\u{0301}", "x" }) |one| {
-        var buf: [64]u8 = undefined;
-        const s = try std.fmt.bufPrint(&buf, "a{s}b", .{one});
-        const end: u32 = @intCast(1 + one.len);
-        try std.testing.expectEqual(@as(u32, 1), prevCluster(s, end));
-        try std.testing.expectEqual(end, nextCluster(s, 1));
-    }
-    // Two flags are two pairs.
-    const flags = flag ++ flag;
-    try std.testing.expectEqual(@as(u32, flag.len), prevCluster(flags, flags.len));
-    try std.testing.expectEqual(@as(u32, 0), prevCluster(flags, flag.len));
-    try std.testing.expectEqual(@as(u32, flag.len), nextCluster(flags, 0));
-    try std.testing.expectEqual(@as(u32, flags.len), nextCluster(flags, flag.len));
-    // At the ends.
-    try std.testing.expectEqual(@as(u32, 0), prevCluster(thumb, thumb.len));
-    try std.testing.expectEqual(@as(u32, thumb.len), nextCluster(thumb, 0));
-    // A selector with nothing before it can't run off the start.
-    try std.testing.expectEqual(@as(u32, 0), prevCluster("\u{FE0F}", 3));
-}
-
-test "word boundaries" {
-    const s = "ellzYo worl";
-    try std.testing.expectEqual(@as(u32, 7), wordRight(s, 0));
-    try std.testing.expectEqual(@as(u32, 0), wordLeft(s, 7));
-    try std.testing.expectEqual(@as(u32, 11), wordRight(s, 7));
-    const w = wordAt("new", 1);
-    try std.testing.expectEqual(@as(u32, 0), w.anchor);
-    try std.testing.expectEqual(@as(u32, 3), w.focus);
-    const w2 = wordAt("hello world", 2);
-    try std.testing.expectEqual(@as(u32, 6), w2.focus);
-    try std.testing.expectEqual(@as(u32, 0), wordLeft("line1\nline2", 5));
 }

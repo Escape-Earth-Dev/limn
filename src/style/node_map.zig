@@ -12,12 +12,14 @@ const Node = dom.Node;
 const page_bits = 8;
 const page_len = 1 << page_bits;
 
+// house-rules: allow HR007 a generic type: the body is the struct declaration, whose methods are each short
 pub fn NodeMap(comptime V: type) type {
     return struct {
         const Self = @This();
 
         pub const Slot = struct {
             node: ?*Node = null,
+            // zlinter-disable-next-line no_undefined - read only while `node` is set, and put() sets both together
             value: V = undefined,
         };
         const Page = [page_len]Slot;
@@ -127,11 +129,11 @@ pub fn NodeMap(comptime V: type) type {
                 const np: ?*Page = if (p < new.pages.len) new.pages[p] else null;
                 const op: ?*Page = if (p < old.pages.len) old.pages[p] else null;
                 if (np == op) continue;
-                for (0..page_len) |i| {
+                slots: for (0..page_len) |i| {
                     const ns: Slot = if (np) |x| x[i] else .{};
                     const os: Slot = if (op) |x| x[i] else .{};
-                    if (ns.node == null and os.node == null) continue;
-                    if (ns.node != null and os.node != null and std.meta.eql(ns.value, os.value)) continue;
+                    if (ns.node == null and os.node == null) continue :slots;
+                    if (ns.node != null and os.node != null and std.meta.eql(ns.value, os.value)) continue :slots;
                     try out.append(a, (ns.node orelse os.node).?);
                 }
             }
@@ -139,7 +141,7 @@ pub fn NodeMap(comptime V: type) type {
 
         pub const Entry = struct { key_ptr: *const *Node, value_ptr: *V };
 
-        pub const Iterator = struct {
+        const Iterator = struct {
             pages: []*Page,
             i: usize = 0,
 
@@ -158,7 +160,7 @@ pub fn NodeMap(comptime V: type) type {
             return .{ .pages = m.pages };
         }
 
-        pub const ValueIterator = struct {
+        const ValueIterator = struct {
             inner: Iterator,
 
             pub fn next(it: *ValueIterator) ?*V {

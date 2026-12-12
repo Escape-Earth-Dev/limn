@@ -30,7 +30,7 @@ pub const Rendering = struct {
 };
 
 /// The tabindex attribute's value, when it is a valid integer.
-pub fn tabindexAttr(e: *const dom.Element) ?i32 {
+fn tabindexAttr(e: *const dom.Element) ?i32 {
     const s = e.getAttribute("tabindex") orelse return null;
     return std.fmt.parseInt(i32, std.mem.trim(u8, s, " \t\n\r\x0C"), 10) catch null;
 }
@@ -50,7 +50,7 @@ fn inert(n: *Node) bool {
 }
 
 /// The topmost modal dialog (null: none).
-pub fn topModal(doc: *dom.Document) ?*Node {
+fn topModal(doc: *dom.Document) ?*Node {
     var i = doc.top_layer.items.len;
     while (i > 0) {
         i -= 1;
@@ -71,9 +71,10 @@ pub fn isDetailsSummary(n: *Node) bool {
 }
 
 /// Focusable without a tabindex attribute.
-pub fn focusableByDefault(n: *Node) bool {
+fn focusableByDefault(n: *Node) bool {
     const e = n.asElement() orelse return false;
     if (e.namespace != .html) return false;
+    // zlinter-disable-next-line require_exhaustive_enum_switch - every other HTML tag is focusable only through contenteditable
     return switch (e.tag) {
         .a, .area => e.hasAttribute("href"),
         .button, .select, .textarea => !selector.isDisabledFormControl(n),
@@ -100,7 +101,7 @@ pub fn isFocusable(n: *Node, r: Rendering) bool {
 
 /// The element's tab index: its tabindex attribute, else 0 for elements
 /// focusable by default and -1 for others.
-pub fn tabIndex(n: *Node) i32 {
+fn tabIndex(n: *Node) i32 {
     const e = n.asElement() orelse return -1;
     if (tabindexAttr(e)) |t| return t;
     return if (focusableByDefault(n)) 0 else -1;
@@ -142,12 +143,11 @@ pub fn next(doc: *dom.Document, r: Rendering, from: ?*Node, forward: bool) ?*Nod
     const items = order.items;
     // Where `from` is in the order (as a candidate, or as a starting point
     // that sorts like tabindex 0 at its place in the document).
+    const fnode = from orelse return if (forward) items[0].node else items[items.len - 1].node;
     const key: Item = blk: {
-        const fnode = from orelse break :blk .{ .node = undefined, .tab = 0, .pos = 0 };
         for (items) |c| if (c.node == fnode) break :blk c;
-        break :blk .{ .node = undefined, .tab = if (fnode.isElement() and tabIndex(fnode) > 0) tabIndex(fnode) else 0, .pos = from_pos orelse 0 };
+        break :blk .{ .node = fnode, .tab = if (fnode.isElement() and tabIndex(fnode) > 0) tabIndex(fnode) else 0, .pos = from_pos orelse 0 };
     };
-    if (from == null) return if (forward) items[0].node else items[items.len - 1].node;
     if (forward) {
         for (items) |c| if (Item.lt({}, key, c)) return c.node;
         return items[0].node;

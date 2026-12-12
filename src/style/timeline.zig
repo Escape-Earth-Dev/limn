@@ -41,11 +41,11 @@ pub const Anim = struct {
 
 /// Which box of an element an animation or transition is on: the element
 /// itself, or a pseudo-element (cascade.pseudoKey()).
-pub const Pseudo = u8;
+const Pseudo = u8;
 pub const element: Pseudo = 0;
 
 /// A property transitioning from one computed value to another.
-pub const Transition = struct {
+const Transition = struct {
     id: Id,
     pseudo: Pseudo = element,
     start: f64,
@@ -62,6 +62,7 @@ fn animatable(comptime id: Id) bool {
     const name = @tagName(id);
     if (std.mem.startsWith(u8, name, "animation_") or std.mem.startsWith(u8, name, "transition_")) return false;
     if (!@hasField(ComputedStyle, name) and !computed.isRare(name)) return false;
+    // zlinter-disable-next-line require_exhaustive_enum_switch - every other property is animatable
     return switch (id) {
         .display, .will_change, .direction, .unicode_bidi, .writing_mode, .content, .color_scheme, .font_size => false,
         else => true,
@@ -71,8 +72,8 @@ fn animatable(comptime id: Id) bool {
 pub const Timeline = struct {
     gpa: Allocator,
     now: f64 = 0,
-    anims: std.AutoHashMapUnmanaged(*Node, std.ArrayListUnmanaged(Anim)) = .empty,
-    transitions: std.AutoHashMapUnmanaged(*Node, std.ArrayListUnmanaged(Transition)) = .empty,
+    anims: std.AutoHashMapUnmanaged(*Node, std.ArrayList(Anim)) = .empty,
+    transitions: std.AutoHashMapUnmanaged(*Node, std.ArrayList(Transition)) = .empty,
     /// Transition values (reset when nothing transitions; compacted when
     /// it has grown while transitions overlap: compactValues).
     values: std.heap.ArenaAllocator,
@@ -216,11 +217,13 @@ pub const Timeline = struct {
     pub fn nextWake(t: *const Timeline) ?f64 {
         var next: ?f64 = null;
         var it = t.anims.valueIterator();
-        while (it.next()) |l| for (l.items) |a| {
-            if (a.hold != null or a.done) continue;
-            const at = a.start + a.delay;
-            if (at > t.now and (next == null or at < next.?)) next = at;
-        };
+        while (it.next()) |l| {
+            anims: for (l.items) |a| {
+                if (a.hold != null or a.done) continue :anims;
+                const at = a.start + a.delay;
+                if (at > t.now and (next == null or at < next.?)) next = at;
+            }
+        }
         return next;
     }
 
@@ -312,7 +315,7 @@ pub const Timeline = struct {
         const gop = try t.anims.getOrPut(t.gpa, n);
         if (!gop.found_existing) gop.value_ptr.* = .empty;
         const list = gop.value_ptr;
-        var keep: std.ArrayListUnmanaged(Anim) = .empty;
+        var keep: std.ArrayList(Anim) = .empty;
         errdefer keep.deinit(t.gpa);
         try t.syncStyle(list.items, &keep, styles.get(n).?, element);
         const ps = styles.pseudoOf(n);
@@ -325,7 +328,7 @@ pub const Timeline = struct {
 
     /// The animations of one style (an element's or a pseudo-element's),
     /// kept from `old` or starting now.
-    fn syncStyle(t: *Timeline, old: []const Anim, keep: *std.ArrayListUnmanaged(Anim), s: *const ComputedStyle, pseudo: Pseudo) !void {
+    fn syncStyle(t: *Timeline, old: []const Anim, keep: *std.ArrayList(Anim), s: *const ComputedStyle, pseudo: Pseudo) !void {
         for (s.rare.animation_name, 0..) |nm, i| {
             const name = nm orelse continue;
             const paused = s.rare.animation_play_state[i % s.rare.animation_play_state.len] == .paused;
@@ -387,7 +390,7 @@ pub const Timeline = struct {
                 tp.* = try deepCopy(T, @as(*const T, @ptrCast(@alignCast(tr.to))).*, a);
                 tr.from = @ptrCast(fp);
                 tr.to = @ptrCast(tp);
-            } else unreachable,
+            },
         };
         t.values.deinit();
         t.values = fresh;
@@ -427,7 +430,7 @@ pub const Timeline = struct {
             if (changed) {
                 if (timing(new, id)) |tm| {
                     const from_v: T = if (running) |tr| try animate.interp(T, @as(*const T, @ptrCast(@alignCast(tr.from))).*, @as(*const T, @ptrCast(@alignCast(tr.to))).*, progressOf(tr, t.now), t.values.allocator()) else before;
-                    try t.put(n, pseudo, id, T, from_v, after, tm);
+                    try t.put(n, pseudo, id, .{ from_v, after }, tm);
                     started = true;
                 } else if (running != null) t.remove(n, pseudo, id);
             }
@@ -481,13 +484,15 @@ pub const Timeline = struct {
         }
     }
 
-    fn put(t: *Timeline, n: *Node, pseudo: Pseudo, comptime id: Id, comptime T: type, from: T, to: T, tm: Timing) !void {
+    /// Starts a transition of property `id` between `ends` (from, to).
+    fn put(t: *Timeline, n: *Node, pseudo: Pseudo, comptime id: Id, ends: [2]computed.FieldType(@tagName(id)), tm: Timing) !void {
+        const T = computed.FieldType(@tagName(id));
         t.remove(n, pseudo, id);
         const a = t.values.allocator();
         const fp = try a.create(T);
-        fp.* = try deepCopy(T, from, a);
+        fp.* = try deepCopy(T, ends[0], a);
         const tp = try a.create(T);
-        tp.* = try deepCopy(T, to, a);
+        tp.* = try deepCopy(T, ends[1], a);
         const gop = try t.transitions.getOrPut(t.gpa, n);
         if (!gop.found_existing) gop.value_ptr.* = .empty;
         try gop.value_ptr.append(t.gpa, .{ .id = id, .pseudo = pseudo, .start = t.now + tm.delay, .dur = tm.dur, .easing = tm.easing, .from = @ptrCast(fp), .to = @ptrCast(tp) });
@@ -496,7 +501,7 @@ pub const Timeline = struct {
 
 /// A copy of a computed value whose slices and pointers are copied too
 /// (transition values outlive the styles they came from).
-pub fn deepCopy(comptime T: type, val: T, a: Allocator) Allocator.Error!T {
+fn deepCopy(comptime T: type, val: T, a: Allocator) Allocator.Error!T {
     switch (@typeInfo(T)) {
         .pointer => |p| switch (p.size) {
             .slice => {
@@ -511,17 +516,17 @@ pub fn deepCopy(comptime T: type, val: T, a: Allocator) Allocator.Error!T {
                 o.* = try deepCopy(p.child, val.*, a);
                 return o;
             },
-            else => return val,
+            .many, .c => return val,
         },
         .optional => |o| return if (val) |x| try deepCopy(o.child, x, a) else null,
         .array => |arr| {
-            var out: T = undefined;
+            var out: T = val;
             for (val, 0..) |x, i| out[i] = try deepCopy(arr.child, x, a);
             return out;
         },
         .@"struct" => |s| {
             if (s.layout == .@"packed") return val;
-            var out: T = undefined;
+            var out: T = val;
             inline for (s.fields) |f| @field(out, f.name) = try deepCopy(f.type, @field(val, f.name), a);
             return out;
         },

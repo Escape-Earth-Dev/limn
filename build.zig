@@ -20,6 +20,10 @@ pub fn build(b: *std.Build) void {
     const with_harness = b.option(bool, "harness", "Configure the test harness, reference tests and C interface (default: true)") orelse true;
     if (!with_harness) return;
 
+    // The lint gates (docs/linting.md): zig fmt, zlinter and tools/house_rules/.
+    const rules_tests = houseRulesTests(b);
+    addLintStep(b, rules_tests);
+
     // --- Test harness: Windows fonts, images (stb_image), PNG output and an
     // interactive GLFW viewer. Not part of the library.
     const stb = b.addTranslateC(.{
@@ -163,15 +167,127 @@ pub fn build(b: *std.Build) void {
     run_smoke.setCwd(b.path("."));
     b.step("capi-test", "Run the C interface smoke test").dependOn(&run_smoke.step);
 
-    const mod_tests = b.addTest(.{ .root_module = mod });
-    const text_tests = b.addTest(.{ .root_module = text_mod });
+    // Unit tests live in tests/ and use only the modules' public API.
+    const harness_unit = b.createModule(.{
+        .root_source_file = b.path("harness/harness.zig"),
+        .target = target,
+        .optimize = optimize,
+        .link_libc = true,
+        .imports = &.{
+            .{ .name = "limn", .module = mod },
+            .{ .name = "limn_text", .module = text_mod },
+            .{ .name = "stb", .module = stb.createModule() },
+        },
+    });
+    harness_unit.addCSourceFile(.{ .file = b.path("harness/stb_impl.c"), .flags = &.{"-O2"} });
+    harness_unit.addIncludePath(stb_dep.path(""));
+    const unit_tests = b.addTest(.{ .root_module = b.createModule(.{
+        .root_source_file = b.path("tests/root.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{
+            .{ .name = "limn", .module = mod },
+            .{ .name = "limn_text", .module = text_mod },
+            .{ .name = "harness", .module = harness_unit },
+        },
+    }) });
     const unit_step = b.step("unit", "Run the unit tests alone");
-    unit_step.dependOn(&b.addRunArtifact(mod_tests).step);
-    unit_step.dependOn(&b.addRunArtifact(text_tests).step);
+    unit_step.dependOn(&b.addRunArtifact(unit_tests).step);
+    unit_step.dependOn(rules_tests);
     const test_step = b.step("test", "Run unit tests and reference tests");
-    test_step.dependOn(&b.addRunArtifact(mod_tests).step);
-    test_step.dependOn(&b.addRunArtifact(text_tests).step);
+    test_step.dependOn(&b.addRunArtifact(unit_tests).step);
+    test_step.dependOn(rules_tests);
     test_step.dependOn(&run_reftest.step);
+}
+
+/// The folders the lint gates check. tools/ holds Node scripts besides tools/house_rules/.
+const lint_roots = [_][]const u8{ "src", "text", "capi", "harness", "tools", "tests" };
+
+fn houseRules(b: *std.Build) *std.Build.Module {
+    return b.createModule(.{ .root_source_file = b.path("tools/house_rules/rules.zig"), .target = b.graph.host, .optimize = .ReleaseSafe });
+}
+
+fn houseRulesTests(b: *std.Build) *std.Build.Step {
+    const mod = b.createModule(.{
+        .root_source_file = b.path("tests/tools/house_rules_test.zig"),
+        .target = b.graph.host,
+        .optimize = .ReleaseSafe,
+        .imports = &.{.{ .name = "house_rules", .module = houseRules(b) }},
+    });
+    return &b.addRunArtifact(b.addTest(.{ .root_module = mod })).step;
+}
+
+/// docs/linting.md gives the reasoning behind every rule. The rules are Bionic's.
+fn addLintStep(b: *std.Build, rules_tests: *std.Build.Step) void {
+    const lint = b.step("lint", "Run every lint gate (fmt, zlinter, house_rules)");
+
+    const fmt = b.addFmt(.{ .paths = &([_][]const u8{"build.zig"} ++ lint_roots), .check = true });
+    lint.dependOn(&fmt.step);
+
+    const rules_exe = b.addExecutable(.{
+        .name = "house_rules",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/house_rules/main.zig"),
+            .target = b.graph.host,
+            .optimize = .ReleaseSafe,
+            .imports = &.{.{ .name = "house_rules", .module = houseRules(b) }},
+        }),
+    });
+    lint.dependOn(rules_tests);
+    const rules_run = b.addRunArtifact(rules_exe);
+    rules_run.addArgs(&lint_roots);
+    rules_run.setCwd(b.path("."));
+    rules_run.has_side_effects = true;
+    lint.dependOn(&rules_run.step);
+
+    // zlinter is lazy: applications depending on Limn never fetch it.
+    var builder = (b.lazyImport(@This(), "zlinter") orelse return).builder(b, .{});
+    builder.addPaths(.{ .include = &.{ b.path("src/"), b.path("text/"), b.path("capi/"), b.path("harness/"), b.path("tools/"), b.path("tests/"), b.path("build.zig") } });
+
+    builder.addRule(.{ .builtin = .no_swallow_error }, .{
+        .detect_catch_unreachable = .@"error",
+        .detect_empty_catch = .@"error",
+        .detect_empty_else = .@"error",
+        .detect_else_unreachable = .@"error",
+    });
+    builder.addRule(.{ .builtin = .no_orelse_unreachable }, .{ .severity = .@"error" });
+    builder.addRule(.{ .builtin = .no_panic }, .{ .severity = .@"error" });
+    builder.addRule(.{ .builtin = .no_empty_block }, .{
+        .if_block = .@"error",
+        .for_block = .@"error",
+        .while_block = .@"error",
+        .catch_block = .@"error",
+        .defer_block = .@"error",
+        .errdefer_block = .@"error",
+        .fn_decl_block = .@"error",
+    });
+    builder.addRule(.{ .builtin = .no_literal_only_bool_expression }, .{ .severity = .@"error" });
+
+    builder.addRule(.{ .builtin = .no_comment_out_code }, .{ .severity = .@"error" });
+    builder.addRule(.{ .builtin = .no_unused }, .{ .container_declaration = .@"error" });
+    builder.addRule(.{ .builtin = .no_deprecated }, .{ .severity = .@"error" });
+
+    builder.addRule(.{ .builtin = .no_undefined }, .{ .severity = .@"error" });
+    builder.addRule(.{ .builtin = .no_hidden_allocations }, .{ .severity = .@"error" });
+    builder.addRule(.{ .builtin = .no_global_vars }, .{ .severity = .@"error" });
+    builder.addRule(.{ .builtin = .require_errdefer_dealloc }, .{ .severity = .@"error" });
+
+    builder.addRule(.{ .builtin = .max_positional_args }, .{ .severity = .@"error", .max = 6 });
+    builder.addRule(.{ .builtin = .require_exhaustive_enum_switch }, .{ .severity = .@"error" });
+    builder.addRule(.{ .builtin = .require_labeled_continue }, .{ .severity = .@"error" });
+    builder.addRule(.{ .builtin = .switch_case_ordering }, .{ .else_is_last = .@"error" });
+    // Minimum name lengths are off: `w`, `fs`, `i`, `x` are idiomatic Zig.
+    builder.addRule(.{ .builtin = .function_naming }, .{});
+    builder.addRule(.{ .builtin = .field_naming }, .{
+        .error_field_min_len = .{ .len = 0, .severity = .off },
+        .enum_field_min_len = .{ .len = 0, .severity = .off },
+        .struct_field_min_len = .{ .len = 0, .severity = .off },
+        .union_field_min_len = .{ .len = 0, .severity = .off },
+    });
+    builder.addRule(.{ .builtin = .declaration_naming }, .{ .decl_name_min_len = .{ .len = 0, .severity = .off } });
+    builder.addRule(.{ .builtin = .file_naming }, .{});
+
+    lint.dependOn(builder.build());
 }
 
 /// The limn_text module: the font engine, with stb_truetype compiled in
@@ -207,7 +323,6 @@ fn buildGlfw(
     optimize: std.builtin.OptimizeMode,
     upstream: *std.Build.Dependency,
 ) *std.Build.Step.Compile {
-
     const lib = b.addLibrary(.{
         .name = "glfw",
         .linkage = .static,
@@ -223,32 +338,30 @@ fn buildGlfw(
     m.addCSourceFiles(.{
         .root = upstream.path("src"),
         .files = &.{
-            "context.c",        "init.c",         "input.c",
-            "monitor.c",        "platform.c",     "vulkan.c",
-            "window.c",         "egl_context.c",  "osmesa_context.c",
-            "null_init.c",      "null_monitor.c", "null_window.c",
+            "context.c",       "init.c",         "input.c",
+            "monitor.c",       "platform.c",     "vulkan.c",
+            "window.c",        "egl_context.c",  "osmesa_context.c",
+            "null_init.c",     "null_monitor.c", "null_window.c",
             "null_joystick.c",
         },
     });
 
-    switch (target.result.os.tag) {
-        .windows => {
-            m.addCMacro("_GLFW_WIN32", "1");
-            m.addCSourceFiles(.{
-                .root = upstream.path("src"),
-                .files = &.{
-                    "win32_module.c",  "win32_time.c",    "win32_thread.c",
-                    "win32_init.c",    "win32_joystick.c", "win32_monitor.c",
-                    "win32_window.c",  "wgl_context.c",
-                },
-            });
-            m.linkSystemLibrary("gdi32", .{});
-            m.linkSystemLibrary("user32", .{});
-            m.linkSystemLibrary("shell32", .{});
-            // opengl32.dll is loaded at run time (by GLFW and the viewer).
-        },
-        else => @panic("GLFW build is currently only configured for Windows"),
+    if (target.result.os.tag != .windows) {
+        std.process.fatal("the harness's GLFW build is only configured for Windows (target: {t})", .{target.result.os.tag});
     }
+    m.addCMacro("_GLFW_WIN32", "1");
+    m.addCSourceFiles(.{
+        .root = upstream.path("src"),
+        .files = &.{
+            "win32_module.c", "win32_time.c",     "win32_thread.c",
+            "win32_init.c",   "win32_joystick.c", "win32_monitor.c",
+            "win32_window.c", "wgl_context.c",
+        },
+    });
+    m.linkSystemLibrary("gdi32", .{});
+    m.linkSystemLibrary("user32", .{});
+    m.linkSystemLibrary("shell32", .{});
+    // opengl32.dll is loaded at run time (by GLFW and the viewer).
 
     return lib;
 }

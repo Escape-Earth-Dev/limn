@@ -26,7 +26,7 @@ fn isRoot(b: *const Box) bool {
 
 /// The overflow the viewport uses: the root element's, or the body's when
 /// the root's is visible.
-pub fn viewportOverflow(root: *const Box, axis: Axis) v.Overflow {
+fn viewportOverflow(root: *const Box, axis: Axis) v.Overflow {
     const pick = struct {
         fn f(s: anytype, a: Axis) v.Overflow {
             return if (a == .x) s.overflow_x else s.overflow_y;
@@ -41,7 +41,7 @@ pub fn viewportOverflow(root: *const Box, axis: Axis) v.Overflow {
 
 /// Whether the user can scroll the box (or the viewport, for the root box)
 /// along an axis.
-pub fn userScrollable(b: *const Box, axis: Axis) bool {
+fn userScrollable(b: *const Box, axis: Axis) bool {
     if (isRoot(b)) {
         const o = viewportOverflow(b, axis);
         return o != .hidden and o != .clip;
@@ -51,13 +51,13 @@ pub fn userScrollable(b: *const Box, axis: Axis) bool {
 }
 
 /// The scrollport's size (the padding box; the viewport for the root).
-pub fn clientSize(res: *const layout.LayoutResult, b: *const Box) [2]f32 {
+fn clientSize(res: *const layout.LayoutResult, b: *const Box) [2]f32 {
     if (isRoot(b)) return .{ res.viewport.width, res.viewport.height };
     return .{ unit.toPx(b.width - b.border.horizontal()), unit.toPx(b.height - b.border.vertical()) };
 }
 
 /// The size of what scrolls (scrollWidth / scrollHeight).
-pub fn scrollSize(res: *const layout.LayoutResult, b: *const Box) [2]f32 {
+fn scrollSize(res: *const layout.LayoutResult, b: *const Box) [2]f32 {
     if (isRoot(b)) return .{ unit.toPx(res.document_width), unit.toPx(res.document_height) };
     // (A new layout is a new result: nothing here outlives what it's of.)
     const known = &@constCast(res).scroll_sizes;

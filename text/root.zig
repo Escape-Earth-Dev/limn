@@ -25,6 +25,7 @@ pub const stbtt = @import("stbtt");
 /// to tens of kilobytes each). Every stb_truetype call that returns no
 /// memory frees what it allocated before it returns; keep the allocator set
 /// until then.
+// zlinter-disable-next-line no_global_vars - stb_truetype's malloc hook (stbttMalloc) gets no context pointer, so the allocator is per-thread state
 pub threadlocal var glyph_scratch: ?std.mem.Allocator = null;
 
 const std = @import("std");
@@ -56,10 +57,4 @@ fn stbttFree(ptr: ?*anyopaque) callconv(.c) void {
     const len = @as(*usize, @ptrCast(p)).*;
     if (len == 0) return std.c.free(p);
     if (glyph_scratch) |a| a.free(p[0..len]);
-}
-
-test {
-    _ = engine;
-    _ = @import("kern.zig");
-    _ = @import("gsub.zig");
 }

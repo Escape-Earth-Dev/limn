@@ -6,7 +6,7 @@ const std = @import("std");
 const Allocator = std.mem.Allocator;
 const v = @import("../css/values.zig");
 
-pub const Instance = struct {
+const Instance = struct {
     name: []const u8,
     value: i64,
     /// Tree depth of the sibling level the counter was created at (its
@@ -53,6 +53,7 @@ pub const Counters = struct {
     /// Values of all instances named `name`, outermost first.
     pub fn all(c: *Counters, a: Allocator, name: []const u8) ![]i64 {
         var out: std.ArrayList(i64) = .empty;
+        errdefer out.deinit(a);
         for (c.list.items) |inst| {
             if (std.mem.eql(u8, inst.name, name)) try out.append(a, inst.value);
         }
@@ -72,34 +73,112 @@ const katakana_iroha = [_]u21{ 'イ', 'ロ', 'ハ', 'ニ', 'ホ', 'ヘ', 'ト', 
 const Additive = struct { weight: i64, sym: []const u8 };
 
 const armenian = [_]Additive{
-    .{ .weight = 9000, .sym = "Ք" }, .{ .weight = 8000, .sym = "Փ" }, .{ .weight = 7000, .sym = "Ւ" }, .{ .weight = 6000, .sym = "Ց" }, .{ .weight = 5000, .sym = "Ր" },
-    .{ .weight = 4000, .sym = "Տ" }, .{ .weight = 3000, .sym = "Վ" }, .{ .weight = 2000, .sym = "Ս" }, .{ .weight = 1000, .sym = "Ռ" }, .{ .weight = 900, .sym = "Ջ" },
-    .{ .weight = 800, .sym = "Պ" },  .{ .weight = 700, .sym = "Չ" },  .{ .weight = 600, .sym = "Ո" },  .{ .weight = 500, .sym = "Շ" },  .{ .weight = 400, .sym = "Ն" },
-    .{ .weight = 300, .sym = "Յ" },  .{ .weight = 200, .sym = "Մ" },  .{ .weight = 100, .sym = "Ճ" },  .{ .weight = 90, .sym = "Ղ" },   .{ .weight = 80, .sym = "Ձ" },
-    .{ .weight = 70, .sym = "Հ" },   .{ .weight = 60, .sym = "Կ" },   .{ .weight = 50, .sym = "Ծ" },   .{ .weight = 40, .sym = "Խ" },   .{ .weight = 30, .sym = "Լ" },
-    .{ .weight = 20, .sym = "Ի" },   .{ .weight = 10, .sym = "Ժ" },   .{ .weight = 9, .sym = "Թ" },    .{ .weight = 8, .sym = "Ը" },    .{ .weight = 7, .sym = "Է" },
-    .{ .weight = 6, .sym = "Զ" },    .{ .weight = 5, .sym = "Ե" },    .{ .weight = 4, .sym = "Դ" },    .{ .weight = 3, .sym = "Գ" },    .{ .weight = 2, .sym = "Բ" },
+    .{ .weight = 9000, .sym = "Ք" },
+    .{ .weight = 8000, .sym = "Փ" },
+    .{ .weight = 7000, .sym = "Ւ" },
+    .{ .weight = 6000, .sym = "Ց" },
+    .{ .weight = 5000, .sym = "Ր" },
+    .{ .weight = 4000, .sym = "Տ" },
+    .{ .weight = 3000, .sym = "Վ" },
+    .{ .weight = 2000, .sym = "Ս" },
+    .{ .weight = 1000, .sym = "Ռ" },
+    .{ .weight = 900, .sym = "Ջ" },
+    .{ .weight = 800, .sym = "Պ" },
+    .{ .weight = 700, .sym = "Չ" },
+    .{ .weight = 600, .sym = "Ո" },
+    .{ .weight = 500, .sym = "Շ" },
+    .{ .weight = 400, .sym = "Ն" },
+    .{ .weight = 300, .sym = "Յ" },
+    .{ .weight = 200, .sym = "Մ" },
+    .{ .weight = 100, .sym = "Ճ" },
+    .{ .weight = 90, .sym = "Ղ" },
+    .{ .weight = 80, .sym = "Ձ" },
+    .{ .weight = 70, .sym = "Հ" },
+    .{ .weight = 60, .sym = "Կ" },
+    .{ .weight = 50, .sym = "Ծ" },
+    .{ .weight = 40, .sym = "Խ" },
+    .{ .weight = 30, .sym = "Լ" },
+    .{ .weight = 20, .sym = "Ի" },
+    .{ .weight = 10, .sym = "Ժ" },
+    .{ .weight = 9, .sym = "Թ" },
+    .{ .weight = 8, .sym = "Ը" },
+    .{ .weight = 7, .sym = "Է" },
+    .{ .weight = 6, .sym = "Զ" },
+    .{ .weight = 5, .sym = "Ե" },
+    .{ .weight = 4, .sym = "Դ" },
+    .{ .weight = 3, .sym = "Գ" },
+    .{ .weight = 2, .sym = "Բ" },
     .{ .weight = 1, .sym = "Ա" },
 };
 
 const georgian = [_]Additive{
-    .{ .weight = 10000, .sym = "ჵ" }, .{ .weight = 9000, .sym = "ჰ" }, .{ .weight = 8000, .sym = "ჯ" }, .{ .weight = 7000, .sym = "ჴ" }, .{ .weight = 6000, .sym = "ხ" },
-    .{ .weight = 5000, .sym = "ჭ" },  .{ .weight = 4000, .sym = "წ" }, .{ .weight = 3000, .sym = "ძ" }, .{ .weight = 2000, .sym = "ც" }, .{ .weight = 1000, .sym = "ჩ" },
-    .{ .weight = 900, .sym = "შ" },   .{ .weight = 800, .sym = "ყ" },  .{ .weight = 700, .sym = "ღ" },  .{ .weight = 600, .sym = "ქ" },  .{ .weight = 500, .sym = "ფ" },
-    .{ .weight = 400, .sym = "ჳ" },   .{ .weight = 300, .sym = "ტ" },  .{ .weight = 200, .sym = "ს" },  .{ .weight = 100, .sym = "რ" },  .{ .weight = 90, .sym = "ჟ" },
-    .{ .weight = 80, .sym = "პ" },    .{ .weight = 70, .sym = "ო" },   .{ .weight = 60, .sym = "ჲ" },   .{ .weight = 50, .sym = "ნ" },   .{ .weight = 40, .sym = "მ" },
-    .{ .weight = 30, .sym = "ლ" },    .{ .weight = 20, .sym = "კ" },   .{ .weight = 10, .sym = "ი" },   .{ .weight = 9, .sym = "თ" },    .{ .weight = 8, .sym = "ჱ" },
-    .{ .weight = 7, .sym = "ზ" },     .{ .weight = 6, .sym = "ვ" },    .{ .weight = 5, .sym = "ე" },    .{ .weight = 4, .sym = "დ" },    .{ .weight = 3, .sym = "გ" },
-    .{ .weight = 2, .sym = "ბ" },     .{ .weight = 1, .sym = "ა" },
+    .{ .weight = 10000, .sym = "ჵ" },
+    .{ .weight = 9000, .sym = "ჰ" },
+    .{ .weight = 8000, .sym = "ჯ" },
+    .{ .weight = 7000, .sym = "ჴ" },
+    .{ .weight = 6000, .sym = "ხ" },
+    .{ .weight = 5000, .sym = "ჭ" },
+    .{ .weight = 4000, .sym = "წ" },
+    .{ .weight = 3000, .sym = "ძ" },
+    .{ .weight = 2000, .sym = "ც" },
+    .{ .weight = 1000, .sym = "ჩ" },
+    .{ .weight = 900, .sym = "შ" },
+    .{ .weight = 800, .sym = "ყ" },
+    .{ .weight = 700, .sym = "ღ" },
+    .{ .weight = 600, .sym = "ქ" },
+    .{ .weight = 500, .sym = "ფ" },
+    .{ .weight = 400, .sym = "ჳ" },
+    .{ .weight = 300, .sym = "ტ" },
+    .{ .weight = 200, .sym = "ს" },
+    .{ .weight = 100, .sym = "რ" },
+    .{ .weight = 90, .sym = "ჟ" },
+    .{ .weight = 80, .sym = "პ" },
+    .{ .weight = 70, .sym = "ო" },
+    .{ .weight = 60, .sym = "ჲ" },
+    .{ .weight = 50, .sym = "ნ" },
+    .{ .weight = 40, .sym = "მ" },
+    .{ .weight = 30, .sym = "ლ" },
+    .{ .weight = 20, .sym = "კ" },
+    .{ .weight = 10, .sym = "ი" },
+    .{ .weight = 9, .sym = "თ" },
+    .{ .weight = 8, .sym = "ჱ" },
+    .{ .weight = 7, .sym = "ზ" },
+    .{ .weight = 6, .sym = "ვ" },
+    .{ .weight = 5, .sym = "ე" },
+    .{ .weight = 4, .sym = "დ" },
+    .{ .weight = 3, .sym = "გ" },
+    .{ .weight = 2, .sym = "ბ" },
+    .{ .weight = 1, .sym = "ა" },
 };
 
 const hebrew = [_]Additive{
-    .{ .weight = 400, .sym = "ת" }, .{ .weight = 300, .sym = "ש" }, .{ .weight = 200, .sym = "ר" }, .{ .weight = 100, .sym = "ק" }, .{ .weight = 90, .sym = "צ" },
-    .{ .weight = 80, .sym = "פ" },  .{ .weight = 70, .sym = "ע" },  .{ .weight = 60, .sym = "ס" },  .{ .weight = 50, .sym = "נ" },  .{ .weight = 40, .sym = "מ" },
-    .{ .weight = 30, .sym = "ל" },  .{ .weight = 20, .sym = "כ" },  .{ .weight = 19, .sym = "יט" }, .{ .weight = 18, .sym = "יח" }, .{ .weight = 17, .sym = "יז" },
-    .{ .weight = 16, .sym = "טז" }, .{ .weight = 15, .sym = "טו" }, .{ .weight = 10, .sym = "י" },  .{ .weight = 9, .sym = "ט" },   .{ .weight = 8, .sym = "ח" },
-    .{ .weight = 7, .sym = "ז" },   .{ .weight = 6, .sym = "ו" },   .{ .weight = 5, .sym = "ה" },   .{ .weight = 4, .sym = "ד" },   .{ .weight = 3, .sym = "ג" },
-    .{ .weight = 2, .sym = "ב" },   .{ .weight = 1, .sym = "א" },
+    .{ .weight = 400, .sym = "ת" },
+    .{ .weight = 300, .sym = "ש" },
+    .{ .weight = 200, .sym = "ר" },
+    .{ .weight = 100, .sym = "ק" },
+    .{ .weight = 90, .sym = "צ" },
+    .{ .weight = 80, .sym = "פ" },
+    .{ .weight = 70, .sym = "ע" },
+    .{ .weight = 60, .sym = "ס" },
+    .{ .weight = 50, .sym = "נ" },
+    .{ .weight = 40, .sym = "מ" },
+    .{ .weight = 30, .sym = "ל" },
+    .{ .weight = 20, .sym = "כ" },
+    .{ .weight = 19, .sym = "יט" },
+    .{ .weight = 18, .sym = "יח" },
+    .{ .weight = 17, .sym = "יז" },
+    .{ .weight = 16, .sym = "טז" },
+    .{ .weight = 15, .sym = "טו" },
+    .{ .weight = 10, .sym = "י" },
+    .{ .weight = 9, .sym = "ט" },
+    .{ .weight = 8, .sym = "ח" },
+    .{ .weight = 7, .sym = "ז" },
+    .{ .weight = 6, .sym = "ו" },
+    .{ .weight = 5, .sym = "ה" },
+    .{ .weight = 4, .sym = "ד" },
+    .{ .weight = 3, .sym = "ג" },
+    .{ .weight = 2, .sym = "ב" },
+    .{ .weight = 1, .sym = "א" },
 };
 
 fn appendCp(out: *std.ArrayList(u8), a: Allocator, cp: u21) !void {
@@ -111,18 +190,18 @@ fn appendCp(out: *std.ArrayList(u8), a: Allocator, cp: u21) !void {
 fn alphabetic(out: *std.ArrayList(u8), a: Allocator, n_in: i64, syms: []const u21) !bool {
     if (n_in < 1) return false;
     var n = n_in;
-    var digits: [32]u21 = undefined;
+    var digit_buf: [32]u21 = undefined;
     var k: usize = 0;
     const len: i64 = @intCast(syms.len);
-    while (n > 0 and k < digits.len) {
+    while (n > 0 and k < digit_buf.len) {
         n -= 1;
-        digits[k] = syms[@intCast(@mod(n, len))];
+        digit_buf[k] = syms[@intCast(@mod(n, len))];
         k += 1;
         n = @divFloor(n, len);
     }
     while (k > 0) {
         k -= 1;
-        try appendCp(out, a, digits[k]);
+        try appendCp(out, a, digit_buf[k]);
     }
     return true;
 }
@@ -163,18 +242,18 @@ fn cjkIdeographic(out: *std.ArrayList(u8), a: Allocator, n_in: i64) !bool {
         return true;
     }
     const units = [_][]const u8{ "", "十", "百", "千" };
-    var ds: [4]u8 = undefined;
+    var digit_buf: [4]u8 = undefined;
     var n = n_in;
     var count: usize = 0;
     while (n > 0) : (count += 1) {
-        ds[count] = @intCast(@mod(n, 10));
+        digit_buf[count] = @intCast(@mod(n, 10));
         n = @divFloor(n, 10);
     }
     var pending_zero = false;
     var i = count;
     while (i > 0) {
         i -= 1;
-        const d = ds[i];
+        const d = digit_buf[i];
         if (d == 0) {
             pending_zero = true;
             continue;
@@ -191,6 +270,7 @@ fn cjkIdeographic(out: *std.ArrayList(u8), a: Allocator, n_in: i64) !bool {
 }
 
 fn symbolFor(k: v.ListStyleKeyword) ?[]const u8 {
+    // zlinter-disable-next-line require_exhaustive_enum_switch - every other list-style keyword is a counter, not a symbol
     return switch (k) {
         .disc => "\u{2022}",
         .circle => "\u{25E6}",
@@ -211,13 +291,16 @@ pub fn format(a: Allocator, style: v.ListStyleType, n: i64) ![]const u8 {
     if (k == .none) return "";
     if (symbolFor(k)) |s| return s;
     var out: std.ArrayList(u8) = .empty;
+    errdefer out.deinit(a);
     const neg = n < 0;
     const m: i64 = if (neg) (std.math.negate(n) catch std.math.maxInt(i64)) else n;
     var ok = true;
     // Negative numbers: decimal-like systems get a '-' prefix; others fall back.
     switch (k) {
-        .decimal => {},
-        .decimal_leading_zero => {},
+        // Decimal, and the styles without their own system here (decimal
+        // fallback); none and the symbols returned above.
+        .decimal, .decimal_leading_zero, .cjk_decimal, .cjk_earthly_branch, .cjk_heavenly_stem, .arabic_indic, .bengali, .devanagari, .persian, .thai => {},
+        .none, .disc, .circle, .square, .disclosure_open, .disclosure_closed => {},
         .lower_roman, .upper_roman => ok = !neg and try roman(&out, a, m, k == .upper_roman),
         .lower_alpha, .lower_latin => ok = !neg and try alphabetic(&out, a, m, &[_]u21{ 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z' }),
         .upper_alpha, .upper_latin => ok = !neg and try alphabetic(&out, a, m, &[_]u21{ 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z' }),
@@ -240,7 +323,6 @@ pub fn format(a: Allocator, style: v.ListStyleType, n: i64) ![]const u8 {
         .georgian => ok = !neg and try additive(&out, a, m, &georgian, 19999),
         .hebrew => ok = !neg and try additive(&out, a, m, &hebrew, 10999),
         .cjk_ideographic => ok = !neg and try cjkIdeographic(&out, a, m),
-        else => {},
     }
     if (out.items.len > 0 and ok) return out.items;
     // decimal (also the fallback).
@@ -257,6 +339,7 @@ pub fn suffix(style: v.ListStyleType) []const u8 {
         .custom => .decimal,
     };
     if (symbolFor(k) != null) return " ";
+    // zlinter-disable-next-line require_exhaustive_enum_switch - every other counter style takes the default ". " suffix
     return switch (k) {
         .cjk_ideographic, .hiragana, .katakana, .hiragana_iroha, .katakana_iroha, .cjk_decimal, .cjk_earthly_branch, .cjk_heavenly_stem => "\u{3001}",
         else => ". ",

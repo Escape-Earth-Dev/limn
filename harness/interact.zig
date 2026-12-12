@@ -32,7 +32,7 @@ pub fn run(init: std.process.Init, args: []const [:0]const u8) !void {
     var mismatches: usize = 0;
     const html = try std.Io.Dir.cwd().readFileAlloc(io, args[2], gpa, .limited(64 << 20));
     defer gpa.free(html);
-    var fonts = fonts_mod.init(gpa, io);
+    var fonts = try fonts_mod.init(gpa, io);
     defer fonts_mod.deinit(&fonts);
     var ua = try lib.style.Stylesheet.userAgent(gpa);
     defer ua.deinit();
@@ -61,7 +61,7 @@ pub fn run(init: std.process.Init, args: []const [:0]const u8) !void {
         _ = try view.frame();
         var r: Replay = .{ .view = view, .a = a };
         if (bench == 0) try w.writeAll("{\"steps\": [\n");
-        for (steps.array.items, 0..) |step, si| {
+        each_step: for (steps.array.items, 0..) |step, si| {
             const t0 = std.Io.Clock.Timestamp.now(io, .awake);
             try r.step(step);
             // (The next frame, 16 ms later.)
@@ -77,7 +77,7 @@ pub fn run(init: std.process.Init, args: []const [:0]const u8) !void {
                 if (rep == 0) try step_ns.append(gpa, 0);
                 step_ns.items[si] += @intCast(t0.durationTo(t1).raw.nanoseconds);
                 view.clearEvents();
-                continue;
+                continue :each_step;
             }
             if (si > 0) try w.writeAll(",\n");
             try w.writeAll("{\"events\": [");
@@ -86,7 +86,7 @@ pub fn run(init: std.process.Init, args: []const [:0]const u8) !void {
                 try writeEvent(w, e);
             }
             try w.writeAll("], \"state\": ");
-            try writeState(w, view, a);
+            try writeState(w, view);
             try w.writeAll("}");
             view.clearEvents();
         }
@@ -106,10 +106,12 @@ pub fn run(init: std.process.Init, args: []const [:0]const u8) !void {
     if (check) std.debug.print("check: {d} steps, {d} list mismatches\n", .{ steps.array.items.len, mismatches });
     if (bench > 0) {
         for (steps.array.items, step_ns.items) |step, ns| {
-            var sb: [128]u8 = undefined;
-            var sw: std.Io.Writer = .fixed(&sb);
-            std.json.Stringify.value(step, .{}, &sw) catch {};
-            try w.print("{d:>8.4} ms  {s}\n", .{ @as(f64, @floatFromInt(ns)) / 1e6 / @as(f64, @floatFromInt(reps)), sw.buffered() });
+            var sw: std.Io.Writer.Allocating = .init(gpa);
+            defer sw.deinit();
+            try std.json.Stringify.value(step, .{}, &sw.writer);
+            // The step's JSON, cut to 128 bytes to keep the table readable.
+            const label = sw.written()[0..@min(sw.written().len, 128)];
+            try w.print("{d:>8.4} ms  {s}\n", .{ @as(f64, @floatFromInt(ns)) / 1e6 / @as(f64, @floatFromInt(reps)), label });
         }
     }
     try w.flush();
@@ -124,7 +126,7 @@ fn sameAsFresh(gpa: std.mem.Allocator, io: std.Io, v: *lib.View, fonts: *fonts_m
     defer scratch.deinit();
     // (The view's context: its state, time and timeline.)
     const ctx = v.ctx();
-    var k = try lib.style.containers.computeKept(gpa, scratch.allocator(), v.doc, v.sheets, ctx, fonts.backend(), images.backend());
+    var k = try lib.style.containers.computeKept(.{ .gpa = gpa, .scratch = scratch.allocator(), .doc = v.doc, .sheets = v.sheets, .text = fonts.backend(), .images = images.backend() }, ctx);
     defer k.deinit();
     const res = try lib.layout.layoutDocument(a, v.doc, &k.styles, .{ .width = v.width, .height = v.height, .io = io }, fonts.backend(), images.backend());
     const fresh = try lib.paint.build(a, &res, fonts.backend());
@@ -270,7 +272,7 @@ fn desc(w: *std.Io.Writer, n: ?*Node) !void {
         try w.print("#{s}\"", .{id});
         return;
     };
-    var parts: [64]*Node = undefined;
+    var parts_buf: [64]*Node = undefined;
     var np: usize = 0;
     var x: ?*Node = node;
     var anchor: ?*Node = null;
@@ -280,8 +282,8 @@ fn desc(w: *std.Io.Writer, n: ?*Node) !void {
             anchor = cur;
             break;
         };
-        if (np < parts.len) {
-            parts[np] = cur;
+        if (np < parts_buf.len) {
+            parts_buf[np] = cur;
             np += 1;
         }
     }
@@ -290,7 +292,7 @@ fn desc(w: *std.Io.Writer, n: ?*Node) !void {
     var first = anchor == null;
     while (k > 0) {
         k -= 1;
-        const cur = parts[k];
+        const cur = parts_buf[k];
         if (!first) try w.writeByte('>');
         first = false;
         const parent_is_element = if (cur.parent) |p| p.isElement() else false;
@@ -316,7 +318,7 @@ fn writeEvent(w: *std.Io.Writer, e: lib.interact.event.Event) !void {
         try desc(w, r);
     }
     const t = e.type.name();
-    const mouse = std.mem.startsWith(u8, t, "pointer") or std.mem.startsWith(u8, t, "mouse") or std.mem.indexOf(u8, t, "click") != null or e.type == .contextmenu or e.type == .wheel;
+    const mouse = std.mem.startsWith(u8, t, "pointer") or std.mem.startsWith(u8, t, "mouse") or std.mem.find(u8, t, "click") != null or e.type == .contextmenu or e.type == .wheel;
     if (mouse) try w.print(", \"button\": {d}, \"buttons\": {d}, \"detail\": {d}", .{ e.button, e.buttons, e.detail });
     if (std.mem.startsWith(u8, t, "pointer")) try w.print(", \"pointerType\": \"{s}\"", .{e.pointer_type.name()});
     if (e.key.len > 0) {
@@ -338,8 +340,7 @@ fn writeEvent(w: *std.Io.Writer, e: lib.interact.event.Event) !void {
     try w.writeAll("}");
 }
 
-fn writeState(w: *std.Io.Writer, v: *lib.View, a: std.mem.Allocator) !void {
-    _ = a;
+fn writeState(w: *std.Io.Writer, v: *lib.View) !void {
     try w.writeAll("{\"active\": ");
     try desc(w, v.focused() orelse v.doc.body());
     try w.writeAll(", \"hover\": ");

@@ -1,6 +1,8 @@
 //! The C interface (include/limn.h): Limn as a shared library for
 //! applications in any language. Built by `zig build lib`.
 
+// zlinter-disable function_naming max_positional_args - the exported functions and their parameters mirror the C names and signatures of include/limn.h
+
 const std = @import("std");
 const lib = @import("limn");
 const tx = @import("limn_text");
@@ -8,17 +10,16 @@ const tx = @import("limn_text");
 const View = lib.View;
 const Node = lib.dom.Node;
 const In = lib.interact.input;
-const Event = lib.interact.event.Event;
 const EventType = lib.interact.event.EventType;
 const InputType = lib.interact.event.InputType;
 
 const gpa = std.heap.smp_allocator;
 
-const E_FAILED: c_int = -1;
-const E_NO_NODE: c_int = -2;
-const E_WRONG_KIND: c_int = -3;
+const e_failed: c_int = -1;
+const e_no_node: c_int = -2;
+const e_wrong_kind: c_int = -3;
 
-pub const LimnStr = extern struct {
+const LimnStr = extern struct {
     ptr: ?[*]const u8 = null,
     len: usize = 0,
 
@@ -44,7 +45,7 @@ const Fonts = struct {
     free: ?FreeFn,
     user: ?*anyopaque,
     /// Font data added by the application (owned copies).
-    owned: std.ArrayListUnmanaged([]u8) = .empty,
+    owned: std.ArrayList([]u8) = .empty,
     names: u32 = 0,
 
     fn loadCb(ptr: ?*anyopaque, name: []const u8) ?[]const u8 {
@@ -66,8 +67,8 @@ const no_profile: tx.Profile = .{};
 export fn limn_fonts_create(profile: c_int, load: ?LoadFn, free_fn: ?FreeFn, user: ?*anyopaque) ?*Fonts {
     const f = gpa.create(Fonts) catch return null;
     const p: *const tx.Profile = if (profile == 1) &tx.windows.profile else &no_profile;
-    f.* = .{ .engine = undefined, .load = load, .free = free_fn, .user = user };
-    f.engine = tx.FontEngine.init(gpa, p, .{ .ptr = f, .load = Fonts.loadCb, .free = Fonts.freeCb });
+    const engine = tx.FontEngine.init(gpa, p, .{ .ptr = f, .load = Fonts.loadCb, .free = Fonts.freeCb });
+    f.* = .{ .engine = engine, .load = load, .free = free_fn, .user = user };
     return f;
 }
 
@@ -80,24 +81,24 @@ export fn limn_fonts_destroy(f: ?*Fonts) void {
 }
 
 export fn limn_fonts_add(f: *Fonts, family: ?[*]const u8, family_len: usize, data: ?[*]const u8, size: usize, weight: u16, italic: c_int) c_int {
-    const copy = gpa.dupe(u8, str(data, size)) catch return E_FAILED;
+    const copy = gpa.dupe(u8, str(data, size)) catch return e_failed;
     f.owned.append(gpa, copy) catch {
         gpa.free(copy);
-        return E_FAILED;
+        return e_failed;
     };
     var name_buf: [32]u8 = undefined;
     f.names += 1;
-    const name = std.fmt.bufPrint(&name_buf, "\x00added:{d}", .{f.names}) catch return E_FAILED;
-    f.engine.addFontData(name, copy) catch return E_FAILED;
+    const name = std.fmt.bufPrint(&name_buf, "\x00added:{d}", .{f.names}) catch return e_failed;
+    f.engine.addFontData(name, copy) catch return e_failed;
     const fam = str(family, family_len);
-    f.engine.addFamily(&.{fam}, &.{.{ .file = name, .weight = if (weight == 0) 400 else weight, .italic = italic != 0 }}) catch return E_FAILED;
+    f.engine.addFamily(&.{fam}, &.{.{ .file = name, .weight = if (weight == 0) 400 else weight, .italic = italic != 0 }}) catch return e_failed;
     return 0;
 }
 
 const FontMetrics = extern struct { ascent: f32, descent: f32, line_gap: f32, x_height: f32, cap_height: f32, underline_position: f32, underline_thickness: f32 };
 
 export fn limn_font_metrics(f: *Fonts, font: u32, size: f32, out: *FontMetrics) c_int {
-    if (font >= f.engine.faces.items.len) return E_FAILED;
+    if (font >= f.engine.faces.items.len) return e_failed;
     const m = f.engine.metrics(font, size);
     out.* = .{ .ascent = m.ascent, .descent = m.descent, .line_gap = m.line_gap, .x_height = m.x_height, .cap_height = m.cap_height, .underline_position = m.underline_position, .underline_thickness = m.underline_thickness };
     return 0;
@@ -106,14 +107,14 @@ export fn limn_font_metrics(f: *Fonts, font: u32, size: f32, out: *FontMetrics) 
 const Glyph = extern struct { width: i32, height: i32, x: i32, y: i32, glyph: u32, face: u32, flags: u32 };
 
 export fn limn_glyph(f: *Fonts, font: u32, codepoint: u32, features: ?[*]const u32, feature_count: usize, size: f32, subpixel_x: f32, out: *Glyph, bitmap: ?[*]u8, bitmap_size: usize) i64 {
-    if (font >= f.engine.faces.items.len or codepoint > 0x10FFFF) return E_FAILED;
-    var feats: [16]lib.text.Feature = undefined;
-    const nf = @min(feature_count, feats.len);
+    if (font >= f.engine.faces.items.len or codepoint > 0x10FFFF) return e_failed;
+    var feats_buf: [16]lib.text.Feature = undefined;
+    const nf = @min(feature_count, feats_buf.len);
     if (features) |fp| for (0..nf) |i| {
         const tag = fp[i * 2];
-        feats[i] = .{ .tag = .{ @truncate(tag), @truncate(tag >> 8), @truncate(tag >> 16), @truncate(tag >> 24) }, .value = fp[i * 2 + 1] };
+        feats_buf[i] = .{ .tag = .{ @truncate(tag), @truncate(tag >> 8), @truncate(tag >> 16), @truncate(tag >> 24) }, .value = fp[i * 2 + 1] };
     };
-    const g = f.engine.glyph(font, @intCast(codepoint), feats[0..nf]);
+    const g = f.engine.glyph(font, @intCast(codepoint), feats_buf[0..nf]);
     const face = g.face;
     const scale = size / face.upem;
     var x0: c_int = 0;
@@ -137,13 +138,14 @@ export fn limn_glyph(f: *Fonts, font: u32, codepoint: u32, features: ?[*]const u
 const ResourceFn = *const fn (user: ?*anyopaque, url: [*]const u8, len: usize, size: *usize) callconv(.c) ?[*]const u8;
 const ImageSizeFn = *const fn (user: ?*anyopaque, url: [*]const u8, len: usize, w: *f32, h: *f32) callconv(.c) c_int;
 
-pub const ViewOptions = extern struct {
+const ViewOptions = extern struct {
     width: f32,
     height: f32,
     device_pixel_ratio: f32,
     base_url: ?[*]const u8,
     base_url_len: usize,
     load: ?ResourceFn,
+    // zlinter-disable-next-line field_naming - mirrors LimnViewOptions.image_size in include/limn.h
     image_size: ?ImageSizeFn,
     user: ?*anyopaque,
     prefers_dark: c_int,
@@ -153,18 +155,18 @@ const CView = struct {
     view: *View,
     fonts: *Fonts,
     load: ?ResourceFn,
-    image_size: ?ImageSizeFn,
+    imageSize: ?ImageSizeFn,
     user: ?*anyopaque,
     base_url: []u8,
     /// Resources read (owned copies, the style sheets refer to them).
-    resources: std.ArrayListUnmanaged([]u8) = .empty,
+    resources: std.ArrayList([]u8) = .empty,
     /// Node ids to nodes.
     nodes: std.AutoHashMapUnmanaged(u32, *Node) = .empty,
     /// The last frame's data and damage.
-    out: std.ArrayListUnmanaged(u8) = .empty,
-    damage: std.ArrayListUnmanaged(f32) = .empty,
-    list_bytes: std.ArrayListUnmanaged(u8) = .empty,
-    scratch: std.ArrayListUnmanaged(u8) = .empty,
+    out: std.ArrayList(u8) = .empty,
+    damage: std.ArrayList(f32) = .empty,
+    list_bytes: std.ArrayList(u8) = .empty,
+    scratch: std.ArrayList(u8) = .empty,
 
     fn loadCb(ptr: *anyopaque, url: []const u8) ?[]const u8 {
         const c: *CView = @ptrCast(@alignCast(ptr));
@@ -181,7 +183,7 @@ const CView = struct {
 
     fn sizeCb(ptr: *anyopaque, url: []const u8) ?lib.text.ImageSize {
         const c: *CView = @ptrCast(@alignCast(ptr));
-        const s = c.image_size orelse return null;
+        const s = c.imageSize orelse return null;
         var w: f32 = 0;
         var h: f32 = 0;
         if (s(c.user, url.ptr, url.len, &w, &h) != 0) return null;
@@ -194,8 +196,15 @@ const CView = struct {
         // (Not seen yet: the document's nodes are indexed.)
         const root = c.view.doc.root();
         var it: ?*Node = root;
-        while (it) |n| : (it = n.nextInTree(root)) c.nodes.put(gpa, n.id, n) catch {};
+        while (it) |n| : (it = n.nextInTree(root)) c.nodes.put(gpa, n.id, n) catch return findInTree(root, id);
         return c.nodes.get(id);
+    }
+
+    /// node() without the index (for when the index can't grow).
+    fn findInTree(root: *Node, id: u32) ?*Node {
+        var it: ?*Node = root;
+        while (it) |n| : (it = n.nextInTree(root)) if (n.id == id) return n;
+        return null;
     }
 
     fn element(c: *CView, id: u32) ?*Node {
@@ -205,14 +214,16 @@ const CView = struct {
 
     fn idOf(c: *CView, n: ?*Node) u32 {
         const x = n orelse return 0;
-        c.nodes.put(gpa, x.id, x) catch {};
+        // Left out of the index when it can't grow: node() walks the tree.
+        c.nodes.put(gpa, x.id, x) catch return x.id;
         return x.id;
     }
 };
 
 export fn limn_view_create(fonts: *Fonts, html: ?[*]const u8, html_len: usize, options: *const ViewOptions) ?*CView {
     const c = gpa.create(CView) catch return null;
-    c.* = .{ .view = undefined, .fonts = fonts, .load = options.load, .image_size = options.image_size, .user = options.user, .base_url = gpa.dupe(u8, str(options.base_url, options.base_url_len)) catch {
+    // zlinter-disable-next-line no_undefined - assigned by View.initHtml below; the callbacks it makes into `c` read every field but `view`
+    c.* = .{ .view = undefined, .fonts = fonts, .load = options.load, .imageSize = options.image_size, .user = options.user, .base_url = gpa.dupe(u8, str(options.base_url, options.base_url_len)) catch {
         gpa.destroy(c);
         return null;
     } };
@@ -287,7 +298,7 @@ fn pointer(p: *const Pointer) In.Pointer {
 }
 
 fn run(c: *CView, in: In.Input) c_int {
-    c.view.input(in) catch return E_FAILED;
+    c.view.input(in) catch return e_failed;
     return 0;
 }
 
@@ -332,7 +343,7 @@ export fn limn_text_input_state(c: *CView, out: *TextInputState) c_int {
     return 1;
 }
 
-pub const TextReplacement = extern struct {
+const TextReplacement = extern struct {
     start: u32,
     end: u32,
     text: LimnStr,
@@ -363,30 +374,30 @@ pub const Frame = extern struct {
 };
 
 export fn limn_frame(c: *CView, out: *Frame) c_int {
-    const f = c.view.frame() catch return E_FAILED;
+    const f = c.view.frame() catch return e_failed;
     c.out.clearRetainingCapacity();
     c.damage.clearRetainingCapacity();
     var kind: c_int = 0;
     if (f.full or f.rewritten or (f.damage.len > 0 and f.replaced.len == 0)) {
         kind = 1;
-        lib.wire.encodeList(&c.out, gpa, f.list) catch return E_FAILED;
+        lib.wire.encodeList(&c.out, gpa, f.list) catch return e_failed;
     } else if (f.replaced.len > 0) {
         kind = 2;
-        var parts = gpa.alloc(lib.wire.Part, f.replaced.len) catch return E_FAILED;
+        var parts = gpa.alloc(lib.wire.Part, f.replaced.len) catch return e_failed;
         defer gpa.free(parts);
         for (f.replaced, 0..) |r, i| parts[i] = .{ .old_start = r.old_start, .old_end = r.old_end, .commands = f.list.commands[r.new_start..r.new_end] };
-        lib.wire.encodePatch(&c.out, gpa, parts) catch return E_FAILED;
+        lib.wire.encodePatch(&c.out, gpa, parts) catch return e_failed;
     }
-    if (!f.full) for (f.damage) |d| c.damage.appendSlice(gpa, &.{ d.x, d.y, d.w, d.h }) catch return E_FAILED;
+    if (!f.full) for (f.damage) |d| c.damage.appendSlice(gpa, &.{ d.x, d.y, d.w, d.h }) catch return e_failed;
     out.* = .{ .kind = kind, .full = @intFromBool(f.full), .damage_count = @intCast(c.damage.items.len / 4), .damage = c.damage.items.ptr, .data = c.out.items.ptr, .size = c.out.items.len };
     return 0;
 }
 
 export fn limn_display_list(c: *CView, data: *?[*]const u8, size: *usize) c_int {
-    c.view.flush() catch return E_FAILED;
-    const l = c.view.displayList() orelse return E_FAILED;
+    c.view.flush() catch return e_failed;
+    const l = c.view.displayList() orelse return e_failed;
     c.list_bytes.clearRetainingCapacity();
-    lib.wire.encodeList(&c.list_bytes, gpa, l) catch return E_FAILED;
+    lib.wire.encodeList(&c.list_bytes, gpa, l) catch return e_failed;
     data.* = c.list_bytes.items.ptr;
     size.* = c.list_bytes.items.len;
     return 0;
@@ -404,7 +415,7 @@ export fn limn_display_list_schema() LimnStr {
 // ----------------------------------------------------------------------
 // Events
 
-pub const CEvent = extern struct {
+const CEvent = extern struct {
     type: u32,
     target: u32,
     related: u32,
@@ -435,7 +446,7 @@ export fn limn_event_count(c: *CView) u32 {
 
 export fn limn_event(c: *CView, index: u32, out: *CEvent) c_int {
     const evs = c.view.events();
-    if (index >= evs.len) return E_FAILED;
+    if (index >= evs.len) return e_failed;
     const e = evs[index];
     const m: u8 = @bitCast(e.mods);
     out.* = .{
@@ -486,8 +497,8 @@ export fn limn_input_type_name(t: u32) LimnStr {
 
 fn status(r: anyerror!void) c_int {
     r catch |err| return switch (err) {
-        error.NotADialog, error.NotAPopover => E_WRONG_KIND,
-        else => E_FAILED,
+        error.NotADialog, error.NotAPopover => e_wrong_kind,
+        else => e_failed,
     };
     return 0;
 }
@@ -515,7 +526,7 @@ export fn limn_tag_name(c: *CView, n: u32) LimnStr {
     return LimnStr.of(x.asElement().?.local_name);
 }
 export fn limn_get_attribute(c: *CView, n: u32, name: ?[*]const u8, name_len: usize, out: *LimnStr) c_int {
-    const x = c.element(n) orelse return E_NO_NODE;
+    const x = c.element(n) orelse return e_no_node;
     const v = x.asElement().?.getAttribute(str(name, name_len)) orelse {
         out.* = .{};
         return 1;
@@ -524,15 +535,15 @@ export fn limn_get_attribute(c: *CView, n: u32, name: ?[*]const u8, name_len: us
     return 0;
 }
 export fn limn_set_attribute(c: *CView, n: u32, name: ?[*]const u8, name_len: usize, value: ?[*]const u8, value_len: usize) c_int {
-    const x = c.element(n) orelse return E_NO_NODE;
+    const x = c.element(n) orelse return e_no_node;
     return status(c.view.setAttribute(x, str(name, name_len), str(value, value_len)));
 }
 export fn limn_remove_attribute(c: *CView, n: u32, name: ?[*]const u8, name_len: usize) c_int {
-    const x = c.element(n) orelse return E_NO_NODE;
+    const x = c.element(n) orelse return e_no_node;
     return status(c.view.removeAttribute(x, str(name, name_len)));
 }
 export fn limn_set_text_content(c: *CView, n: u32, text: ?[*]const u8, len: usize) c_int {
-    const x = c.element(n) orelse return E_NO_NODE;
+    const x = c.element(n) orelse return e_no_node;
     return status(c.view.setTextContent(x, str(text, len)));
 }
 export fn limn_create_element(c: *CView, tag: ?[*]const u8, len: usize) u32 {
@@ -544,38 +555,38 @@ export fn limn_create_text(c: *CView, text: ?[*]const u8, len: usize) u32 {
     return c.idOf(x);
 }
 export fn limn_insert_before(c: *CView, parent: u32, child: u32, ref: u32) c_int {
-    const p = c.node(parent) orelse return E_NO_NODE;
-    const ch = c.node(child) orelse return E_NO_NODE;
-    const r = if (ref == 0) null else (c.node(ref) orelse return E_NO_NODE);
+    const p = c.node(parent) orelse return e_no_node;
+    const ch = c.node(child) orelse return e_no_node;
+    const r = if (ref == 0) null else (c.node(ref) orelse return e_no_node);
     return status(c.view.insertBefore(p, ch, r));
 }
 export fn limn_remove(c: *CView, n: u32) c_int {
-    const x = c.node(n) orelse return E_NO_NODE;
+    const x = c.node(n) orelse return e_no_node;
     return status(c.view.remove(x));
 }
 
 export fn limn_get_value(c: *CView, n: u32, out: *LimnStr) c_int {
-    const x = c.element(n) orelse return E_NO_NODE;
+    const x = c.element(n) orelse return e_no_node;
     out.* = LimnStr.of(c.view.controlValue(x));
     return 0;
 }
 export fn limn_set_value(c: *CView, n: u32, value: ?[*]const u8, len: usize) c_int {
-    const x = c.element(n) orelse return E_NO_NODE;
+    const x = c.element(n) orelse return e_no_node;
     return status(c.view.setControlValue(x, str(value, len)));
 }
 export fn limn_set_checked(c: *CView, n: u32, checked: c_int) c_int {
-    const x = c.element(n) orelse return E_NO_NODE;
+    const x = c.element(n) orelse return e_no_node;
     return status(c.view.setChecked(x, checked != 0));
 }
 export fn limn_is_checked(c: *CView, n: u32) c_int {
-    const x = c.element(n) orelse return E_NO_NODE;
+    const x = c.element(n) orelse return e_no_node;
     return @intFromBool(x.asElement().?.isChecked());
 }
 
 export fn limn_select_option(c: *CView, sel: u32, opt: u32) c_int {
-    const s = c.element(sel) orelse return E_NO_NODE;
-    const o = c.element(opt) orelse return E_NO_NODE;
-    c.view.selectOption(s, o) catch |err| return if (err == error.WrongKind) E_WRONG_KIND else E_FAILED;
+    const s = c.element(sel) orelse return e_no_node;
+    const o = c.element(opt) orelse return e_no_node;
+    c.view.selectOption(s, o) catch |err| return if (err == error.WrongKind) e_wrong_kind else e_failed;
     return 0;
 }
 
@@ -583,17 +594,17 @@ export fn limn_focused(c: *CView) u32 {
     return c.idOf(c.view.focused());
 }
 export fn limn_focus(c: *CView, n: u32) c_int {
-    const x = if (n == 0) null else (c.element(n) orelse return E_NO_NODE);
-    const ok = c.view.focusElement(x) catch return E_FAILED;
-    return if (ok) 0 else E_WRONG_KIND;
+    const x = if (n == 0) null else (c.element(n) orelse return e_no_node);
+    const ok = c.view.focusElement(x) catch return e_failed;
+    return if (ok) 0 else e_wrong_kind;
 }
 export fn limn_click(c: *CView, n: u32) c_int {
-    const x = c.element(n) orelse return E_NO_NODE;
+    const x = c.element(n) orelse return e_no_node;
     return status(c.view.click(x));
 }
 
 fn bind(c: *CView, key: ?[*]const u8, key_len: usize, value: lib.bind.Value) c_int {
-    const n = c.view.setBinding(str(key, key_len), value) catch return E_FAILED;
+    const n = c.view.setBinding(str(key, key_len), value) catch return e_failed;
     return @intCast(n);
 }
 export fn limn_bind_text(c: *CView, key: ?[*]const u8, key_len: usize, value: ?[*]const u8, len: usize) c_int {
@@ -607,36 +618,36 @@ export fn limn_bind_number(c: *CView, key: ?[*]const u8, key_len: usize, value: 
 }
 
 export fn limn_show_modal(c: *CView, n: u32) c_int {
-    const x = c.element(n) orelse return E_NO_NODE;
+    const x = c.element(n) orelse return e_no_node;
     return status(c.view.showModal(x));
 }
 export fn limn_show_dialog(c: *CView, n: u32) c_int {
-    const x = c.element(n) orelse return E_NO_NODE;
+    const x = c.element(n) orelse return e_no_node;
     return status(c.view.showDialog(x));
 }
 export fn limn_close_dialog(c: *CView, n: u32, rv: ?[*]const u8, len: usize) c_int {
-    const x = c.element(n) orelse return E_NO_NODE;
+    const x = c.element(n) orelse return e_no_node;
     return status(c.view.closeDialog(x, if (rv == null) null else str(rv, len)));
 }
 export fn limn_show_popover(c: *CView, n: u32) c_int {
-    const x = c.element(n) orelse return E_NO_NODE;
+    const x = c.element(n) orelse return e_no_node;
     return status(c.view.showPopover(x));
 }
 export fn limn_hide_popover(c: *CView, n: u32) c_int {
-    const x = c.element(n) orelse return E_NO_NODE;
+    const x = c.element(n) orelse return e_no_node;
     return status(c.view.hidePopover(x));
 }
 export fn limn_toggle_popover(c: *CView, n: u32) c_int {
-    const x = c.element(n) orelse return E_NO_NODE;
+    const x = c.element(n) orelse return e_no_node;
     return status(c.view.togglePopover(x));
 }
 
 export fn limn_scroll_to(c: *CView, n: u32, x: f32, y: f32) c_int {
-    const el = if (n == 0) null else (c.element(n) orelse return E_NO_NODE);
+    const el = if (n == 0) null else (c.element(n) orelse return e_no_node);
     return status(c.view.scrollTo(el, x, y));
 }
 export fn limn_scroll_offset(c: *CView, n: u32, x: *f32, y: *f32) c_int {
-    const el = if (n == 0) null else (c.element(n) orelse return E_NO_NODE);
+    const el = if (n == 0) null else (c.element(n) orelse return e_no_node);
     const o = c.view.scrollOffset(el);
     x.* = o[0];
     y.* = o[1];

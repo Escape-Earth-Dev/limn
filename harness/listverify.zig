@@ -26,7 +26,7 @@ pub fn check(gpa: std.mem.Allocator, io: std.Io, v: *lib.View, fonts: *fonts_mod
     var scratch = std.heap.ArenaAllocator.init(gpa);
     defer scratch.deinit();
     const ctx = v.ctx();
-    var k = try lib.style.containers.computeKept(gpa, scratch.allocator(), v.doc, v.sheets, ctx, fonts.backend(), images.backend());
+    var k = try lib.style.containers.computeKept(.{ .gpa = gpa, .scratch = scratch.allocator(), .doc = v.doc, .sheets = v.sheets, .text = fonts.backend(), .images = images.backend() }, ctx);
     defer k.deinit();
     const res = try lib.layout.layoutDocument(a, v.doc, &k.styles, .{ .width = v.width, .height = v.height, .io = io }, fonts.backend(), images.backend());
     const fresh = try lib.paint.build(a, &res, fonts.backend());

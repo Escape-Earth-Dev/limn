@@ -42,6 +42,12 @@
             .url = "https://github.com/nothings/stb/archive/2c980bb59875b0d32144a71867fbdebb2f77cd20.tar.gz",
             .hash = "N-V-__8AAPJDTgBMvhz_RoGlqYS1cMahRQ6Q5GVqYKny36gQ",
         },
+        .zlinter = .{
+            .url = "git+https://github.com/kurtwagner/zlinter?ref=0.16.x#871072b93777fe33e3523834268f0d87cc321266",
+            .hash = "zlinter-0.0.1-OjQ08ZZTDABnKR5Gt_L0m9KYrYVHz8VS3FWc4xDoF5z0",
+            // (Only `zig build lint` uses it.)
+            .lazy = true,
+        },
     },
     .paths = .{
         "build.zig",

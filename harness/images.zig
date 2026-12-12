@@ -90,7 +90,7 @@ pub const Images = struct {
             var k: usize = 1;
             while (k < threads) : (k += 1) g.async(io_, Shared.work, .{&sh});
             sh.work();
-            g.await(io_) catch {};
+            g.await(io_) catch g.cancel(io_);
         } else sh.work();
         for (todo.items) |t| im.remember(t.url, t.img);
     }
@@ -133,7 +133,7 @@ pub const Images = struct {
             var k: usize = 1;
             while (k < threads) : (k += 1) g.async(io_, Shared.work, .{&sh});
             sh.work();
-            g.await(io_) catch {};
+            g.await(io_) catch g.cancel(io_);
         } else sh.work();
         for (todo.items) |t| {
             const key = im.gpa.dupe(u8, t.url) catch continue;
@@ -156,8 +156,8 @@ pub const Images = struct {
     }
 
     fn readFile(im: *Images, url: []const u8) ?File {
-        if (std.mem.indexOf(u8, url, "://") != null or std.mem.startsWith(u8, url, "data:")) return null;
-        const path = std.fs.path.join(im.gpa, &.{ im.base_dir, url }) catch return null;
+        if (std.mem.find(u8, url, "://") != null or std.mem.startsWith(u8, url, "data:")) return null;
+        const path = std.Io.Dir.path.join(im.gpa, &.{ im.base_dir, url }) catch return null;
         defer im.gpa.free(path);
         const data = std.Io.Dir.cwd().readFileAlloc(im.io, path, im.gpa, .limited(64 << 20)) catch return null;
         var w: c_int = 0;

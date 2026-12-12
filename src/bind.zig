@@ -98,8 +98,8 @@ pub fn scan(gpa: std.mem.Allocator, doc: *dom.Document) !std.ArrayList(Binding) 
     var it: ?*Node = root.first_child;
     while (it) |n| : (it = n.nextInTree(root)) {
         const e = n.asElement() orelse continue;
-        for (e.attributes.items) |a| {
-            if (!std.mem.startsWith(u8, a.name, "data-")) continue;
+        attrs: for (e.attributes.items) |a| {
+            if (!std.mem.startsWith(u8, a.name, "data-")) continue :attrs;
             inline for (.{ Kind.text, Kind.model, Kind.visible, Kind.enabled, Kind.action }) |k| {
                 if (std.mem.eql(u8, a.name, comptime k.attribute())) {
                     const pk = parseKey(a.value);
@@ -108,10 +108,10 @@ pub fn scan(gpa: std.mem.Allocator, doc: *dom.Document) !std.ArrayList(Binding) 
             }
             if (std.mem.eql(u8, a.name, "data-class")) {
                 var parts = std.mem.splitScalar(u8, a.value, ',');
-                while (parts.next()) |part| {
-                    const colon = std.mem.indexOfScalar(u8, part, ':') orelse {
+                parts: while (parts.next()) |part| {
+                    const colon = std.mem.findScalar(u8, part, ':') orelse {
                         try out.append(gpa, .{ .element = n, .kind = .class, .key = "", .class = std.mem.trim(u8, part, " \t\n\r") });
-                        continue;
+                        continue :parts;
                     };
                     const pk = parseKey(part[colon + 1 ..]);
                     try out.append(gpa, .{ .element = n, .kind = .class, .key = pk.key, .negate = pk.negate, .class = std.mem.trim(u8, part[0..colon], " \t\n\r") });
@@ -122,7 +122,7 @@ pub fn scan(gpa: std.mem.Allocator, doc: *dom.Document) !std.ArrayList(Binding) 
     return out;
 }
 
-pub const Problem = struct {
+const Problem = struct {
     element: *Node,
     kind: Kind,
     message: []const u8,
@@ -179,6 +179,7 @@ pub fn toggledClass(a: std.mem.Allocator, current: []const u8, class: []const u8
     };
     if (has == on) return null;
     var out: std.ArrayList(u8) = .empty;
+    errdefer out.deinit(a);
     it = std.mem.tokenizeAny(u8, current, " \t\n\r\x0C");
     while (it.next()) |t| {
         if (!on and std.mem.eql(u8, t, class)) continue;

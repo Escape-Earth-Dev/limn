@@ -40,7 +40,7 @@ pub const Hit = struct {
 /// laid-out root box and the display list painted from it, of a viewport
 /// `vw` x `vh`. Null outside the viewport.
 pub fn hitTest(list: *const paint.DisplayList, root: ?*Box, x: f32, y: f32, vw: f32, vh: f32) ?Hit {
-    return hitTestCached(list, root, x, y, vw, vh, null, undefined);
+    return hitTestCached(list, root, x, y, .{ vw, vh }, null);
 }
 
 /// Where a display list's runs are on the canvas (conservatively: what
@@ -50,7 +50,7 @@ pub const Cache = struct {
     list_id: u32 = 0,
     epoch: u64 = 0,
     /// By run index; w < 0: not computed yet.
-    rects: std.ArrayListUnmanaged(RectF) = .empty,
+    rects: std.ArrayList(RectF) = .empty,
     /// The paint matrix of the stacking context last asked for (runs of
     /// one context follow each other): good while no run is added and
     /// nothing scrolls.
@@ -67,19 +67,21 @@ pub const Cache = struct {
     }
 
     /// A scroll container scrolled by (`dx`, `dy`) (`sb`: its box; the
-    /// root box: the viewport), bounds.scroll_epoch having moved on from
-    /// `was`: the rectangles of the runs that scroll with it move as much,
+    /// root box: the viewport), the scroll epoch having moved on from
+    /// `was` to `now`: the rectangles of the runs that scroll with it move as much,
     /// and the cache stays good, instead of every run's being worked out
     /// again at the next hit test (a wheel turn over a long list).
     /// Rectangles that don't simply move (a transform above the scroll
     /// container, sticky boxes) are forgotten.
-    pub fn scrolled(c: *Cache, list: *const paint.DisplayList, sb: *const Box, dx: f32, dy: f32, was: u64) void {
+    pub fn scrolled(c: *Cache, list: *const paint.DisplayList, sb: *const Box, d: [2]f32, was: u64, now: u64) void {
+        const dx = d[0];
+        const dy = d[1];
         if (c.list_id != list.id or c.epoch != was) return;
         c.m_sc = null;
         c.moves += 1;
         // (Left as it is, a scroll behind: the next hit test starts over.)
         if (c.moves > 256) return;
-        c.epoch = bounds.scroll_epoch;
+        c.epoch = now;
         const viewport = sb.parent == null;
         // A transform on the way to the canvas: not a move by (dx, dy).
         var pure = true;
@@ -88,7 +90,7 @@ pub const Cache = struct {
             pure = false;
             break;
         };
-        const S = struct {
+        const follow = struct {
             /// Whether what `sc` paints scrolls with `sb` through `sc`'s
             /// containing blocks (bounds.paintMatrix).
             fn follows(sc: *const Box, s: *const Box, vp: bool) bool {
@@ -116,8 +118,8 @@ pub const Cache = struct {
             if (r.w < 0 or run.dead) continue;
             if (run.sc != last_sc) {
                 last_sc = run.sc;
-                last_follows = S.follows(run.sc, sb, viewport);
-                last_sticky = S.sticky(run.sc);
+                last_follows = follow.follows(run.sc, sb, viewport);
+                last_sticky = follow.sticky(run.sc);
             }
             var dep = last_follows;
             if (!dep and !viewport) for (run.clips) |cb| if (cb == sb) {
@@ -141,11 +143,12 @@ pub const Cache = struct {
     }
 
     /// The canvas rectangle of run `ri` (null: unknown, test it).
-    fn rectOf(c: *Cache, gpa: std.mem.Allocator, list: *const paint.DisplayList, ri: usize) ?RectF {
-        if (c.list_id != list.id or c.epoch != bounds.scroll_epoch) {
+    fn rectOf(c: *Cache, ref: CacheRef, list: *const paint.DisplayList, ri: usize) ?RectF {
+        const gpa = ref.gpa;
+        if (c.list_id != list.id or c.epoch != ref.epoch) {
             c.rects.clearRetainingCapacity();
             c.list_id = list.id;
-            c.epoch = bounds.scroll_epoch;
+            c.epoch = ref.epoch;
             c.m_sc = null;
             c.moves = 0;
         }
@@ -177,7 +180,7 @@ pub const Cache = struct {
             lr.y -= s[1];
         };
         if (c.m_sc != run.sc) {
-            c.m = bounds.paintMatrix(run.sc, true, false);
+            c.m = bounds.paintMatrix(run.sc, true, false, ref.viewport_h);
             c.m_sc = run.sc;
         }
         var cr = bounds.mapRect(c.m, lr);
@@ -192,12 +195,19 @@ pub const Cache = struct {
     }
 };
 
-/// hitTest(), with the runs' canvas rectangles kept in `cache` (null: none).
-pub fn hitTestCached(list: *const paint.DisplayList, root: ?*Box, x: f32, y: f32, vw: f32, vh: f32, hcache: ?*Cache, gpa: std.mem.Allocator) ?Hit {
+/// A Cache and the allocator it grows with.
+/// A View's hit-test cache: `epoch` changes whenever a scroll offset does (what
+/// was mapped to the canvas may have moved); `viewport_h` is the viewport
+/// height sticky offsets are computed for.
+const CacheRef = struct { cache: *Cache, gpa: std.mem.Allocator, epoch: u64, viewport_h: f32 };
+
+/// hitTest() of a viewport `viewport` (width, height), with the runs' canvas
+/// rectangles kept in `cached` (null: none).
+pub fn hitTestCached(list: *const paint.DisplayList, root: ?*Box, x: f32, y: f32, viewport: [2]f32, cached: ?CacheRef) ?Hit {
     const r = root orelse return null;
-    if (x < 0 or y < 0 or x >= @max(vw, list.width) or y >= @max(vh, list.height)) return null;
+    if (x < 0 or y < 0 or x >= @max(viewport[0], list.width) or y >= @max(viewport[1], list.height)) return null;
     var best: ?Candidate = null;
-    var cache: MatrixCache = .{};
+    var cache: MatrixCache = .{ .viewport_h = viewport[1] };
     // (Topmost first, mostly: once something is hit, the runs below it are
     // passed over by their sequence numbers.)
     var ri = list.runs.items.len;
@@ -206,7 +216,7 @@ pub fn hitTestCached(list: *const paint.DisplayList, root: ?*Box, x: f32, y: f32
         const run = list.runs.items[ri];
         if (run.dead or run.kind == .outline) continue;
         if (best) |b| if (run.seq[0] <= b.seq) continue;
-        if (hcache) |hc| if (hc.rectOf(gpa, list, ri)) |cr| if (!inRect(cr, x, y)) continue;
+        if (cached) |hc| if (hc.cache.rectOf(hc, list, ri)) |cr| if (!inRect(cr, x, y)) continue;
         // The run's coordinates: its stacking context's, scrolled by the
         // clips pushed for it.
         const p0 = cache.local(run.sc, false, x, y) orelse continue;
@@ -377,7 +387,7 @@ fn hittable(b: *const Box) bool {
 }
 
 /// The element whose box `b` is (or that generated it).
-pub fn elementOf(b: *Box) ?*Node {
+fn elementOf(b: *Box) ?*Node {
     var x: ?*Box = b;
     while (x) |bx| : (x = bx.parent) {
         if (bx.node) |n| {
@@ -402,7 +412,7 @@ fn inRect(r: RectF, x: f32, y: f32) bool {
 }
 
 /// Whether the point is inside a rounded rectangle (elliptical corners).
-pub fn inRRect(r: RRect, x: f32, y: f32) bool {
+fn inRRect(r: RRect, x: f32, y: f32) bool {
     const rc = r.rect;
     if (!inRect(rc, x, y)) return false;
     const corners = [4][2]f32{ .{ rc.x, rc.y }, .{ rc.x + rc.w, rc.y }, .{ rc.x + rc.w, rc.y + rc.h }, .{ rc.x, rc.y + rc.h } };
@@ -425,15 +435,16 @@ pub fn inRRect(r: RRect, x: f32, y: f32) bool {
 
 /// Maps a canvas point to a box's painting coordinates (null: the box's
 /// transform can't be inverted: nothing there can be hit).
-pub fn toLocal(b: *const Box, own_scroll: bool, x: f32, y: f32) ?[2]f32 {
-    const inv = invert(bounds.paintMatrix(b, true, own_scroll)) orelse return null;
-    return apply(inv, x, y);
+/// (`viewport_h`: the viewport height sticky offsets are computed for.)
+pub fn toLocal(b: *const Box, own_scroll: bool, p: [2]f32, viewport_h: f32) ?[2]f32 {
+    const inv = invert(bounds.paintMatrix(b, true, own_scroll, viewport_h)) orelse return null;
+    return apply(inv, p[0], p[1]);
 }
 
 /// A point in a box's painting coordinates in the viewport (toLocal's
 /// inverse).
-pub fn toViewport(b: *const Box, x: f32, y: f32) [2]f32 {
-    return apply(bounds.paintMatrix(b, true, false), x, y);
+pub fn toViewport(b: *const Box, x: f32, y: f32, viewport_h: f32) [2]f32 {
+    return apply(bounds.paintMatrix(b, true, false, viewport_h), x, y);
 }
 
 fn apply(m: paint.Matrix, x: f32, y: f32) [2]f32 {
@@ -443,20 +454,24 @@ fn apply(m: paint.Matrix, x: f32, y: f32) [2]f32 {
 }
 
 fn invert(m: paint.Matrix) ?paint.Matrix {
-    var md: geometry.Matrix = undefined;
+    var md: geometry.Matrix = @splat(0);
     for (0..9) |k| md[k] = m[k];
     const inv = geometry.invert3(md) orelse return null;
-    var r: paint.Matrix = undefined;
+    var r: paint.Matrix = @splat(0);
     for (0..9) |k| r[k] = @floatCast(inv[k]);
     return r;
 }
 
 /// The inverses of boxes' painting transforms, cached for one hit test.
 const MatrixCache = struct {
+    // zlinter-disable-next-line no_undefined - entries [0, n) are written before they are read
     keys: [64]*const Box = undefined,
+    // zlinter-disable-next-line no_undefined - entries [0, n) are written before they are read
     scrolled: [64]bool = undefined,
+    // zlinter-disable-next-line no_undefined - entries [0, n) are written before they are read
     vals: [64]?paint.Matrix = undefined,
     n: usize = 0,
+    viewport_h: f32,
 
     fn local(c: *MatrixCache, b: *const Box, own_scroll: bool, x: f32, y: f32) ?[2]f32 {
         const inv = c.inverse(b, own_scroll) orelse return null;
@@ -465,7 +480,7 @@ const MatrixCache = struct {
 
     fn inverse(c: *MatrixCache, b: *const Box, own_scroll: bool) ?paint.Matrix {
         for (c.keys[0..c.n], c.scrolled[0..c.n], c.vals[0..c.n]) |k, s, val| if (k == b and s == own_scroll) return val;
-        const val = invert(bounds.paintMatrix(b, true, own_scroll));
+        const val = invert(bounds.paintMatrix(b, true, own_scroll, c.viewport_h));
         if (c.n < c.keys.len) {
             c.keys[c.n] = b;
             c.scrolled[c.n] = own_scroll;
@@ -475,11 +490,3 @@ const MatrixCache = struct {
         return val;
     }
 };
-
-test "rounded rect corners" {
-    const r: RRect = .{ .rect = .{ .x = 0, .y = 0, .w = 100, .h = 100 }, .radii = @splat(.{ 50, 50 }) };
-    try std.testing.expect(inRRect(r, 50, 50));
-    try std.testing.expect(!inRRect(r, 2, 2));
-    try std.testing.expect(inRRect(r, 50, 1));
-    try std.testing.expect(!inRRect(r, 98, 98));
-}

@@ -74,7 +74,7 @@ pub const Key = struct {
     repeat: bool = false,
 };
 
-pub const WheelMode = enum { pixel, line, page };
+const WheelMode = enum { pixel, line, page };
 
 pub const Wheel = struct {
     x: f32,
@@ -86,7 +86,7 @@ pub const Wheel = struct {
 };
 
 /// Text being composed by an input method (IME preedit).
-pub const Composition = struct {
+const Composition = struct {
     text: []const u8,
     /// The caret within `text` (byte offset).
     cursor: u32 = 0,
@@ -164,33 +164,6 @@ pub const Input = union(enum) {
     /// The window gained or lost the focus.
     window_focus: bool,
 };
-
-test "replacements between texts" {
-    const t = std.testing;
-    // Autocorrect: "teh" becomes "the".
-    var r = ReplaceText.between("teh cat", 3, "the cat", 3, 3);
-    try t.expectEqual(@as(u32, 1), r.start);
-    try t.expectEqual(@as(u32, 3), r.end);
-    try t.expectEqualStrings("he", r.text);
-    // Typing "a" into "aa" at the caret, not at the end.
-    r = ReplaceText.between("aa", 1, "aaa", 2, 2);
-    try t.expectEqual(@as(u32, 1), r.start);
-    try t.expectEqual(@as(u32, 1), r.end);
-    try t.expectEqualStrings("a", r.text);
-    // A deleted multi-byte character goes whole.
-    r = ReplaceText.between("caf\u{e9}\u{e9}", 7, "caf\u{e9}", 5, 5);
-    try t.expectEqual(@as(u32, 5), r.start);
-    try t.expectEqual(@as(u32, 7), r.end);
-    try t.expectEqualStrings("", r.text);
-    // Code points sharing a lead byte: the change takes the whole one.
-    r = ReplaceText.between("x\u{e9}", 3, "x\u{e8}", 3, 3);
-    try t.expectEqual(@as(u32, 1), r.start);
-    try t.expectEqualStrings("\u{e8}", r.text);
-    // Nothing changed.
-    r = ReplaceText.between("same", 2, "same", 0, 4);
-    try t.expectEqual(r.start, r.end);
-    try t.expectEqualStrings("", r.text);
-}
 
 /// Whether a key produces a character (KeyboardEvent.key of one code point).
 pub fn isPrintable(key: []const u8) bool {

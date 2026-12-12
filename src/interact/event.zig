@@ -3,7 +3,6 @@
 //! plus Limn's own: `action` (an element with data-action was activated)
 //! and `navigate` (a link was activated).
 
-const std = @import("std");
 const dom = @import("../dom.zig");
 const Node = dom.Node;
 const input = @import("input.zig");
@@ -82,12 +81,12 @@ pub const EventType = enum {
     }
 
     /// Whether the event bubbles (Event.bubbles in the DOM).
-    pub fn bubbles(t: EventType) bool {
+    fn bubbles(t: EventType) bool {
         return switch (t) {
             .pointerenter, .pointerleave, .mouseenter, .mouseleave, .focus, .blur, .toggle, .beforetoggle, .command, .scrollend, .close, .cancel, .invalid, .action, .navigate, .clipboard_write, .clipboard_read, .model, .picker => false,
             // (Scroll events bubble from the document only.)
             .scroll => false,
-            else => true,
+            .pointerover, .pointerdown, .pointermove, .pointerup, .pointercancel, .pointerout, .gotpointercapture, .lostpointercapture, .mouseover, .mousedown, .mousemove, .mouseup, .mouseout, .click, .dblclick, .auxclick, .contextmenu, .focusin, .focusout, .keydown, .keypress, .keyup, .beforeinput, .input, .change, .submit, .reset, .select, .wheel, .compositionstart, .compositionupdate, .compositionend => true,
         };
     }
 
@@ -95,16 +94,17 @@ pub const EventType = enum {
     pub fn cancelable(t: EventType) bool {
         return switch (t) {
             .pointerdown, .pointermove, .pointerup, .pointerover, .pointerout, .mousedown, .mousemove, .mouseup, .mouseover, .mouseout, .click, .dblclick, .auxclick, .contextmenu, .keydown, .keypress, .keyup, .beforeinput, .submit, .reset, .invalid, .wheel, .cancel, .beforetoggle, .command => true,
-            else => false,
+            .pointerenter, .pointercancel, .pointerleave, .gotpointercapture, .lostpointercapture, .mouseenter, .mouseleave, .focus, .blur, .focusin, .focusout, .input, .change, .toggle, .select, .scroll, .scrollend, .close, .compositionstart, .compositionupdate, .compositionend, .action, .navigate, .clipboard_write, .clipboard_read, .picker, .model => false,
         };
     }
 
-    pub fn isLimn(t: EventType) bool {
+    fn isLimn(t: EventType) bool {
         return t == .action or t == .navigate or t == .clipboard_write or t == .clipboard_read or t == .model or t == .picker;
     }
 };
 
 /// InputEvent.inputType.
+// zlinter-disable field_naming - the tags are the DOM's inputType strings (the C interface hands out their names)
 pub const InputType = enum {
     none,
     insertText,
@@ -122,6 +122,7 @@ pub const InputType = enum {
     historyUndo,
     historyRedo,
 };
+// zlinter-enable field_naming
 
 pub const Event = struct {
     type: EventType,
@@ -157,7 +158,7 @@ pub const Event = struct {
 };
 
 /// What a listener (View.listener) does with an event as it is dispatched.
-pub const Response = struct {
+const Response = struct {
     prevent_default: bool = false,
 };
 

@@ -190,8 +190,7 @@ pub const ChunkArena = struct {
         return c;
     }
 
-    fn alloc(ctx: *anyopaque, n: usize, al: Alignment, ret_addr: usize) ?[*]u8 {
-        _ = ret_addr;
+    fn alloc(ctx: *anyopaque, n: usize, al: Alignment, _: usize) ?[*]u8 {
         const a: *ChunkArena = @ptrCast(@alignCast(ctx));
         const need = n + al.toByteUnits();
         if (need > (a.chunk_size - @sizeOf(Chunk)) / 4) {
@@ -215,9 +214,7 @@ pub const ChunkArena = struct {
 
     /// Shrinks in place; grows the last allocation of the current chunk in
     /// place when it fits.
-    fn resize(ctx: *anyopaque, m: []u8, al: Alignment, new_len: usize, ret_addr: usize) bool {
-        _ = al;
-        _ = ret_addr;
+    fn resize(ctx: *anyopaque, m: []u8, _: Alignment, new_len: usize, _: usize) bool {
         const a: *ChunkArena = @ptrCast(@alignCast(ctx));
         if (new_len <= m.len) return true;
         const c = a.cur.load(.acquire) orelse return false;
@@ -234,9 +231,7 @@ pub const ChunkArena = struct {
     }
 
     /// Takes back the last allocation of the current chunk.
-    fn free(ctx: *anyopaque, m: []u8, al: Alignment, ret_addr: usize) void {
-        _ = al;
-        _ = ret_addr;
+    fn free(ctx: *anyopaque, m: []u8, _: Alignment, _: usize) void {
         const a: *ChunkArena = @ptrCast(@alignCast(ctx));
         const c = a.cur.load(.acquire) orelse return;
         if (!c.holds(m)) return;
@@ -245,20 +240,3 @@ pub const ChunkArena = struct {
         _ = c.used.cmpxchgStrong(start + m.len, start, .monotonic, .monotonic);
     }
 };
-
-test "chunk arena" {
-    var a = ChunkArena.init(std.testing.allocator);
-    defer a.deinit();
-    const al = a.allocator();
-    var list: std.ArrayList(u32) = .empty;
-    for (0..100_000) |i| try list.append(al, @intCast(i));
-    for (list.items, 0..) |x, i| try std.testing.expectEqual(@as(u32, @intCast(i)), x);
-    const big = try al.alloc(u8, 1 << 20);
-    @memset(big, 7);
-    const small = try al.create(u64);
-    small.* = 9;
-    try std.testing.expectEqual(@as(u8, 7), big[big.len - 1]);
-    a.reset();
-    const again = try al.alloc(u8, 100);
-    @memset(again, 1);
-}

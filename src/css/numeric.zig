@@ -77,7 +77,10 @@ pub const Unit = enum {
             .hz, .khz => .frequency,
             .dppx, .dpi, .dpcm => .resolution,
             .fr => .flex,
-            else => .length,
+            .px, .cm, .mm, .q, .in, .pt, .pc => .length,
+            .em, .rem, .ex, .rex, .ch, .rch, .cap, .rcap, .ic, .ric, .lh, .rlh, .qem => .length,
+            .vw, .vh, .vmin, .vmax, .vi, .vb => .length,
+            .cqw, .cqh, .cqi, .cqb, .cqmin, .cqmax => .length,
         };
     }
 
@@ -86,19 +89,19 @@ pub const Unit = enum {
         if (name.len > buf.len) return null;
         const l = std.ascii.lowerString(&buf, name);
         const map = std.StaticStringMap(Unit).initComptime(.{
-            .{ "px", .px },     .{ "cm", .cm },       .{ "mm", .mm },       .{ "q", .q },       .{ "in", .in },
-            .{ "pt", .pt },     .{ "pc", .pc },       .{ "em", .em },       .{ "rem", .rem },   .{ "ex", .ex },
-            .{ "rex", .rex },   .{ "ch", .ch },       .{ "rch", .rch },     .{ "cap", .cap },   .{ "rcap", .rcap },
-            .{ "ic", .ic },     .{ "ric", .ric },     .{ "lh", .lh },       .{ "rlh", .rlh },   .{ "vw", .vw },
-            .{ "vh", .vh },     .{ "vmin", .vmin },   .{ "vmax", .vmax },   .{ "vi", .vi },     .{ "vb", .vb },
-            .{ "svw", .vw },    .{ "svh", .vh },      .{ "svmin", .vmin },  .{ "svmax", .vmax }, .{ "svi", .vi },
-            .{ "svb", .vb },    .{ "lvw", .vw },      .{ "lvh", .vh },      .{ "lvmin", .vmin }, .{ "lvmax", .vmax },
-            .{ "lvi", .vi },    .{ "lvb", .vb },      .{ "dvw", .vw },      .{ "dvh", .vh },    .{ "dvmin", .vmin },
-            .{ "dvmax", .vmax }, .{ "dvi", .vi },     .{ "dvb", .vb },      .{ "cqw", .cqw },   .{ "cqh", .cqh },
-            .{ "cqi", .cqi },   .{ "cqb", .cqb },     .{ "cqmin", .cqmin }, .{ "cqmax", .cqmax }, .{ "deg", .deg },
-            .{ "grad", .grad }, .{ "rad", .rad },     .{ "turn", .turn },   .{ "s", .s },       .{ "ms", .ms },
-            .{ "hz", .hz },     .{ "khz", .khz },     .{ "dppx", .dppx },   .{ "x", .dppx },    .{ "dpi", .dpi },
-            .{ "dpcm", .dpcm }, .{ "fr", .fr },
+            .{ "px", .px },      .{ "cm", .cm },     .{ "mm", .mm },       .{ "q", .q },         .{ "in", .in },
+            .{ "pt", .pt },      .{ "pc", .pc },     .{ "em", .em },       .{ "rem", .rem },     .{ "ex", .ex },
+            .{ "rex", .rex },    .{ "ch", .ch },     .{ "rch", .rch },     .{ "cap", .cap },     .{ "rcap", .rcap },
+            .{ "ic", .ic },      .{ "ric", .ric },   .{ "lh", .lh },       .{ "rlh", .rlh },     .{ "vw", .vw },
+            .{ "vh", .vh },      .{ "vmin", .vmin }, .{ "vmax", .vmax },   .{ "vi", .vi },       .{ "vb", .vb },
+            .{ "svw", .vw },     .{ "svh", .vh },    .{ "svmin", .vmin },  .{ "svmax", .vmax },  .{ "svi", .vi },
+            .{ "svb", .vb },     .{ "lvw", .vw },    .{ "lvh", .vh },      .{ "lvmin", .vmin },  .{ "lvmax", .vmax },
+            .{ "lvi", .vi },     .{ "lvb", .vb },    .{ "dvw", .vw },      .{ "dvh", .vh },      .{ "dvmin", .vmin },
+            .{ "dvmax", .vmax }, .{ "dvi", .vi },    .{ "dvb", .vb },      .{ "cqw", .cqw },     .{ "cqh", .cqh },
+            .{ "cqi", .cqi },    .{ "cqb", .cqb },   .{ "cqmin", .cqmin }, .{ "cqmax", .cqmax }, .{ "deg", .deg },
+            .{ "grad", .grad },  .{ "rad", .rad },   .{ "turn", .turn },   .{ "s", .s },         .{ "ms", .ms },
+            .{ "hz", .hz },      .{ "khz", .khz },   .{ "dppx", .dppx },   .{ "x", .dppx },      .{ "dpi", .dpi },
+            .{ "dpcm", .dpcm },  .{ "fr", .fr },
         });
         if (ua and std.mem.eql(u8, l, "__qem")) return .qem;
         return map.get(l);
@@ -126,12 +129,15 @@ pub const Unit = enum {
             .dpi => 1.0 / 96.0,
             .dpcm => 2.54 / 96.0,
             .number, .percent, .fr => 1,
-            else => null,
+            // Relative lengths: resolved against a context.
+            .em, .rem, .ex, .rex, .ch, .rch, .cap, .rcap, .ic, .ric, .lh, .rlh, .qem => null,
+            .vw, .vh, .vmin, .vmax, .vi, .vb => null,
+            .cqw, .cqh, .cqi, .cqb, .cqmin, .cqmax => null,
         };
     }
 };
 
-pub const Dim = struct {
+const Dim = struct {
     value: f64,
     unit: Unit,
 };
@@ -172,7 +178,7 @@ pub const Node = union(enum) {
     leaf: Dim,
     op: struct { op: Op, args: []const Node },
 
-    pub fn isLeaf(n: Node) bool {
+    fn isLeaf(n: Node) bool {
         return n == .leaf;
     }
 };
@@ -284,7 +290,7 @@ fn nodeType(n: Node) ?Ty {
             },
             .sign, .sin, .cos, .tan, .pow, .sqrt, .log, .exp => return .{},
             .asin, .acos, .atan, .atan2 => return Ty.of(.angle),
-            else => {
+            .add, .sub, .min, .max, .clamp, .round_nearest, .round_up, .round_down, .round_zero, .mod, .rem, .abs, .hypot, .calc => {
                 var result: ?Ty = null;
                 for (o.args) |a| {
                     const t = nodeType(a) orelse return null;
@@ -297,7 +303,7 @@ fn nodeType(n: Node) ?Ty {
 }
 
 /// The category of an expression (null when its type is invalid).
-fn nodeCategory(n: Node) ?Unit.Category {
+pub fn nodeCategory(n: Node) ?Unit.Category {
     return (nodeType(n) orelse return null).category();
 }
 
@@ -443,7 +449,6 @@ pub const Stream = struct {
     }
 
     pub fn integer(s: *Stream, arena: Allocator) ?i64 {
-        const m = s.i;
         const p = s.peek() orelse return null;
         if (p == .token and p.token == .number) {
             if (!p.token.number.int) return null;
@@ -451,7 +456,6 @@ pub const Stream = struct {
             return clampInt(p.token.number.value);
         }
         const v = s.number(arena) orelse return null;
-        _ = m;
         if (std.math.isNan(v)) return null;
         return clampInt(@round(v));
     }
@@ -540,19 +544,12 @@ pub fn keywordFromName(comptime E: type, name: []const u8) ?E {
     return null;
 }
 
-/// The CSS keyword of an enum value (field name with '_' as '-').
-pub fn keywordName(comptime E: type, e: E) []const u8 {
-    switch (e) {
-        inline else => |x| return comptime kebab(@tagName(x)),
-    }
-}
-
 pub fn kebab(comptime s: []const u8) []const u8 {
     comptime {
         @setEvalBranchQuota(100000);
-        var out: [s.len]u8 = undefined;
-        for (s, 0..) |c, k| out[k] = if (c == '_') '-' else c;
-        const final = out;
+        var out_buf: [s.len]u8 = undefined;
+        for (s, 0..) |c, k| out_buf[k] = if (c == '_') '-' else c;
+        const final = out_buf;
         return &final;
     }
 }
@@ -567,18 +564,12 @@ fn tokenDim(t: Token, ua: bool) ?Dim {
 }
 
 const math_functions = std.StaticStringMap(Op).initComptime(.{
-    .{ "calc", .calc },   .{ "min", .min },     .{ "max", .max },   .{ "clamp", .clamp }, .{ "round", .round_nearest },
-    .{ "mod", .mod },     .{ "rem", .rem },     .{ "abs", .abs },   .{ "sign", .sign },   .{ "sin", .sin },
-    .{ "cos", .cos },     .{ "tan", .tan },     .{ "asin", .asin }, .{ "acos", .acos },   .{ "atan", .atan },
-    .{ "atan2", .atan2 }, .{ "pow", .pow },     .{ "sqrt", .sqrt }, .{ "hypot", .hypot }, .{ "log", .log },
+    .{ "calc", .calc },   .{ "min", .min },           .{ "max", .max },   .{ "clamp", .clamp }, .{ "round", .round_nearest },
+    .{ "mod", .mod },     .{ "rem", .rem },           .{ "abs", .abs },   .{ "sign", .sign },   .{ "sin", .sin },
+    .{ "cos", .cos },     .{ "tan", .tan },           .{ "asin", .asin }, .{ "acos", .acos },   .{ "atan", .atan },
+    .{ "atan2", .atan2 }, .{ "pow", .pow },           .{ "sqrt", .sqrt }, .{ "hypot", .hypot }, .{ "log", .log },
     .{ "exp", .exp },     .{ "-webkit-calc", .calc },
 });
-
-pub fn isMathFunction(name: []const u8) bool {
-    var buf: [16]u8 = undefined;
-    if (name.len > buf.len) return false;
-    return math_functions.get(std.ascii.lowerString(&buf, name)) != null;
-}
 
 fn parseMathFunction(arena: Allocator, f: CV.Function, ua: bool) ?Node {
     var buf: [16]u8 = undefined;
@@ -605,7 +596,7 @@ fn parseMathFunction(arena: Allocator, f: CV.Function, ua: bool) ?Node {
         .calc, .abs, .sign, .sin, .cos, .tan, .asin, .acos, .atan, .sqrt, .exp => 1,
         .clamp => 3,
         .mod, .rem, .atan2, .pow => 2,
-        else => null,
+        .add, .sub, .mul, .div, .min, .max, .round_nearest, .round_up, .round_down, .round_zero, .hypot, .log => null,
     };
     if (want) |w| if (nodes.items.len != w) return null;
     if (nodes.items.len == 0) return null;
@@ -623,10 +614,9 @@ fn parseSum(arena: Allocator, items: []const CV, ua: bool) ?Node {
         s.skipWs();
         if (s.i >= s.items.len) break;
         const t = s.items[s.i];
-        var op: Op = undefined;
         // `+`/`-` must be surrounded by whitespace; the tokenizer may also
         // produce a signed number (e.g. "1px -2px" is invalid in calc).
-        if (t.isDelim('+')) op = .add else if (t.isDelim('-')) op = .sub else return null;
+        const op: Op = if (t.isDelim('+')) .add else if (t.isDelim('-')) .sub else return null;
         if (s.i == 0 or !s.items[s.i - 1].isWs()) return null;
         s.i += 1;
         if (s.i >= s.items.len or !s.items[s.i].isWs()) return null;
@@ -646,11 +636,10 @@ fn parseProduct(arena: Allocator, s: *Stream) ?Node {
         s.skipWs();
         if (s.i >= s.items.len) break;
         const t = s.items[s.i];
-        var op: Op = undefined;
-        if (t.isDelim('*')) op = .mul else if (t.isDelim('/')) op = .div else {
+        const op: Op = if (t.isDelim('*')) .mul else if (t.isDelim('/')) .div else {
             s.i = m;
             break;
-        }
+        };
         s.i += 1;
         const right = parseValue(arena, s) orelse return null;
         const args = arena.alloc(Node, 2) catch return null;
@@ -687,337 +676,12 @@ fn parseValue(arena: Allocator, s: *Stream) ?Node {
     }
 }
 
-// ----------------------------------------------------------------------
-// Evaluation
-
-/// Resolves non-canonical units of a category (lengths to px etc.).
-pub const Resolver = struct {
-    ctx: *const anyopaque,
-    /// Returns px for a length unit (font, viewport, container relative).
-    lengthUnit: *const fn (ctx: *const anyopaque, unit: Unit) f64,
-    /// Effective zoom applied to absolute lengths (px, cm, in, ...).
-    zoom: f64 = 1,
-};
-
-/// The factor of an absolute unit, zoomed for lengths.
-fn absFactor(u: Unit, f: f64, res: ?Resolver) f64 {
-    const r = res orelse return f;
-    if (r.zoom != 1 and u.category() == .length) return f * r.zoom;
-    return f;
-}
-
-/// A resolved linear value: px (or deg/s/number) plus a percentage part.
-pub const Linear = struct {
-    value: f64 = 0,
-    pct: f64 = 0,
-    has_pct: bool = false,
-    has_value: bool = false,
-};
-
-/// Evaluates a math expression to a single canonical value (no percentages,
-/// no relative units). Returns null if it can't.
-pub fn evalConstant(n: Numeric) ?f64 {
-    switch (n) {
-        .dim => |d| {
-            const f = d.unit.canonicalFactor() orelse return null;
-            if (d.unit == .percent) return null;
-            return d.value * f;
-        },
-        .calc => |c| {
-            const r = evalNode(c.*, null, null) orelse return null;
-            if (r.has_pct) return null;
-            return r.value;
-        },
-    }
-}
-
-/// Evaluates to a linear combination; `pct_basis` resolves percentages to
-/// absolute values when given. Non-linear expressions involving unresolved
-/// percentages return null.
-pub fn evalNode(n: Node, res: ?Resolver, pct_basis: ?f64) ?Linear {
-    switch (n) {
-        .leaf => |d| {
-            if (d.unit == .percent) {
-                if (pct_basis) |b| return .{ .value = d.value * b / 100, .has_value = true };
-                return .{ .pct = d.value, .has_pct = true };
-            }
-            if (d.unit.canonicalFactor()) |f| return .{ .value = d.value * absFactor(d.unit, f, res), .has_value = true };
-            const r = res orelse return null;
-            return .{ .value = d.value * r.lengthUnit(r.ctx, d.unit), .has_value = true };
-        },
-        .op => |o| {
-            switch (o.op) {
-                .add, .sub => {
-                    const a = evalNode(o.args[0], res, pct_basis) orelse return null;
-                    var b = evalNode(o.args[1], res, pct_basis) orelse return null;
-                    if (o.op == .sub) {
-                        b.value = -b.value;
-                        b.pct = -b.pct;
-                    }
-                    return .{ .value = a.value + b.value, .pct = a.pct + b.pct, .has_pct = a.has_pct or b.has_pct, .has_value = a.has_value or b.has_value };
-                },
-                .mul => {
-                    const a = evalNode(o.args[0], res, pct_basis) orelse return null;
-                    const b = evalNode(o.args[1], res, pct_basis) orelse return null;
-                    // One side must be a plain number.
-                    if (!a.has_pct and isPlainNumber(o.args[0])) return scale(b, a.value);
-                    if (!b.has_pct and isPlainNumber(o.args[1])) return scale(a, b.value);
-                    if (!a.has_pct and !b.has_pct) return .{ .value = a.value * b.value, .has_value = true };
-                    return null;
-                },
-                .div => {
-                    const a = evalNode(o.args[0], res, pct_basis) orelse return null;
-                    const b = evalNode(o.args[1], res, pct_basis) orelse return null;
-                    if (b.has_pct) return null;
-                    if (isPlainNumber(o.args[1])) return scale(a, 1 / b.value);
-                    if (a.has_pct) return null;
-                    return .{ .value = a.value / b.value, .has_value = true };
-                },
-                else => {
-                    // Non-linear functions need concrete values.
-                    var vals: [8]f64 = undefined;
-                    if (o.args.len > vals.len) return null;
-                    for (o.args, 0..) |a, k| {
-                        const r = evalNode(a, res, pct_basis) orelse return null;
-                        if (r.has_pct) return null;
-                        vals[k] = r.value;
-                    }
-                    const v = applyOp(o.op, vals[0..o.args.len], o.args);
-                    return .{ .value = v, .has_value = true };
-                },
-            }
-        },
-    }
-}
-
-fn scale(l: Linear, f: f64) Linear {
-    return .{ .value = l.value * f, .pct = l.pct * f, .has_pct = l.has_pct, .has_value = l.has_value };
-}
-
-fn isPlainNumber(n: Node) bool {
-    return (nodeCategory(n) orelse return false) == .number;
-}
-
-fn applyOp(op: Op, v: []const f64, args: []const Node) f64 {
-    // Angle arguments are in degrees; plain numbers are radians.
-    const deg2rad: f64 = if (args.len > 0 and (op == .sin or op == .cos or op == .tan) and isPlainNumber(args[0])) 1 else std.math.pi / 180.0;
-    return switch (op) {
-        .min => blk: {
-            var m = v[0];
-            for (v[1..]) |x| m = @min(m, x);
-            break :blk m;
-        },
-        .max => blk: {
-            var m = v[0];
-            for (v[1..]) |x| m = @max(m, x);
-            break :blk m;
-        },
-        .clamp => @max(v[0], @min(v[1], v[2])),
-        .round_nearest, .round_up, .round_down, .round_zero => blk: {
-            const step = if (v.len > 1) v[1] else 1;
-            if (step == 0) break :blk std.math.nan(f64);
-            const q = v[0] / step;
-            const r = switch (op) {
-                .round_up => @ceil(q),
-                .round_down => @floor(q),
-                .round_zero => @trunc(q),
-                else => @floor(q + 0.5),
-            };
-            break :blk r * step;
-        },
-        .mod => v[0] - v[1] * @floor(v[0] / v[1]),
-        .rem => v[0] - v[1] * @trunc(v[0] / v[1]),
-        .abs => @abs(v[0]),
-        .sign => if (v[0] > 0) 1 else if (v[0] < 0) -1 else 0,
-        // Angles are in degrees; numbers are radians.
-        .sin => @sin(v[0] * deg2rad),
-        .cos => @cos(v[0] * deg2rad),
-        .tan => @tan(v[0] * deg2rad),
-        .asin => std.math.asin(v[0]) / deg2rad,
-        .acos => std.math.acos(v[0]) / deg2rad,
-        .atan => std.math.atan(v[0]) / deg2rad,
-        .atan2 => std.math.atan2(v[0], v[1]) / deg2rad,
-        .pow => std.math.pow(f64, v[0], v[1]),
-        .sqrt => @sqrt(v[0]),
-        .hypot => blk: {
-            var sum: f64 = 0;
-            for (v) |x| sum += x * x;
-            break :blk @sqrt(sum);
-        },
-        .log => if (v.len > 1) @log(v[0]) / @log(v[1]) else @log(v[0]),
-        .exp => @exp(v[0]),
-        else => v[0],
-    };
-}
-
-/// Like evalNode but trig functions treat number arguments as radians.
-pub fn evalNumber(n: Numeric, res: ?Resolver) ?f64 {
-    switch (n) {
-        .dim => |d| {
-            if (d.unit.canonicalFactor()) |f| return if (d.unit == .percent) null else d.value * absFactor(d.unit, f, res);
-            const r = res orelse return null;
-            return d.value * r.lengthUnit(r.ctx, d.unit);
-        },
-        .calc => |c| {
-            const l = evalNode(c.*, res, null) orelse return null;
-            if (l.has_pct) return null;
-            return l.value;
-        },
-    }
-}
-
-/// Converts a numeric expression into a computed form: absolute units
-/// resolved, percentages kept. Returns a simplified node tree.
-pub fn computeNode(arena: Allocator, n: Node, res: Resolver) Allocator.Error!Node {
-    switch (n) {
-        .leaf => |d| {
-            if (d.unit == .percent or d.unit == .number) return n;
-            if (d.unit.canonicalFactor()) |f| return .{ .leaf = .{ .value = d.value * absFactor(d.unit, f, res), .unit = canonicalUnit(d.unit) } };
-            return .{ .leaf = .{ .value = d.value * res.lengthUnit(res.ctx, d.unit), .unit = .px } };
-        },
-        .op => |o| {
-            // Fully resolvable subtrees collapse to a leaf.
-            if (evalNode(n, res, null)) |l| {
-                if (!l.has_pct) {
-                    const cat = nodeCategory(n) orelse .number;
-                    return .{ .leaf = .{ .value = l.value, .unit = categoryUnit(cat) } };
-                }
-            }
-            const args = try arena.alloc(Node, o.args.len);
-            for (o.args, 0..) |a, k| args[k] = try computeNode(arena, a, res);
-            return .{ .op = .{ .op = o.op, .args = args } };
-        },
-    }
-}
-
-pub fn canonicalUnit(u: Unit) Unit {
-    return categoryUnit(u.category());
-}
-
-fn categoryUnit(c: Unit.Category) Unit {
-    return switch (c) {
-        .number => .number,
-        .percent => .percent,
-        .length => .px,
-        .angle => .deg,
-        .time => .s,
-        .frequency => .hz,
-        .resolution => .dppx,
-        .flex => .fr,
-    };
-}
-
-/// Evaluates a computed node (px and % leaves) against a percentage basis.
-pub fn evalComputed(n: Node, basis: f64) f64 {
-    const l = evalNode(n, null, basis) orelse return 0;
-    return l.value;
-}
-
-/// Serializes a computed expression the way Blink prints computed calc()
-/// values: `calc(10% + 5px)`, `min(10%, 50px)`.
-pub fn writeComputed(w: *std.Io.Writer, n: Node) std.Io.Writer.Error!void {
-    if (n == .op and (n.op.op == .add or n.op.op == .sub or n.op.op == .mul or n.op.op == .div)) {
-        // A linear sum: Blink prints percentages first, then lengths.
-        if (evalNode(n, null, null)) |l| {
-            try w.writeAll("calc(");
-            try writeLinear(w, l);
-            try w.writeByte(')');
-            return;
-        }
-        try w.writeAll("calc(");
-        try writeInner(w, n);
-        try w.writeByte(')');
-        return;
-    }
-    try writeInner(w, n);
-}
-
-fn writeLinear(w: *std.Io.Writer, l: Linear) !void {
-    if (l.has_pct) {
-        try parser.writeNumber(w, l.pct);
-        try w.writeByte('%');
-        if (l.value != 0 or !l.has_value) {
-            if (l.value < 0) {
-                try w.writeAll(" - ");
-                try parser.writeNumber(w, -l.value);
-            } else {
-                try w.writeAll(" + ");
-                try parser.writeNumber(w, l.value);
-            }
-            try w.writeAll("px");
-        }
-    } else {
-        try parser.writeNumber(w, l.value);
-        try w.writeAll("px");
-    }
-}
-
-fn writeInner(w: *std.Io.Writer, n: Node) std.Io.Writer.Error!void {
-    switch (n) {
-        .leaf => |d| {
-            try parser.writeNumber(w, d.value);
-            try w.writeAll(switch (d.unit) {
-                .number => "",
-                .percent => "%",
-                .px => "px",
-                .deg => "deg",
-                .s => "s",
-                else => "",
-            });
-        },
-        .op => |o| {
-            const name: ?[]const u8 = switch (o.op) {
-                .min => "min",
-                .max => "max",
-                .clamp => "clamp",
-                .round_nearest, .round_up, .round_down, .round_zero => "round",
-                .mod => "mod",
-                .rem => "rem",
-                .abs => "abs",
-                .sign => "sign",
-                .hypot => "hypot",
-                else => null,
-            };
-            if (name) |nm| {
-                try w.writeAll(nm);
-                try w.writeByte('(');
-                switch (o.op) {
-                    .round_up => try w.writeAll("up, "),
-                    .round_down => try w.writeAll("down, "),
-                    .round_zero => try w.writeAll("to-zero, "),
-                    else => {},
-                }
-                for (o.args, 0..) |a, k| {
-                    if (k > 0) try w.writeAll(", ");
-                    try writeInner(w, a);
-                }
-                try w.writeByte(')');
-                return;
-            }
-            if (evalNode(n, null, null)) |l| return writeLinear(w, l);
-            try writeInner(w, o.args[0]);
-            try w.writeAll(switch (o.op) {
-                .add => " + ",
-                .sub => " - ",
-                .mul => " * ",
-                .div => " / ",
-                else => " ? ",
-            });
-            try writeInner(w, o.args[1]);
-        },
-    }
-}
-
-test "calc" {
-    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
-    defer arena.deinit();
-    const a = arena.allocator();
-    const items = try parser.parseComponentValues(a, "calc(10% + 2 * 5px) min(1px, 2px)");
-    var s = Stream.init(items);
-    const n = s.lengthPercent(a).?;
-    const l = evalNode(n.calc.*, null, null).?;
-    try std.testing.expectEqual(@as(f64, 10), l.pct);
-    try std.testing.expectEqual(@as(f64, 10), l.value);
-    const m = s.length(a).?;
-    try std.testing.expectEqual(@as(f64, 1), evalConstant(m).?);
-}
+// Evaluation and serialization of math functions (numeric_eval.zig).
+const numeric_eval = @import("numeric_eval.zig");
+pub const Resolver = numeric_eval.Resolver;
+pub const evalConstant = numeric_eval.evalConstant;
+pub const evalNode = numeric_eval.evalNode;
+pub const evalNumber = numeric_eval.evalNumber;
+pub const computeNode = numeric_eval.computeNode;
+pub const evalComputed = numeric_eval.evalComputed;
+pub const writeComputed = numeric_eval.writeComputed;

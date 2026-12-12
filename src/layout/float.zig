@@ -21,7 +21,7 @@ pub const Exclusion = struct {
 };
 
 /// Free inline range [left, right) at some block offset.
-pub const Opportunity = struct {
+const Opportunity = struct {
     left: LU,
     right: LU,
 
@@ -60,14 +60,15 @@ pub const Space = struct {
             switch (f.side) {
                 .left => o.left = @max(o.left, f.right),
                 .right => o.right = @min(o.right, f.left),
-                else => {},
+                // Placed floats are stored with their physical side.
+                .none, .inline_start, .inline_end => {},
             }
         }
         return o;
     }
 
     /// Whether any float overlaps the band [top, bottom) inside [cb_left, cb_right).
-    pub fn hasFloatsIn(s: *const Space, top: LU, bottom: LU, cb_left: LU, cb_right: LU) bool {
+    fn hasFloatsIn(s: *const Space, top: LU, bottom: LU, cb_left: LU, cb_right: LU) bool {
         const o = s.opportunity(top, bottom, cb_left, cb_right);
         return o.left != cb_left or o.right != cb_right;
     }
@@ -89,7 +90,7 @@ pub const Space = struct {
                 .left => f.side == .left,
                 .right => f.side == .right,
                 .both => true,
-                else => false,
+                .none, .inline_start, .inline_end => false,
             };
             if (hit) y = @max(y orelse f.bottom, f.bottom);
         }
@@ -118,20 +119,16 @@ pub const Space = struct {
         return y;
     }
 
-    /// Places a float margin box of `w` x `h` at or below `y_min`, within
-    /// [cb_left, cb_right). Returns its margin-box top-left corner.
-    pub fn place(s: *Space, a: Allocator, box: ?*const anyopaque, side: v.Float, w: LU, h: LU, y_min: LU, cb_left: LU, cb_right: LU) !struct { x: LU, y: LU } {
-        var y = @max(y_min, s.last_top);
-        var guard: usize = 0;
-        while (guard < 1000) : (guard += 1) {
-            const o = s.opportunity(y, y + h, cb_left, cb_right);
-            if (o.width() >= w or !s.hasFloatsIn(y, y + h, cb_left, cb_right)) break;
-            y = s.nextBottom(y) orelse break;
-        }
+    /// Places float `f`, a margin box of `f.w` x `f.h`, at or below `y_min`,
+    /// within [cb_left, cb_right). Returns its margin-box top-left corner.
+    pub fn place(s: *Space, a: Allocator, f: struct { box: ?*const anyopaque, side: v.Float, w: LU, h: LU }, y_min: LU, cb_left: LU, cb_right: LU) !struct { x: LU, y: LU } {
+        const w = f.w;
+        const h = f.h;
+        const y = s.findTop(w, h, y_min, cb_left, cb_right);
         const o = s.opportunity(y, y + h, cb_left, cb_right);
-        const phys = side.physical();
+        const phys = f.side.physical();
         const x = if (phys == .right) o.right - w else o.left;
-        try s.floats.append(a, .{ .box = box, .side = phys, .left = x, .right = x + w, .top = y, .bottom = y + h });
+        try s.floats.append(a, .{ .box = f.box, .side = phys, .left = x, .right = x + w, .top = y, .bottom = y + h });
         s.max_bottom = @max(s.max_bottom, y + h);
         s.last_top = y;
         return .{ .x = x, .y = y };

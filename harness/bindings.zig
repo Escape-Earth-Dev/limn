@@ -39,7 +39,7 @@ pub fn run(init: std.process.Init, args: []const [:0]const u8) !void {
         try w.writeAll("}");
     }
     try w.writeAll("\n], \"keys\": [");
-    var seen: std.StringArrayHashMapUnmanaged(void) = .empty;
+    var seen: std.array_hash_map.String(void) = .empty;
     defer seen.deinit(gpa);
     for (list.items) |b| if (b.key.len > 0) try seen.put(gpa, b.key, {});
     for (seen.keys(), 0..) |k, i| {
@@ -63,18 +63,18 @@ pub fn run(init: std.process.Init, args: []const [:0]const u8) !void {
 /// "tag#id" (or the tag and its position among its siblings).
 fn describe(w: *std.Io.Writer, n: *Node) !void {
     const e = n.asElement().?;
-    var buf: [256]u8 = undefined;
-    var fw: std.Io.Writer = .fixed(&buf);
-    fw.print("{s}", .{e.local_name}) catch {};
+    try w.writeByte('"');
+    try std.json.Stringify.encodeJsonStringChars(e.local_name, .{}, w);
     if (e.getAttribute("id")) |id| {
-        fw.print("#{s}", .{id}) catch {};
+        try w.writeByte('#');
+        try std.json.Stringify.encodeJsonStringChars(id, .{}, w);
     } else {
         var i: usize = 1;
         var s = n.prev_sibling;
         while (s) |x| : (s = x.prev_sibling) if (x.isElement()) {
             i += 1;
         };
-        fw.print(":nth-child({d})", .{i}) catch {};
+        try w.print(":nth-child({d})", .{i});
     }
-    try std.json.Stringify.value(fw.buffered(), .{}, w);
+    try w.writeByte('"');
 }

@@ -28,7 +28,11 @@ pub const Gsub = struct {
         var g: Gsub = .{ .data = data };
         const t = table orelse return g;
         g.table = t;
-        g.parseFeatures(gpa) catch {};
+        g.parseFeatures(gpa) catch {
+            // Out of memory: the font is used without substitutions.
+            g.deinit(gpa);
+            return .{ .data = data };
+        };
         return g;
     }
 
@@ -69,6 +73,7 @@ pub const Gsub = struct {
             const feat = feature_list + g.u16at(rec + 4);
             const n_lookups = g.u16at(feat + 2);
             const list = try gpa.alloc(u16, n_lookups);
+            errdefer gpa.free(list);
             for (0..n_lookups) |j| list[j] = g.u16at(feat + 4 + j * 2);
             const gop = try g.features.getOrPut(gpa, tag);
             if (gop.found_existing) gpa.free(gop.value_ptr.*);
@@ -85,6 +90,7 @@ pub const Gsub = struct {
         const lookups = g.features.get(tag) orelse return glyph;
         const key = (@as(u64, tag) << 16) | glyph;
         if (g.cache.get(key)) |v| return if (v == 0xFFFF) glyph else v;
+        // A substitution done by one lookup feeds the next.
         var out = glyph;
         const lookup_list = g.table + g.u16at(g.table + 8);
         const n = g.u16at(lookup_list);
@@ -93,16 +99,16 @@ pub const Gsub = struct {
             const lookup = lookup_list + g.u16at(lookup_list + 2 + @as(usize, li) * 2);
             var ltype = g.u16at(lookup);
             const n_sub = g.u16at(lookup + 4);
-            for (0..n_sub) |si| {
+            subtables: for (0..n_sub) |si| {
                 var sub = lookup + g.u16at(lookup + 6 + si * 2);
                 if (ltype == 7) {
                     // Extension: the real lookup type and a 32-bit offset.
                     ltype = g.u16at(sub + 2);
                     sub = sub + g.u32at(sub + 4);
                 }
-                if (ltype != 1) continue;
+                if (ltype != 1) continue :subtables;
                 const fmt = g.u16at(sub);
-                const cov = g.coverageIndex(sub + g.u16at(sub + 2), out) orelse continue;
+                const cov = g.coverageIndex(sub + g.u16at(sub + 2), out) orelse continue :subtables;
                 if (fmt == 1) {
                     const delta: i16 = @bitCast(g.u16at(sub + 4));
                     out = @bitCast(@as(i16, @bitCast(out)) +% delta);
@@ -112,10 +118,9 @@ pub const Gsub = struct {
                 }
                 break;
             }
-            // A substitution done by one lookup feeds the next.
-            if (ltype == 7) continue;
         }
-        g.cache.put(gpa, key, if (out == glyph) 0xFFFF else out) catch {};
+        // Not cached when the cache can't grow: looked up again next time.
+        g.cache.put(gpa, key, if (out == glyph) 0xFFFF else out) catch return out;
         return out;
     }
 

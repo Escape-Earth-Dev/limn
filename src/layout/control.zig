@@ -29,7 +29,7 @@ pub fn isStyledControl(s: *const ComputedStyle, control: box_mod.ControlKind) bo
         // The UA sheet gives buttons the ButtonFace and ButtonBorder system colors.
         .push_button => .{ .bg = systemRgb(.buttonface, dark), .border = systemRgb(.buttonborder, dark), .width = 2, .style = .outset, .disabled_bg = .{ 239, 239, 239 } },
         .select_menu => .{ .bg = if (dark) .{ 59, 59, 59 } else .{ 255, 255, 255 }, .border = if (dark) .{ 133, 133, 133 } else .{ 118, 118, 118 }, .width = 1, .style = .solid },
-        else => return false,
+        .checkbox, .radio, .select_list_box, .meter, .progress, .file, .range, .color, .date_time, .permission => return false,
     };
     for (s.background_image) |img| if (img != .none) return true;
     const bg = s.background_color.toRgba();
@@ -57,7 +57,7 @@ fn systemRgb(s: color.System, dark: bool) [3]u8 {
 
 /// The box metrics of a file input's button (::file-selector-button, or
 /// the native button: 1px 6px padding, 2px border, 4px end margin).
-pub const FileButton = struct {
+const FileButton = struct {
     shown: bool = true,
     /// Horizontal / vertical padding + border.
     extra_w: f32 = 16,
@@ -86,8 +86,8 @@ pub fn fileButton(b: *const Box) FileButton {
 
 /// Padding Chromium's menu list adds inside the select's border (Windows).
 pub const menulist_padding_start: i32 = 4;
-pub const menulist_padding_end: i32 = 16;
-pub const menulist_padding_vertical: i32 = 1;
+const menulist_padding_end: i32 = 16;
+const menulist_padding_vertical: i32 = 1;
 /// Width reserved for a textarea's vertical scrollbar.
 pub const scrollbar_width: i32 = 15;
 
@@ -108,9 +108,8 @@ fn avgCharWidth(f: *const layout.FontInfo) f32 {
 }
 
 pub fn layoutControl(ctx: *Ctx, b: *Box, cb_width: LU) Allocator.Error!void {
-    const e = b.element().?;
     const s = b.style;
-    const f = ctx.fontFor(s);
+    const f = try ctx.fontFor(s);
     const line_h = inline_mod.lineHeightLU(f, s);
     const horiz = b.border.horizontal() + b.padding.horizontal();
     const vert = b.border.vertical() + b.padding.vertical();
@@ -118,156 +117,11 @@ pub fn layoutControl(ctx: *Ctx, b: *Box, cb_width: LU) Allocator.Error!void {
         const leading = line_h - f.ascent - f.descent;
         (try b.extMut(ctx.arena)).control_font = .{ .line_h = line_h, .ascent_with_leading = f.ascent + unit.floor(@divTrunc(leading, 2)) };
     }
-
-    var content_w: LU = 0;
-    var content_h: LU = 0;
-    switch (b.control) {
-        .text_field, .password_field, .color => {
-            const cw = avgCharWidth(f);
-            const n = sizeAttr(e, "size", 20);
-            var w = cw * @as(f32, @floatFromInt(n));
-            const max_cw = @round(f.max_char_width);
-            if (max_cw > cw) w += max_cw - cw;
-            content_w = unit.fromInt(@intFromFloat(@ceil(w)));
-            content_h = line_h;
-        },
-        .permission => {
-            // A 1.3em icon, a 5px gap and the label; the label line is
-            // centered against the icon.
-            const icon = unit.fromPx(1.3 * s.font_size);
-            const ls = b.ext().label_style orelse s;
-            const tw = try ctx.measureText(ls, b.generated_text orelse "");
-            content_w = icon + unit.fromInt(5) + unit.fromPxCeil(tw);
-            const label_h = inline_mod.lineHeightLU(ctx.fontFor(ls), ls);
-            content_h = @max(icon, label_h);
-            const lf = ctx.fontFor(ls);
-            const leading = label_h - lf.ascent - lf.descent;
-            (try b.extMut(ctx.arena)).control_font = .{ .line_h = label_h, .ascent_with_leading = lf.ascent + unit.floor(@divTrunc(leading, 2)) };
-        },
-        .range => {
-            // Default slider track length and native thumb height.
-            content_w = unit.fromInt(129);
-            content_h = unit.fromInt(16);
-        },
-        .file => {
-            // Chromium: max(34 * width("0"), label + button + 4), rounded up.
-            const label_w = try ctx.measureText(s, "No file chosen");
-            const fb = fileButton(b);
-            const button_w = if (fb.shown) try ctx.measureText(s, "Choose File") + fb.extra_w else 0;
-            (try b.extMut(ctx.arena)).file_button_w = unit.fromPx(button_w);
-            const w = @max(34 * f.zero_width, label_w + button_w + (if (fb.shown) fb.gap else 0));
-            content_w = unit.fromInt(@intFromFloat(@ceil(w)));
-            content_h = line_h + (if (fb.shown) unit.fromPx(fb.extra_h) else 0);
-        },
-        .date_time => {
-            const t = e.getAttribute("type") orelse "date";
-            const ch = f.zero_width;
-            const em = s.font_size;
-            if (std.ascii.eqlIgnoreCase(t, "time")) {
-                // hh:mm AM — three fields with 1px padding each side.
-                const fields = unit.fromPxCeil(2 * ch + 2) * 3 + unit.fromPxCeil(ch) * 2;
-                // Clock icon: 1.05em + 3px padding each side, 8px margin.
-                const icon_w = unit.fromPx(@floatCast(@as(f64, em) * 1.05)) + unit.fromInt(6 + 8);
-                // Chromium rounds the time field's intrinsic width up to a whole pixel.
-                content_w = unit.ceil(fields + icon_w);
-                const icon_h = unit.fromPx(@floatCast(@as(f64, em) * 1.05)) + unit.fromInt(6);
-                content_h = @max(line_h + unit.fromInt(2), icon_h);
-            } else {
-                // The edit area's min-width is the whole-pixel ceiling of its
-                // fields at their widest values plus literals (en-US), with
-                // 1px padding on each side of every field:
-                //   date            mm/dd/yyyy               (year: 6 digits)
-                //   datetime-local  mm/dd/yyyy,hh:mm AM
-                //   month           September yyyy
-                //   week            Week ww, yyyy
-                const Layout = struct { chars: f32, fields: f32 };
-                const lay: Layout = if (std.ascii.eqlIgnoreCase(t, "datetime-local"))
-                    .{ .chars = 21, .fields = 6 }
-                else if (std.ascii.eqlIgnoreCase(t, "month"))
-                    .{ .chars = 16, .fields = 2 }
-                else if (std.ascii.eqlIgnoreCase(t, "week"))
-                    .{ .chars = 15, .fields = 2 }
-                else
-                    .{ .chars = 12, .fields = 3 };
-                const fields = unit.fromInt(@intFromFloat(@ceil(lay.chars * ch + 2 * lay.fields)));
-                // Calendar icon: 1em + 2px padding each side.
-                const icon = unit.fromPx(em) + unit.fromInt(4);
-                content_w = fields + icon;
-                content_h = @max(line_h + unit.fromInt(2), icon);
-            }
-            (try b.extMut(ctx.arena)).date_time_edit_h = line_h + unit.fromInt(2);
-        },
-        .checkbox, .radio => {
-            // appearance: none removes the native widget (no intrinsic size).
-            const sz: LU = if (s.appearance == .none) 0 else unit.fromInt(13);
-            content_w = sz;
-            content_h = sz;
-        },
-        .push_button => {
-            const label = b.generated_text orelse "";
-            const tw = try ctx.measureText(s, label);
-            content_w = unit.fromPxCeil(tw);
-            content_h = line_h;
-        },
-        .select_menu => {
-            var maxw: f32 = 0;
-            var it: ?*dom.Node = b.node.?.first_child;
-            const root = b.node.?;
-            while (it) |n| : (it = n.nextInTree(root)) {
-                if (!n.isHtml(.option)) continue;
-                var label = try optionLabel(ctx.arena, n);
-                // Options in a group are indented (TextIndentedToRespectGroupLabel).
-                if (n.parent) |p| if (p.isHtml(.optgroup)) {
-                    label = try std.mem.concat(ctx.arena, u8, &.{ "    ", label });
-                };
-                maxw = @max(maxw, try ctx.measureText(s, label));
-            }
-            // appearance: none drops the internal padding for the arrow.
-            const native = s.appearance != .none;
-            content_w = unit.fromInt(@intFromFloat(@ceil(maxw))) + (if (native) unit.fromInt(menulist_padding_start + menulist_padding_end) else 0);
-            content_h = line_h + (if (native) unit.fromInt(2 * menulist_padding_vertical) else 0);
-        },
-        .select_list_box => {
-            // Options are block boxes; the list box is as wide as the widest
-            // and `size` items tall (item height = tallest option).
-            var maxw: LU = 0;
-            var c = b.first_child;
-            while (c) |ch| : (c = ch.next_sibling) {
-                const r = try layout.outerIntrinsic(ctx, ch);
-                maxw = @max(maxw, r.max);
-            }
-            var item_h: LU = 0;
-            c = b.first_child;
-            var y: LU = b.border.top + b.padding.top;
-            while (c) |ch| : (c = ch.next_sibling) {
-                try layout.layoutBlockLevel(ctx, ch, maxw);
-                ch.x = b.border.left + b.padding.left + ch.margin.left;
-                ch.y = y + ch.margin.top;
-                ch.laid_out = true;
-                y = ch.y + ch.height + ch.margin.bottom;
-                item_h = @max(item_h, maxItemHeight(ch));
-            }
-            if (b.first_child == null) item_h = f.ascent + f.descent + unit.fromInt(1);
-            const rows = sizeAttr(e, "size", if (e.hasAttribute("multiple")) 4 else 1);
-            content_w = maxw;
-            content_h = item_h * @as(LU, @intCast(rows));
-        },
-        .textarea => {
-            const cols = sizeAttr(e, "cols", 20);
-            const rows = sizeAttr(e, "rows", 2);
-            const cw = avgCharWidth(f);
-            content_w = unit.fromInt(@intFromFloat(@ceil(cw * @as(f32, @floatFromInt(cols))))) + unit.fromInt(scrollbar_width);
-            content_h = line_h * @as(LU, @intCast(rows));
-        },
-        .meter, .progress => {
-            content_w = 0;
-            content_h = 0;
-        },
-    }
+    const content = try contentSize(ctx, b, f, line_h);
 
     // Specified sizes override intrinsic ones.
-    var border_w = content_w + horiz;
-    var border_h = content_h + vert;
+    var border_w = content.w + horiz;
+    var border_h = content.h + vert;
     switch (s.width) {
         .px, .percent => {
             const w = layout.resolveLength(s.width, cb_width);
@@ -289,6 +143,158 @@ pub fn layoutControl(ctx: *Ctx, b: *Box, cb_width: LU) Allocator.Error!void {
     b.height = border_h;
     b.first_baseline = baseline(b);
     b.last_baseline = b.first_baseline;
+}
+
+const Size = struct { w: LU, h: LU };
+
+/// The intrinsic content-box size of a control (before width / height and
+/// their min / max apply).
+fn contentSize(ctx: *Ctx, b: *Box, f: *const layout.FontInfo, line_h: LU) Allocator.Error!Size {
+    const e = b.element().?;
+    const s = b.style;
+    switch (b.control) {
+        .text_field, .password_field, .color => {
+            const cw = avgCharWidth(f);
+            const n = sizeAttr(e, "size", 20);
+            var w = cw * @as(f32, @floatFromInt(n));
+            const max_cw = @round(f.max_char_width);
+            if (max_cw > cw) w += max_cw - cw;
+            return .{ .w = unit.fromInt(@intFromFloat(@ceil(w))), .h = line_h };
+        },
+        .permission => {
+            // A 1.3em icon, a 5px gap and the label; the label line is
+            // centered against the icon.
+            const icon = unit.fromPx(1.3 * s.font_size);
+            const ls = b.ext().label_style orelse s;
+            const tw = try ctx.measureText(ls, b.generated_text orelse "");
+            const content_w = icon + unit.fromInt(5) + unit.fromPxCeil(tw);
+            const label_h = inline_mod.lineHeightLU(try ctx.fontFor(ls), ls);
+            const content_h = @max(icon, label_h);
+            const lf = try ctx.fontFor(ls);
+            const leading = label_h - lf.ascent - lf.descent;
+            (try b.extMut(ctx.arena)).control_font = .{ .line_h = label_h, .ascent_with_leading = lf.ascent + unit.floor(@divTrunc(leading, 2)) };
+            return .{ .w = content_w, .h = content_h };
+        },
+        // Default slider track length and native thumb height.
+        .range => return .{ .w = unit.fromInt(129), .h = unit.fromInt(16) },
+        .file => {
+            // Chromium: max(34 * width("0"), label + button + 4), rounded up.
+            const label_w = try ctx.measureText(s, "No file chosen");
+            const fb = fileButton(b);
+            const button_w = if (fb.shown) try ctx.measureText(s, "Choose File") + fb.extra_w else 0;
+            (try b.extMut(ctx.arena)).file_button_w = unit.fromPx(button_w);
+            const w = @max(34 * f.zero_width, label_w + button_w + (if (fb.shown) fb.gap else 0));
+            return .{ .w = unit.fromInt(@intFromFloat(@ceil(w))), .h = line_h + (if (fb.shown) unit.fromPx(fb.extra_h) else 0) };
+        },
+        .date_time => return dateTimeSize(ctx, b, f, line_h),
+        .checkbox, .radio => {
+            // appearance: none removes the native widget (no intrinsic size).
+            const sz: LU = if (s.appearance == .none) 0 else unit.fromInt(13);
+            return .{ .w = sz, .h = sz };
+        },
+        .push_button => {
+            const label = b.generated_text orelse "";
+            const tw = try ctx.measureText(s, label);
+            return .{ .w = unit.fromPxCeil(tw), .h = line_h };
+        },
+        .select_menu => {
+            var maxw: f32 = 0;
+            var it: ?*dom.Node = b.node.?.first_child;
+            const root = b.node.?;
+            while (it) |n| : (it = n.nextInTree(root)) {
+                if (!n.isHtml(.option)) continue;
+                var label = try optionLabel(ctx.arena, n);
+                // Options in a group are indented (TextIndentedToRespectGroupLabel).
+                if (n.parent) |p| if (p.isHtml(.optgroup)) {
+                    label = try std.mem.concat(ctx.arena, u8, &.{ "    ", label });
+                };
+                maxw = @max(maxw, try ctx.measureText(s, label));
+            }
+            // appearance: none drops the internal padding for the arrow.
+            const native = s.appearance != .none;
+            return .{
+                .w = unit.fromInt(@intFromFloat(@ceil(maxw))) + (if (native) unit.fromInt(menulist_padding_start + menulist_padding_end) else 0),
+                .h = line_h + (if (native) unit.fromInt(2 * menulist_padding_vertical) else 0),
+            };
+        },
+        .select_list_box => return listBoxSize(ctx, b, f),
+        .textarea => {
+            const cols = sizeAttr(e, "cols", 20);
+            const rows = sizeAttr(e, "rows", 2);
+            const cw = avgCharWidth(f);
+            return .{
+                .w = unit.fromInt(@intFromFloat(@ceil(cw * @as(f32, @floatFromInt(cols))))) + unit.fromInt(scrollbar_width),
+                .h = line_h * @as(LU, @intCast(rows)),
+            };
+        },
+        .meter, .progress => return .{ .w = 0, .h = 0 },
+    }
+}
+
+/// The content size of a date / time input: its edit fields and picker icon.
+fn dateTimeSize(ctx: *Ctx, b: *Box, f: *const layout.FontInfo, line_h: LU) Allocator.Error!Size {
+    const e = b.element().?;
+    const t = e.getAttribute("type") orelse "date";
+    const ch = f.zero_width;
+    const em = b.style.font_size;
+    const size: Size = if (std.ascii.eqlIgnoreCase(t, "time")) time: {
+        // hh:mm AM — three fields with 1px padding each side.
+        const fields = unit.fromPxCeil(2 * ch + 2) * 3 + unit.fromPxCeil(ch) * 2;
+        // Clock icon: 1.05em + 3px padding each side, 8px margin.
+        const icon_w = unit.fromPx(@floatCast(@as(f64, em) * 1.05)) + unit.fromInt(6 + 8);
+        const icon_h = unit.fromPx(@floatCast(@as(f64, em) * 1.05)) + unit.fromInt(6);
+        // Chromium rounds the time field's intrinsic width up to a whole pixel.
+        break :time .{ .w = unit.ceil(fields + icon_w), .h = @max(line_h + unit.fromInt(2), icon_h) };
+    } else date: {
+        // The edit area's min-width is the whole-pixel ceiling of its
+        // fields at their widest values plus literals (en-US), with
+        // 1px padding on each side of every field:
+        //   date            mm/dd/yyyy               (year: 6 digits)
+        //   datetime-local  mm/dd/yyyy,hh:mm AM
+        //   month           September yyyy
+        //   week            Week ww, yyyy
+        const Layout = struct { chars: f32, fields: f32 };
+        const lay: Layout = if (std.ascii.eqlIgnoreCase(t, "datetime-local"))
+            .{ .chars = 21, .fields = 6 }
+        else if (std.ascii.eqlIgnoreCase(t, "month"))
+            .{ .chars = 16, .fields = 2 }
+        else if (std.ascii.eqlIgnoreCase(t, "week"))
+            .{ .chars = 15, .fields = 2 }
+        else
+            .{ .chars = 12, .fields = 3 };
+        const fields = unit.fromInt(@intFromFloat(@ceil(lay.chars * ch + 2 * lay.fields)));
+        // Calendar icon: 1em + 2px padding each side.
+        const icon = unit.fromPx(em) + unit.fromInt(4);
+        break :date .{ .w = fields + icon, .h = @max(line_h + unit.fromInt(2), icon) };
+    };
+    (try b.extMut(ctx.arena)).date_time_edit_h = line_h + unit.fromInt(2);
+    return size;
+}
+
+/// The content size of a list box, laying out its options: as wide as the
+/// widest and `size` items tall (item height = tallest option).
+fn listBoxSize(ctx: *Ctx, b: *Box, f: *const layout.FontInfo) Allocator.Error!Size {
+    const e = b.element().?;
+    var maxw: LU = 0;
+    var c = b.first_child;
+    while (c) |ch| : (c = ch.next_sibling) {
+        const r = try layout.outerIntrinsic(ctx, ch);
+        maxw = @max(maxw, r.max);
+    }
+    var item_h: LU = 0;
+    c = b.first_child;
+    var y: LU = b.border.top + b.padding.top;
+    while (c) |ch| : (c = ch.next_sibling) {
+        try layout.layoutBlockLevel(ctx, ch, maxw);
+        ch.x = b.border.left + b.padding.left + ch.margin.left;
+        ch.y = y + ch.margin.top;
+        ch.laid_out = true;
+        y = ch.y + ch.height + ch.margin.bottom;
+        item_h = @max(item_h, maxItemHeight(ch));
+    }
+    if (b.first_child == null) item_h = f.ascent + f.descent + unit.fromInt(1);
+    const rows = sizeAttr(e, "size", if (e.hasAttribute("multiple")) 4 else 1);
+    return .{ .w = maxw, .h = item_h * @as(LU, @intCast(rows)) };
 }
 
 fn maxItemHeight(b: *Box) LU {
@@ -327,11 +333,9 @@ pub fn baseline(b: *const Box) LU {
             const top: LU = if (fb.shown) unit.fromPx(fb.top) else 0;
             return b.border.top + b.padding.top + top + info.ascent_with_leading;
         },
-        else => {},
+        .text_field, .password_field, .push_button, .select_menu, .permission => {},
     }
     // Text sits in a vertically centered single line.
-    const style = b.style;
-    _ = style;
     const content_top = b.border.top + b.padding.top;
     const content_h = b.height - b.border.vertical() - b.padding.vertical();
     const info = b.ext().control_font orelse return content_top + content_h;
@@ -354,6 +358,7 @@ pub fn optionLabel(arena: Allocator, option: *dom.Node) ![]const u8 {
     }
     const raw = try option.textContent(arena);
     var out: std.ArrayList(u8) = .empty;
+    errdefer out.deinit(arena);
     var in_space = true;
     for (raw) |c| {
         if (c == ' ' or c == '\t' or c == '\n' or c == '\r' or c == 0x0C) {

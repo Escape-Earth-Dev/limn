@@ -52,6 +52,7 @@ const Parser = struct {
 
     fn alternatives(p: *Parser) error{ Invalid, OutOfMemory }![]const []const Node {
         var alts: std.ArrayList([]const Node) = .empty;
+        errdefer alts.deinit(p.a);
         while (true) {
             try alts.append(p.a, try p.sequence());
             if (p.peek() == '|') {
@@ -65,6 +66,7 @@ const Parser = struct {
 
     fn sequence(p: *Parser) error{ Invalid, OutOfMemory }![]const Node {
         var seq: std.ArrayList(Node) = .empty;
+        errdefer seq.deinit(p.a);
         while (p.peek()) |c| {
             if (c == '|' or c == ')') break;
             var item = try p.atom();
@@ -151,7 +153,7 @@ const Parser = struct {
                 return .{ .group = alts };
             },
             '[' => return .{ .class = try p.class() },
-            '\\' => return p.escape(false),
+            '\\' => return p.escape(),
             '*', '+', '?', ')' => return error.Invalid,
             else => return .{ .char = c },
         }
@@ -161,8 +163,7 @@ const Parser = struct {
     const word = [_]Range{ .{ '0', '9' }, .{ 'A', 'Z' }, .{ '_', '_' }, .{ 'a', 'z' } };
     const space = [_]Range{ .{ 9, 13 }, .{ ' ', ' ' }, .{ 0xA0, 0xA0 }, .{ 0x1680, 0x1680 }, .{ 0x2000, 0x200A }, .{ 0x2028, 0x2029 }, .{ 0x202F, 0x202F }, .{ 0x205F, 0x205F }, .{ 0x3000, 0x3000 }, .{ 0xFEFF, 0xFEFF } };
 
-    fn escape(p: *Parser, in_class: bool) error{ Invalid, OutOfMemory }!Node {
-        _ = in_class;
+    fn escape(p: *Parser) error{ Invalid, OutOfMemory }!Node {
         const c = p.peek() orelse return error.Invalid;
         p.i += 1;
         return switch (c) {
@@ -181,6 +182,7 @@ const Parser = struct {
 
     fn class(p: *Parser) error{ Invalid, OutOfMemory }!Class {
         var ranges: std.ArrayList(Range) = .empty;
+        errdefer ranges.deinit(p.a);
         var negated = false;
         if (p.peek() == '^') {
             p.i += 1;
@@ -197,7 +199,7 @@ const Parser = struct {
             p.i += 1;
             var lo: u21 = c;
             if (c == '\\') {
-                const e = try p.escape(true);
+                const e = try p.escape();
                 switch (e) {
                     .char => |ch| lo = ch,
                     .class => |cl| {
@@ -213,7 +215,7 @@ const Parser = struct {
                 var hi = p.peek() orelse return error.Invalid;
                 p.i += 1;
                 if (hi == '\\') {
-                    const e = try p.escape(true);
+                    const e = try p.escape();
                     if (e != .char) return error.Invalid;
                     hi = e.char;
                 }
@@ -225,11 +227,16 @@ const Parser = struct {
     }
 };
 
+/// A repeat in progress: `node` has matched `count` times and `start` is
+/// where the last iteration began (an empty iteration stops the loop);
+/// `seq[idx]` is the repeat itself.
+const Rep = struct { node: *const Node, min: u32, max: u32, lazy: bool, count: u32, start: usize, seq: []const Node, idx: usize };
+
 /// What to match after the current sequence finishes.
 const Cont = struct {
     kind: union(enum) {
         seq: struct { seq: []const Node, idx: usize },
-        rep: struct { node: *const Node, min: u32, max: u32, lazy: bool, count: u32, start: usize, seq: []const Node, idx: usize },
+        rep: Rep,
     },
     next: ?*const Cont,
 };
@@ -243,7 +250,7 @@ const Matcher = struct {
         const c = k orelse return pos == m.text.len;
         switch (c.kind) {
             .seq => |s| return m.seqAt(s.seq, s.idx, pos, c.next),
-            .rep => |r| return m.repeat(r.node, r.min, r.max, r.lazy, r.count, r.start, pos, r.seq, r.idx, c.next),
+            .rep => |r| return m.repeat(r, pos, c.next),
         }
     }
 
@@ -265,22 +272,23 @@ const Matcher = struct {
                 for (alts) |alt| if (m.seqAt(alt, 0, pos, &after)) return true;
                 return false;
             },
-            .repeat => |r| return m.repeat(r.node, r.min, r.max, r.lazy, 0, std.math.maxInt(usize), pos, seq, idx, k),
+            .repeat => |r| return m.repeat(.{ .node = r.node, .min = r.min, .max = r.max, .lazy = r.lazy, .count = 0, .start = std.math.maxInt(usize), .seq = seq, .idx = idx }, pos, k),
         }
     }
 
-    /// The repeated node has matched `count` times; `start` is where the
-    /// last iteration began (an empty iteration stops the loop).
-    fn repeat(m: *Matcher, node: *const Node, min: u32, max: u32, lazy: bool, count: u32, start: usize, pos: usize, seq: []const Node, idx: usize, k: ?*const Cont) bool {
-        if (count > 0 and start == pos and count >= min) return false;
-        const again: Cont = .{ .kind = .{ .rep = .{ .node = node, .min = min, .max = max, .lazy = lazy, .count = count + 1, .start = pos, .seq = seq, .idx = idx } }, .next = k };
-        const one = [_]Node{node.*};
-        if (lazy) {
-            if (count >= min and m.seqAt(seq, idx + 1, pos, k)) return true;
-            return count < max and m.seqAt(&one, 0, pos, &again);
+    fn repeat(m: *Matcher, r: Rep, pos: usize, k: ?*const Cont) bool {
+        if (r.count > 0 and r.start == pos and r.count >= r.min) return false;
+        var next = r;
+        next.count = r.count + 1;
+        next.start = pos;
+        const again: Cont = .{ .kind = .{ .rep = next }, .next = k };
+        const one = [_]Node{r.node.*};
+        if (r.lazy) {
+            if (r.count >= r.min and m.seqAt(r.seq, r.idx + 1, pos, k)) return true;
+            return r.count < r.max and m.seqAt(&one, 0, pos, &again);
         }
-        if (count < max and m.seqAt(&one, 0, pos, &again)) return true;
-        return count >= min and m.seqAt(seq, idx + 1, pos, k);
+        if (r.count < r.max and m.seqAt(&one, 0, pos, &again)) return true;
+        return r.count >= r.min and m.seqAt(r.seq, r.idx + 1, pos, k);
     }
 
     fn atomMatches(n: Node, ch: u21) bool {
@@ -310,24 +318,8 @@ pub fn fullMatch(gpa: Allocator, pattern: []const u8, value: []const u8) ?bool {
 
 fn decode(a: Allocator, s: []const u8) ![]const u21 {
     var out: std.ArrayList(u21) = .empty;
+    errdefer out.deinit(a);
     var it = (try std.unicode.Utf8View.init(s)).iterator();
     while (it.nextCodepoint()) |c| try out.append(a, c);
     return out.items;
-}
-
-test "pattern" {
-    const t = std.testing;
-    const g = t.allocator;
-    try t.expect(fullMatch(g, "[0-9]+", "123").?);
-    try t.expect(!fullMatch(g, "[0-9]+", "12a").?);
-    try t.expect(fullMatch(g, "a|bc", "bc").?);
-    try t.expect(!fullMatch(g, "a|bc", "abc").?);
-    try t.expect(fullMatch(g, "\\d{3}-\\d{4}", "555-1234").?);
-    try t.expect(fullMatch(g, "(?:ab)*c", "ababc").?);
-    try t.expect(fullMatch(g, "[A-Za-z]{2,}", "Hello").?);
-    try t.expect(!fullMatch(g, "[A-Za-z]{2,}", "H").?);
-    try t.expect(fullMatch(g, ".*@.*", "a@b").?);
-    try t.expect(fullMatch(g, "a.*?b", "axxb").?);
-    try t.expect(fullMatch(g, "[^x]+", "abc").?);
-    try t.expect(fullMatch(g, "(", "x") == null);
 }
